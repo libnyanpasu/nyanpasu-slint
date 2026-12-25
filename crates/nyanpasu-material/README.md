@@ -1,11 +1,12 @@
 # nyanpasu-material
 
 Material 3 Expressive Slint components, cascading menus, toasts and platform setup for small native
-windows. The colors come from `nyanpasu-theme`.
+windows. The colors come from `nyanpasu-theme`. [docs/design.md](docs/design.md) is the design guide of
+native windows, and `nyanpasu-material-compare` holds the components against the web interface.
 
 | Item | What it is |
 | --- | --- |
-| `@nyanpasu-material` | The `.slint` library: `Button`, `IconButton`, `Segmented`, `ToggleTile`, `Progress`, `StatusShape`, `Icon` and the `Theme` global. |
+| `@nyanpasu-material` | The `.slint` library: the components in [docs/components.md](docs/components.md), and the `Theme`, `Motion`, `Shape` and `Icons` globals. |
 | `WindowTheme`, `apply_theme!` | The colors of an `Appearance`, and what puts them into a component's `Theme`. |
 | `menu::Menu` | A menu whose submenus open as windows beside their row, driven like a system menu. |
 | `toast::Toast` | A short message at the bottom of the screen that never takes the focus. |
@@ -31,8 +32,8 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 | Feature | What it adds |
 | --- | --- |
-| `button`, `progress`, `segmented`, `status-icon`, `step-mark`, `toggle-tile` | The component. `status-icon` is `StatusShape`. |
-| `actions`, `expressive`, `surfaces` | The components of one group. |
+| `button`, `progress`, `segmented`, `slider`, `status-icon`, `step-mark`, `switch`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
+| `actions`, `expressive`, `inputs`, `surfaces` | The components of one group. |
 | `menu`, `toast` | The module of that name and its windows. |
 | `inter` | The bundled Inter. Without it text is in the system's font. |
 | `ripple` | The ripple, see below. |
