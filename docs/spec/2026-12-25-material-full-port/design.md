@@ -233,7 +233,7 @@ duration = 2π / √stiffness      bounce = 1 − damping / (2 √stiffness)
 
 `menu` 不依赖 `ripple`：是否画涟漪是运行时开关 `Theme.ripple`。`gallery` 与 `testing` 分开，因为下游在 `dev-dependencies` 里开 `testing`，不应该为此编译整个 gallery。
 
-**字体**：`Theme.font-family` 现在是写死的 `out property`，改为可设置。`configure_fonts()` 成功注册 Inter 后做个标记，`apply_theme!` 看到标记才填 `Inter 18pt`，否则留空用系统字体。否则 Slint 找不到这个字体会不加提示地换成别的。
+**字体**：`Theme.font-family` 现在是写死的 `out property`，改为可设置。`configure_fonts()` 成功注册 Inter 后做个标记，`apply_theme!` 看到标记才填 `Inter 14pt`（网页用的光学尺寸），否则留空用系统字体。否则 Slint 找不到这个字体会不加提示地换成别的。
 
 **现有代码的拆分**：`MenuIcon` 移到共用模块并在 `menu` 里重新导出，这样 `toast` 能单独编译；`controls.slint`、`status.slint` 按组件拆成单独文件；`render_tests.rs` 按 `menu`、`toast`、`gallery` 分开；示例 `gallery` 改为需要 `gallery`；`tests/ripple.rs` 用自带的小窗口。自引用的 dev-dependency 加 `default-features = false`，否则跑测试时 `default` 总会被打开，漏写的依赖查不出来。
 
