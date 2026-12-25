@@ -125,6 +125,115 @@ fn accessory_event_loop() -> i_slint_backend_winit::EventLoopBuilder {
     builder
 }
 
+/// Whether the user turned animations off in the system's settings, for
+/// `Theme.reduced-motion`. `false` where the system does not tell. On Linux it
+/// asks the desktop portal, which may take half a second if that does not run
+/// well, so call it once and not on every frame.
+#[must_use]
+pub fn prefers_reduced_motion() -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+        };
+
+        let mut animates: windows_sys::core::BOOL = 1;
+        // SAFETY: this action writes one `BOOL` to the pointer.
+        let known = unsafe {
+            SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut animates).cast(), 0)
+        };
+        known != 0 && animates == 0
+    }
+    #[cfg(target_os = "macos")]
+    {
+        objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion()
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        portal::prefers_reduced_motion().unwrap_or(false)
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        false
+    }
+}
+
+/// The settings that the desktop portal hands out.
+#[cfg(all(unix, not(target_os = "macos")))]
+mod portal {
+    use std::time::Duration;
+
+    use zbus::{
+        blocking::{Proxy, connection::Builder},
+        zvariant::{OwnedValue, Value},
+    };
+
+    /// A namespace, a key, and whether its value means that animations are off.
+    type Setting = (&'static str, &'static str, fn(&Value) -> bool);
+
+    /// The common setting, then those of GNOME and KDE for portals that do not
+    /// have it.
+    const SETTINGS: [Setting; 3] = [
+        ("org.freedesktop.appearance", "reduced-motion", |value| {
+            matches!(value, Value::U32(1))
+        }),
+        (
+            "org.gnome.desktop.interface",
+            "enable-animations",
+            |value| matches!(value, Value::Bool(false)),
+        ),
+        (
+            "org.kde.kdeglobals.KDE",
+            "AnimationDurationFactor",
+            |value| match value {
+                Value::Str(factor) => factor.parse() == Ok(0.0),
+                Value::F64(factor) => *factor == 0.0,
+                _ => false,
+            },
+        ),
+    ];
+
+    pub(super) fn prefers_reduced_motion() -> zbus::Result<bool> {
+        let connection = Builder::session()?
+            .method_timeout(Duration::from_millis(500))
+            .build()?;
+        let settings = Proxy::new(
+            &connection,
+            "org.freedesktop.portal.Desktop",
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Settings",
+        )?;
+        for (namespace, key, is_reduced) in SETTINGS {
+            match settings.call::<_, _, OwnedValue>("ReadOne", &(namespace, key)) {
+                Ok(value) => {
+                    if is_reduced(&value) {
+                        return Ok(true);
+                    }
+                }
+                // The portal answered that it has no such setting.
+                Err(zbus::Error::MethodError(..)) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(false)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn it_knows_each_desktops_way_to_say_it() {
+            let reduced = [Value::U32(1), Value::Bool(false), Value::from("0")];
+            let animated = [Value::U32(0), Value::Bool(true), Value::from("0.5")];
+            for (index, (_, key, is_reduced)) in SETTINGS.into_iter().enumerate() {
+                assert!(is_reduced(&reduced[index]), "{key}");
+                assert!(!is_reduced(&animated[index]), "{key}");
+            }
+        }
+    }
+}
+
 /// Gives `window` the keyboard focus, taking it from another application.
 /// Windows only allows that to a process the foreground one named in
 /// `AllowSetForegroundWindow`.

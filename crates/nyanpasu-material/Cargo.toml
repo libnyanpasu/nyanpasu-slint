@@ -88,6 +88,18 @@ i-slint-backend-winit = { workspace = true, features = [
   'x11',
   'wayland',
 ] }
+# The version that the backend has, which already links it.
+zbus = { version = '5.14', default-features = false, features = [
+  'async-io',
+  'blocking-api',
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = '0.3', default-features = false, features = [
+  'std',
+  'NSAccessibility',
+  'NSWorkspace',
+] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [

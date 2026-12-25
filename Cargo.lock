@@ -2567,12 +2567,14 @@ dependencies = [
  "nyanpasu-material",
  "nyanpasu-slint",
  "nyanpasu-theme",
+ "objc2-app-kit 0.3.2",
  "png",
  "serde",
  "slint",
  "slint-build",
  "toml",
  "windows-sys 0.61.2",
+ "zbus",
 ]
 
 [[package]]
