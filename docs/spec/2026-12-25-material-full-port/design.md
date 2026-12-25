@@ -1,7 +1,7 @@
 # nyanpasu-material：全量移植 `@nyanpasu/ui`
 
 **日期：** 2026-12-25
-**状态：** r2。r1 由 Gemini 4 Neon 和 Gemini 4 Carbon 评审，结论都是“修改后可以开工”，处理结果见 §11。
+**状态：** r3。r1、r2 各由 Gemini 4 Neon 和 Gemini 4 Carbon 评审一次，处理结果见 §11。
 **基线：** 本仓库 `main` @ `fedec71`；网页组件库 clash-nyanpasu `origin/main` @ `369cd74b9`（下称“网页基线”）。
 **规范来源：** clash-nyanpasu `docs/development/design-language.md`、`typescript.md`，取自 `origin/feat/storage-location-dialog` @ `55c84b8a7`。
 
@@ -119,15 +119,18 @@ Windows 和 macOS 上的窗口用软件渲染器（原因见 `platform.rs` 的 `
 
 现有字段 `surface` 实际是 `surface-container-high`，与网页的 `surface`（页面底色）同名不同义。直接改含义会让下游在没有编译错误的情况下变色，因此：
 
-- 新增字段用网页的名字：`surface-container-lowest`、`surface-container-low`、`surface-container`、`surface-container-high`、`surface-container-highest`；页面底色用 M3 的同值角色 `background`。
+- 新增字段用网页的名字：`surface-container-lowest`、`surface-container-low`、`surface-container`、`surface-container-high`、`surface-container-highest`。
+- 新增语义角色 `canvas`：普通窗口的底色，亮色是 `surface-container-low`，暗色是 `background`。规范和现有的报告窗口都是这样，亮色下才衬得出白色的 `card`。
+- `Role` 里的 `surface` 与 `background` 同值，不再另加字段；`SyntaxColors` 的字段加 `syntax-` 前缀（`syntax-string` 等）。
 - 旧字段 `surface`、`surface-low`、`surface-highest`、`card` 都保留，注释写明对应关系。`card` 仍是有用的语义角色；前三个库内不再使用，用测试禁止。
 
-网页有三处没用颜色角色，处理如下，差异写进样例清单：
+网页有几处没用颜色角色，处理如下，差异写进样例清单：
 
 | 位置 | 网页 | 这里 |
 | ---- | ---- | ---- |
 | `toast` 暗色文字 | `white` | `on-surface` |
 | `lazy-image` 没有图片时 | `slate-200` / `slate-700` | `surface-container-highest` |
+| `slider`、`animated-tabs`、`date-time-field` 焦点环的间隙 | 漏写颜色，暗色下是一圈白边 | 透明，露出底色 |
 | `hct-color-picker` 色块上的勾 | 黑或白 | 保留黑白。色块是任意颜色，这是规范允许的例外 |
 
 桌面 toast 用 `inverse-surface`，窗口内 toast 用 `surface-container-*`，两者有意不同：前者浮在任意桌面背景上。
@@ -173,21 +176,27 @@ duration = 2π / √stiffness      bounce = 1 − damping / (2 √stiffness)
 | D-4 | 网页 `StatusShape`（随状态转动的花瓣形）沿用原名；现有 `StatusShape`（48 px 图标底板）改名 `StatusIcon` | 名字与网页一致；两者属性不同，漏改会编译报错，不会悄悄变样 |
 | D-5 | 圆角用圆弧，不模拟 superellipse | 圆角对角线方向的最大偏差约为半径的 5.7%（28 px 圆角约 1.6 px）。用 `Path` 画背景会失去边框、裁剪和阴影的配合 |
 | D-6 | 弹出面板的出现动效保留透明度和 6 px 位移，去掉缩放 | 软件渲染器不能缩放文字 |
-| D-7 | 禁用态：没有重叠层的控件直接用带透明度的颜色（文字和图标 38%，填充和描边 12%，与网页相同）；有重叠层的（`switch`、`slider` 等）把 38% 预先与所在表面混合，表面色是可设置的属性 | 前者能贴合任意底色；后者避免重叠处透出下层。现有 `ToggleTile` 和菜单行也按此整改 |
-| D-8 | `platform` 增加带选项的入口（`text_input`、`file_drop`），原 `select_overlay_backend()` 行为不变。`file_drop` 除了打开窗口开关，还用 winit 的窗口事件把拖入、离开、放下转给 `FileDropZone` | 悬浮窗的资源占用目标不变；Slint 自己不转发这些事件 |
-| D-9 | `Theme` 增加 `reduced-motion`，由使用方设置；为真时 `Motion` 的时长都是 0，循环动效（进度、加载、变形、跑马灯、骨架屏、涟漪）换成网页的静态样子。三个平台都提供读取系统设置的函数，读不到时返回 `false` | Slint 只在 Windows 读取，且管不到循环动效 |
+| D-7 | 禁用态：没有重叠层的控件直接用带透明度的颜色（文字和图标 38%，填充和描边 12%，与网页相同）；有重叠层的（`switch`、`slider` 等）把 38% 预先与所在表面混合，表面色是可设置的属性，默认 `canvas` | 前者能贴合任意底色；后者避免重叠处透出下层。现有 `ToggleTile` 和菜单行也按此整改 |
+| D-8 | `platform` 增加带选项的入口（`text_input`、`file_drop`），原 `select_overlay_backend()` 行为不变。`file_drop` 除了打开窗口开关，还用 winit 的窗口事件把拖入、离开、放下转给 `FileDropZone`。这些事件不带坐标，收到时再向系统查询光标位置来判断落在哪个区域；winit 在 Wayland 上没有这些事件，只能点击选择文件，写进文档 | 悬浮窗的资源占用目标不变；Slint 自己不转发这些事件 |
+| D-9 | `Theme` 增加 `reduced-motion`，由使用方设置；为真时 `Motion` 的时长都是 0，循环动效（进度、加载、变形、跑马灯、骨架屏、涟漪）换成网页的静态样子。三个平台都提供读取系统设置的函数，读不到时返回 `false`。涟漪关掉后，按下要退回状态层的不透明度，不能没有反馈 | Slint 只在 Windows 读取，且管不到循环动效 |
 | D-10 | `json-schema-form` 移植，行为以网页测试为准 | 用户要求全量 |
 | D-11 | `lazy-image` 只做外观，有四种状态：没有图片、加载中、成功、失败。图片由使用方传入 | 本库不联网 |
 | D-12 | `snackbar` 不移植 | 在网页已是 `toast` 的别名，规范说不再使用 |
 | D-13 | `Button` 保留网页没有的 `destructive` 属性，配色取网页的 `AlertDialogAction` | 现有 `danger` 按钮要有去处 |
+| D-14 | `Button` 不写 `kind` 时是 `flat`，网页是 `basic` | crash-reporter 有四个主按钮没写 `kind`，跟网页改会不报错地变成没有底色的文字按钮 |
 
 ### 3.6 弹层
 
+`PopupWindow` 打开时会夺走焦点，并且截走弹层以外的所有指针事件（`i-slint-core` 的 `window.rs`）。这对下拉菜单正合适，对提示气泡则会让触发处立刻失去悬停。所以分四种：
+
 | 种类 | 做法 |
 | ---- | ---- |
-| 贴着触发处的：提示、下拉、选择器、悬停卡片 | `PopupWindow`，位置由 Rust 的 `placement` 计算，放不下时翻到另一侧。没有退场动画，记入差异 |
+| 点击打开、接管焦点、点外面就关：`popover`、`dropdown-menu`、窗口内的 `context-menu`、`split-button`、`fab-menu`、`select`、`combobox`、`date-time-field` | `PopupWindow`。没有退场动画，记入差异。子菜单和父菜单画在同一个 `PopupWindow` 里：再开一个会让父菜单收不到悬停。`combobox` 的搜索框本来就在弹层里，不受抢焦点影响 |
+| 不能抢焦点、不能挡住触发处：`tooltip`、`shared-tooltip`、`hover-card`、`input-select` 的候选列表、`menubar`（展开后要能悬停切到相邻一栏） | 画在窗口顶层的 `OverlayHost` 里 |
 | 盖住整个窗口的：`modal`、`dialog`、`alert-dialog`、`drawer`、窗口内 toast | 窗口顶层的覆盖层组件，遮罩 32%，有退场动画，可以禁止 Esc 和点击外部关闭 |
 | 要超出窗口的菜单 | 现有 Rust 级联 `menu` |
+
+`OverlayHost` 由使用方放在窗口的最后一个子元素，做两件事：把窗口大小和不能越过的边界（如标题栏）写进 `Overlay` 单例，供前两种弹层定位；绘制文字提示和候选列表。组件自己读不到所在窗口的大小，所以必须有它。放不下时翻到另一侧的计算写成 `.slint` 的纯函数，用普通数值测试。`hover-card` 的内容是任意的，由使用方直接写在 `OverlayHost` 里，并传入触发处的位置。它的 feature 是 `overlay-host`，前两种弹层都依赖它。
 
 `context-menu` 出现时不带 6 px 位移，与网页一致。
 
@@ -210,11 +219,11 @@ duration = 2π / √stiffness      bounce = 1 − damping / (2 √stiffness)
 | `inputs` | `input`、`field`、`radio-group`、`search-field`、`number-stepper`、`date-time-field`、`select`、`input-select`、`combobox`、`file-drop-zone`、`switch`、`checkbox`、`slider`、`chip`、`hct-color-picker`、`color-scheme-swatch`、`json-schema-form` |
 | `navigation` | `animated-tabs`、`app-bar`、`bottom-navigation`、`breadcrumb`、`navigation-list`、`navigation-sidebar`、`slider-sidebar`、`sidebar`、`menubar`、`launcher-menu`、`accordion`、`collapsible`、`scroll-area`、`separator`、`dnd-grid` |
 | `surfaces` | `card`、`badge`、`item-group`、`sparkline`、`storage-bar`、`highlight-text`、`text-marquee`、`kbd`、`code-block`、`skeleton`、`lazy-image`、`empty-state`、`step-mark`、`status-icon` |
-| `overlays` | `modal`、`dialog`、`alert-dialog`、`alert`、`adaptive-dialog`、`drawer`、`popover`、`hover-card`、`dropdown-menu`、`context-menu`、`menu-surface`、`tooltip`、`floating-inset`、`toast-pill`、`notice-card` |
+| `overlays` | `modal`、`dialog`、`alert-dialog`、`alert`、`adaptive-dialog`、`drawer`、`popover`、`hover-card`、`dropdown-menu`、`context-menu`、`menu-surface`、`tooltip`、`overlay-host`、`floating-inset`、`toast-pill`、`notice-card` |
 
 `shiki` 不进 `surfaces`，否则只要卡片的使用方也会带上语法高亮的依赖；它只在 `full` 里。
 
-始终可用、不设 feature：`Theme`、`Tokens`、`Motion`、`Shape`、`Icons`、`StateLayer`、`Ripple`（关掉 `ripple` 时不画）、`FocusRing`、所有公开的枚举和结构体、`platform`、`placement`、`apply_theme!`。
+始终可用、不设 feature：`Theme`、`Tokens`、`Motion`、`Shape`、`Icons`、`StateLayer`、`Ripple`（关掉 `ripple` 时不画）、`FocusRing`、所有公开的枚举和结构体、`platform`、`placement`、`configure_fonts`、`set_font_language`、`apply_theme!`。关掉 `inter` 只是不带那三个字体文件，中日韩回退照常。
 
 `menu` 不依赖 `ripple`：是否画涟漪是运行时开关 `Theme.ripple`。`gallery` 与 `testing` 分开，因为下游在 `dev-dependencies` 里开 `testing`，不应该为此编译整个 gallery。
 
@@ -233,6 +242,7 @@ feature 名从批次 0 起就固定，组件改名（§4.6）不影响 feature �
 `build.rs` 按 `CARGO_FEATURE_*` 生成：
 
 - `OUT_DIR/library/ui/` 和 `OUT_DIR/library/assets/icons/`：与源码目录的层级相同，图标的相对路径不用改。复制启用的 `.slint` 文件、公共文件、全部图标（没用到的不会嵌入）和 `slint-project.json`，并生成 `lib.slint`。`DEP_NYANPASU_MATERIAL_PROJECT` 指向其中的 `slint-project.json`，使用方的 `build.rs` 不用改。复制而不是用绝对路径引用，是因为 Slint 按库目录判断文件属于哪个库、用哪个 edition。
+- 对比样例和逐组件导入检查不放在这里，见 §5.1。
 - `OUT_DIR/library/ui/windows.slint`：只包含启用的菜单、toast、gallery 窗口。一个都没有时不调用 Slint 编译器，`src/lib.rs` 的 `mod ui` 也用同样的条件关掉。
 
 要注意的四点：
@@ -248,11 +258,14 @@ feature 名从批次 0 起就固定，组件改名（§4.6）不影响 feature �
 | ---- | ---- | ------------ |
 | 组件 | 同名 `struct` | `'switch-needs-the-cargo-feature-switch-of-nyanpasu-material' cannot be used as an element` |
 | 单例 | 空的 `global` | `'<同上格式的提示>' does not have a property 'bottom'` |
+| `Dialog`、`Tooltip`、`RadioGroup` | 不导出 | `No exported type called 'Tooltip' found in "@nyanpasu-material"` |
 | 枚举、结构体 | 不占位，始终导出 | — |
+
+`Dialog`、`Tooltip`、`RadioGroup` 与 Slint 的内置元素同名。实测用 `struct` 占位时，`Tooltip { … }` 会绕过占位，直接用上内置的 `Tooltip`；用空 `global` 占位虽然报错，但是 `Cannot create an instance of a global component`，不含提示。不导出能在 `import` 那一行就拦住，该开哪个 feature 写在组件文档里。测试从编译器读出内置元素名单，新组件重名时会失败。
 
 枚举和结构体没有合适的占位：换成 `struct` 能通过编译，换成 `component` 则报 `'ButtonKind' is not a valid type`，看不出和 feature 有关。它们不产生代码，所以集中放在始终复制的 `types.slint` 里。用到枚举就一定会用到对应组件，提示在那里给出。
 
-直接不导出时的报错是 `No exported type called 'Switch' found in "@nyanpasu-material"`，看不出原因。上面的报错文字由测试断言。
+直接不导出时的报错是 `No exported type called 'Switch' found in "@nyanpasu-material"`，看不出原因，所以其他组件都用占位。上面的报错文字由测试断言。
 
 ### 4.4 只增不减
 
@@ -271,7 +284,7 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 
 ### 4.6 现有使用方升级
 
-会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名。
+会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名；唯一的例外是 `Gallery` 移出 `testing`，批次 0 就生效，clash-nyanpasu 没用到它。
 
 | 变化 | 谁受影响 | 怎么改 |
 | ---- | -------- | ------ |
@@ -279,9 +292,9 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 | `testing` 不再包含 `Gallery` | 用到 `nyanpasu_material::Gallery` 的测试；clash-nyanpasu 没有 | 改开 `gallery` |
 | `StatusShape` → `StatusIcon`，`StatusKind` → `StatusIconKind` | crash-reporter 的 `parts`、`dialog` 等 | 改名。漏改会编译报错 |
 | 图标属性从 `IconName` 改为 `image`；`Icon`、`IconName` 不再导出 | crash-reporter 的窗口 | `IconName.close` → `Icons.close`；`in property <IconName>` → `<image>`；`Icon { name: … }` → `Image { source: …; colorize: …; }` |
-| `ButtonKind` 改为网页的变体名 | 同上 | `filled` → `flat`，`text` → `basic`，`tonal` 不变，`danger` → `flat` 加 `destructive: true` |
+| `ButtonKind` 改为网页的变体名 | 同上 | `filled` → `flat`，`text` → `basic`，`tonal` 不变，`danger` → `flat` 加 `destructive: true`。没写 `kind` 的按钮仍是 `flat`（原来的 `filled`），不用改 |
 | `IconButton` 增加五档尺寸和 `enabled` | 同上 | 默认档仍是 36 px，不用改 |
-| `Progress` → `LinearProgress`，数值仍是 0 到 1 | `relocation`、`reporter` | 改名。轨道色从 `secondary-container` 变为网页的 `surface-container-highest` |
+| `Progress` → `LinearProgress`，数值仍是 0 到 1 | `relocation`、`reporter` | 改名。批次 1 加入新名字时旧的 `Progress` 原样保留，批次 2 再删。轨道色从 `secondary-container` 变为网页的 `surface-container-highest` |
 
 `value` 保持 0 到 1，不跟网页的 0 到 100：改了量纲而名字相近，漏改时进度条会停在 1% 而不报错。
 
@@ -298,6 +311,8 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 3. **Slint 侧**：`HeadlessPlatform` 渲染同名样例，派发真实的指针与键盘事件，把时钟推进到动效结束后截图。
 4. 两边用同一个源色和明暗模式，2 倍缩放。颜色分别由 TypeScript 和 `nyanpasu-theme` 计算，先断言两边角色值相同，再比较图片。
 
+Slint 侧的样例窗口、占位报错和逐组件导入检查放在单独的 crate `crates/nyanpasu-material-compare`（`publish = false`）。它是 `nyanpasu-material` 的真实使用方：Cargo 只把 `DEP_NYANPASU_MATERIAL_PROJECT` 传给使用方，本 crate 自己的测试拿不到；放在外面也不会让 `testing` 重新带上窗口。
+
 状态：默认、悬停、按下、键盘聚焦、禁用；有选中态的再加选中 × 以上各项。每种都有明暗两张。
 
 ### 5.2 合格标准
@@ -306,20 +321,21 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 
 | 项目 | 标准 |
 | ---- | ---- |
-| 外形 | 实体部分的包围盒，每条边相差不超过 1 个物理像素。宽度由文字撑开的，样例给固定宽度；给不了的，那个方向放宽到 2 个逻辑像素 |
+| 外形 | 组件根元素的布局框，每条边相差不超过 1 个物理像素。网页取 `getBoundingClientRect()`，Slint 取 `ElementHandle` 的几何，不从像素里找，否则没有底色的组件会量成文字的大小。宽度由文字撑开的，样例给固定宽度；给不了的，那个方向放宽到 2 个逻辑像素 |
 | 颜色 | 样例指定的取样点，每个通道相差不超过 2（255 制） |
-| 像素 | 去掉文字区域和外轮廓 1 像素抗锯齿带后，每通道相差超过 16 的像素不超过 0.5%。分母是组件自己的包围盒面积，不是画布 |
+| 像素 | 只比布局框以内，聚焦样例向外多算 4 px 把焦点环包进来。去掉文字区域和所有颜色边缘两侧 1 像素（抗锯齿带）后，每通道相差超过 16 的像素不超过布局框面积的 0.5% |
 | 小图形 | 图标、勾、细线另外比较前景覆盖率，相差不超过 10%。只看像素比例会漏掉缺一个勾这种问题 |
-| 阴影 | 不计入外形，单独取样 |
-| 文字 | 不做逐像素比较（两边的字形光栅化不同），比较文字区域包围盒，相差不超过 2 个逻辑像素 |
+| 阴影 | 在布局框以外，单独取样 |
+| 文字位置 | 网页用 `Range.getBoundingClientRect()` 划出搜索区，两边都取区内偏离底色的墨迹范围，相差不超过 2 个逻辑像素。不直接比行框，两边的行高算法不同 |
+| 文字颜色与字重 | 墨迹里偏离底色最远的 10% 像素取中位颜色，每通道相差不超过 6；墨迹覆盖率相差不超过 15%。不做逐像素比较，两边的字形光栅化不同 |
 
 CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文字依赖系统字体，不和网页截图比，另写测试检查没有截断、没有缺字。
 
-已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因和放宽后的数值；没有原因的放宽不允许。文档的差异表由它生成。
+已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因、区域和放宽后的数值，尽量只放宽那一块（如四个角）；没有原因的放宽不允许。文档的差异表由它生成。
 
 动效不靠截图判定：弹簧参数由 §5.3 从源文件比对；关键组件另取动效中间几个时间点的位置，与网页的解析解比较。
 
-无障碍属性用 `i-slint-backend-testing` 的 `ElementHandle` 读取并断言（只是测试依赖，已验证能和现有的离屏平台一起用）。
+无障碍属性用 `i-slint-backend-testing` 的 `ElementHandle` 读取并断言（只是测试依赖，已验证能和现有的离屏平台一起用；样例要用 `with_debug_info(true)` 编译，否则查不到子元素）。
 
 阈值在试点后按实际误差校准一次，改动记录在本文。
 
@@ -436,7 +452,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 
 ### 6.2 feature 依赖
 
-从网页源码的 `import` 得出，已合并的模块换成所属 feature。表里没有的 feature 不依赖别的组件。
+从网页源码的 `import` 得出，已合并的模块换成所属 feature。另外，§3.6 前两种弹层都依赖 `overlay-host`（网页没有对应模块，表里不重复列）。表里没有的 feature 不依赖别的组件。
 
 | feature | 依赖 |
 | ------- | ---- |
@@ -496,7 +512,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | 3 输入 | D-8；`field`、`input`、`search-field`、`number-stepper`、`checkbox`、`radio-group` |
 | 4 导航与布局 | `scroll-area`、`sidebar`、`navigation-list`、`navigation-sidebar`、`slider-sidebar`、`animated-tabs`、`app-bar`、`bottom-navigation`、`accordion`、`collapsible` |
 | 5 表现力组件 | `status-shape`、`shape-toggle`、`expressive-choice`、`loading-indicator`、`sparkline`、`activity-entry-button`、`color-scheme-swatch`、`hct-color-picker`、`theme-mockup` |
-| 6a 气泡与菜单 | `floating-boundary`、`menu-surface`、`launcher-menu`、`popover`、`tooltip`、`shared-tooltip`、`hover-card`、`dropdown-menu`、`context-menu`、`menubar`、`split-button`、`fab-menu` |
+| 6a 气泡与菜单 | `OverlayHost`；`floating-boundary`、`menu-surface`、`launcher-menu`、`popover`、`tooltip`、`shared-tooltip`、`hover-card`、`dropdown-menu`、`context-menu`、`menubar`、`split-button`、`fab-menu` |
 | 6b 选择器 | `select`、`combobox`、`input-select` |
 | 6c 对话框与窗口内浮层 | `modal`、`dialog`、`alert-dialog`、`drawer`、`adaptive-dialog`、`floating-inset`、`toast` |
 | 7 复杂组件 | `date-time-field`、`dnd-grid`、`file-drop-zone`、`lazy-image`、`shiki`、`json-schema-form` |
@@ -574,11 +590,25 @@ r1（提交 `5d1877f`）由 Gemini 4 Neon 和 Gemini 4 Carbon 分别评审，共
 - 对比标准的分母、小图形、阴影、文字宽度、跨平台字体（§5.2）；分组和子组件名（§4.1、§6）；文档映射（§8）。
 - 原来的 Q-2、Q-3、Q-4 改为决定 D-10 到 D-12。
 
-没有照办的：
+没有照办的（r2 时）：
 
 | 建议 | 处理 | 理由 |
 | ---- | ---- | ---- |
 | 两份都建议没启用的枚举和结构体用 `component` 占位 | 改为始终导出 | 实测报错是 `'ButtonKind' is not a valid type`，不含提示文字 |
 | Carbon：所有悬停用亮度时直接把 RGB 乘系数 | 用 `mix` 和 `brighter` | 实测结果与 CSS 相同，写法更短 |
-| Carbon：重叠控件的默认表面在亮色用 `surface-container-low` | 默认 `background`，可设置 | 原生窗口的底色就是 `background`；放在卡片里时由使用方或组合行传入 |
 | Neon：`IconName` 与 `StatusShape` 分批过渡 | 所有破坏性改名集中到批次 2 | 下游只改一次 |
+
+### 复审
+
+r2（提交 `04f8db3`）再由两个模型复审。它们确认 r1 的阻塞问题已解决、上面没照办的理由成立、§6.2 的依赖和 §7 的顺序与网页源码一致。新发现的问题：
+
+| 问题 | 处理 |
+| ---- | ---- |
+| Neon：三个组件与 Slint 内置元素同名，占位会失效 | 属实，已实测。不导出（§4.3） |
+| Neon：`PopupWindow` 抢焦点、截走指针，不能用于提示类弹层 | 属实。增加 `OverlayHost`（§3.6） |
+| Neon：`Progress` 改名时机、样例放在哪个 crate、`syntax-` 前缀、减少动效时的按下反馈、抗锯齿遮罩 | 已改（§4.6、§5.1、§3.1、D-9、§5.2） |
+| Carbon：普通窗口的底色在亮色是 `surface-container-low` | 属实，撤回我在 r2 的反对。增加 `canvas`（§3.1、D-7） |
+| Carbon：对比标准会漏掉文字颜色和字重，也会把文字、阴影误当成外形 | 重写判定表（§5.2） |
+| Carbon：`Button` 默认变体不同，下游四个主按钮会悄悄变样 | 默认保持 `flat`（D-14） |
+| Carbon：子菜单、`menubar` 也受 `PopupWindow` 限制 | §3.6 |
+| Carbon：焦点环白边、拖放坐标与 Wayland、关掉 `inter` 后的中日韩回退 | 已写明（§3.1、D-8、§4.1） |
