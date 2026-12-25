@@ -290,11 +290,12 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 
 ### 4.6 现有使用方升级
 
-会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名；唯一的例外是 `Gallery` 移出 `testing`，批次 0 就生效，clash-nyanpasu 没用到它。
+会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名；例外是 `Gallery` 移出 `testing`（clash-nyanpasu 没用到它）和字体的光学尺寸，批次 0 就生效。
 
 | 变化 | 谁受影响 | 怎么改 |
 | ---- | -------- | ------ |
 | 引入 `default` | 无 | 不用改。要少编译时写 `default-features = false` |
+| 内置 Inter 从 18pt 光学尺寸改为网页用的 14pt（批次 0） | 所有调用 `configure_fonts()` 的窗口：拉丁文字宽约 1.7%。字体名从 `Inter 18pt` 变为 `Inter 14pt` | 用 `Theme.font-family` 的不用改；写死字体名的要改。窗口里刚好放下的文字要看一眼：crash-reporter 的搬迁窗口在最小尺寸 520×500 下会多换一行，`relocation.slint` 的 `min-height` 和 `relocation_render_tests.rs` 里的尺寸要从 500 改为 505 |
 | `testing` 不再包含 `Gallery` | 用到 `nyanpasu_material::Gallery` 的测试；clash-nyanpasu 没有 | 改开 `gallery` |
 | `StatusShape` → `StatusIcon`，`StatusKind` → `StatusIconKind` | crash-reporter 的 `parts`、`dialog` 等 | 改名。漏改会编译报错 |
 | 图标属性从 `IconName` 改为 `image`；`Icon`、`IconName` 不再导出 | crash-reporter 的窗口 | `IconName.close` → `Icons.close`；`in property <IconName>` → `<image>`；`Icon { name: … }` → `Image { source: …; colorize: …; }` |
