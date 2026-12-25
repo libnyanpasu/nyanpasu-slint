@@ -36,6 +36,15 @@
     "shapes": { "close": [16, 16, 16, 16] }
   },
   {
+    "id": "switch-loading",
+    "size": [68, 48],
+    "states": ["default", "pressed", "disabled"],
+    "reduced-motion": true,
+    "root": "[data-slot=switch]",
+    "parts": { "Switch::thumb": "[data-slot=switch-thumb]" },
+    "shapes": { "ring": [36, 16, 16, 16] }
+  },
+  {
     "id": "switch-item",
     "size": [316, 80],
     "states": ["default", "disabled"],

@@ -39,9 +39,8 @@ SwitchItem {
 settings list and takes the label from its `text`. More lines go inside it, below the name. Only the
 switch reacts to a click, not the whole row, as on the web.
 
-Space and Return toggle it. Set `surface` to the color behind it if that is not `canvas`.
-
-Differences: `loading` is not there yet.
+Space and Return toggle it. Set `surface` to the color behind it if that is not `canvas`. While
+`loading` a ring turns in its thumb; it still toggles.
 
 ## Progress
 

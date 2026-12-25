@@ -1,6 +1,7 @@
 import { Motion, Shape, Theme } from "theme.slint";
 import { FocusRing } from "focus-ring.slint";
 import { Icons } from "icon.slint";
+import { CircularProgress } from "progress.slint";
 
 // Turns one thing on or off, at once.
 export component Switch {
@@ -8,6 +9,9 @@ export component Switch {
     in property <string> label;
     in-out property <bool> checked;
     in property <bool> enabled: true;
+    // Shows a ring in the thumb while the change takes effect. It still
+    // toggles.
+    in property <bool> loading;
     // What is behind it. A disabled switch fades into this color: with an
     // opacity its thumb would show the track through.
     in property <color> surface: Theme.colors.canvas;
@@ -17,6 +21,8 @@ export component Switch {
     property <color> track-color: shown(checked ? Theme.colors.primary : Theme.colors.surface-container-highest);
     property <color> border-color: shown(checked ? Theme.colors.primary : Theme.colors.outline);
     property <color> thumb-color: shown(checked ? Theme.colors.on-primary : Theme.colors.outline);
+
+    property <bool> grown: loading && enabled && touch.pressed;
 
     pure function shown(color: color) -> color {
         enabled ? color : color.mix(surface, 38%)
@@ -50,18 +56,18 @@ export component Switch {
         animate border-color, background { duration: Motion.short; easing: Motion.standard; }
 
         thumb := Rectangle {
-            x: root.checked ? 24px : 4px;
-            width: 24px;
-            height: 24px;
+            x: root.checked ? (root.grown ? 22px : 24px) : (root.grown ? 2px : 4px);
+            width: root.grown ? 28px : 24px;
+            height: self.width;
             border-radius: self.height / 2;
             background: root.thumb-color;
-            animate x { duration: Motion.unless-reduced(256.51ms); easing: spring(0.3468); }
+            animate x, width { duration: Motion.unless-reduced(256.51ms); easing: spring(0.3468); }
             animate background { duration: Motion.short; easing: Motion.standard; }
 
             check := Image {
                 width: root.checked ? 16px : 9.6px;
                 height: self.width;
-                opacity: root.checked ? 1 : 0;
+                opacity: root.checked && !root.loading ? 1 : 0;
                 source: Icons.check;
                 colorize: root.shown(Theme.colors.primary);
                 animate width, opacity { duration: Motion.unless-reduced(140ms); easing: ease-out; }
@@ -70,10 +76,17 @@ export component Switch {
             close := Image {
                 width: root.checked ? 9.6px : 16px;
                 height: self.width;
-                opacity: root.checked ? 0 : 1;
+                opacity: root.checked || root.loading ? 0 : 1;
                 source: Icons.close;
                 colorize: root.shown(Theme.colors.surface-container-highest);
                 animate width, opacity { duration: Motion.unless-reduced(140ms); easing: ease-out; }
+            }
+
+            if root.loading: loader := CircularProgress {
+                width: 16px;
+                indeterminate: true;
+                indicator-color: root.shown(root.checked ? Theme.colors.primary : Theme.colors.surface-container-highest);
+                track-color: root.shown(Theme.colors.surface-container-highest);
             }
         }
     }
@@ -103,7 +116,7 @@ export component Switch {
         }
     }
 
-    TouchArea {
+    touch := TouchArea {
         enabled: root.enabled;
         mouse-cursor: pointer;
         clicked => {
@@ -119,6 +132,7 @@ export component SwitchItem inherits Rectangle {
     in property <string> text;
     in-out property <bool> checked;
     in property <bool> enabled: true;
+    in property <bool> loading;
     callback toggled;
 
     min-height: 64px;
@@ -154,6 +168,7 @@ export component SwitchItem inherits Rectangle {
                 label: root.text;
                 checked <=> root.checked;
                 enabled: root.enabled;
+                loading: root.loading;
                 surface: Theme.colors.card;
                 toggled => {
                     root.toggled();

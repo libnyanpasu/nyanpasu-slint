@@ -232,6 +232,59 @@
         "text": []
       }
     },
+    "switch-loading": {
+      "default": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            32,
+            12,
+            24,
+            24
+          ]
+        },
+        "text": []
+      },
+      "pressed": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            30,
+            10,
+            28,
+            28
+          ]
+        },
+        "text": []
+      },
+      "disabled": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            32,
+            12,
+            24,
+            24
+          ]
+        },
+        "text": []
+      }
+    },
     "switch-item": {
       "default": {
         "root": [

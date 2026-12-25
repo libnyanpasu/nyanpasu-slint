@@ -42,7 +42,7 @@ segmented = []
 slider = []
 status-icon = []
 step-mark = []
-switch = []
+switch = ['progress']
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.

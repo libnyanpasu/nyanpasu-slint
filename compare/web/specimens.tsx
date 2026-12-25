@@ -15,6 +15,7 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
   'text-semibold': () => <span className="font-semibold">System proxy</span>,
   'switch-on': (props) => <Switch defaultChecked {...props} />,
   'switch-off': (props) => <Switch {...props} />,
+  'switch-loading': (props) => <Switch defaultChecked loading {...props} />,
   'switch-item': (props) => <SwitchItem {...props}>System proxy</SwitchItem>,
   'slider-medium': (props) => <Slider defaultValue={40} {...props} />,
   'slider-small': (props) => <Slider defaultValue={40} size="sm" {...props} />,
