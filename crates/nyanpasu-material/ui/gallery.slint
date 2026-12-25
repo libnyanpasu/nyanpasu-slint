@@ -54,8 +54,8 @@ export component Gallery inherits Window {
     Flickable {
         // The wheel scrolls it. A drag would also hold every press back.
         interactive: false;
-        viewport-width: self.width;
-        viewport-height: page.preferred-height;
+        content-width: self.width;
+        content-height: page.preferred-height;
 
         page := VerticalLayout {
             padding: 24px;

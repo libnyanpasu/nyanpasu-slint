@@ -97,8 +97,8 @@ export component CodeBlock inherits Rectangle {
 
         flick := Flickable {
             height: 32px + 20px * root.lines.length;
-            viewport-width: max(self.width, text.preferred-width);
-            viewport-height: self.height;
+            content-width: max(self.width, text.preferred-width);
+            content-height: self.height;
             accessible-role: AccessibleRole.text;
             accessible-label: root.code;
 
