@@ -153,12 +153,13 @@ function measure({ root, parts = {} }) {
     const range = document.createRange()
     range.selectNodeContents(walker.currentNode)
     const rect = range.getBoundingClientRect()
+    // An element without a box of its own counts as invisible.
+    let box = walker.currentNode.parentElement
+    while (getComputedStyle(box).display === 'contents') box = box.parentElement
     // Not the copies of a label that only make room for it, nor what a text
-    // area starts with.
-    const visible = walker.currentNode.parentElement.checkVisibility({
-      visibilityProperty: true,
-    })
-    if (!visible || rect.width === 0) continue
+    // area starts with, nor what is folded away to the side.
+    const visible = box.checkVisibility({ visibilityProperty: true })
+    if (!visible || rect.width === 0 || box.getBoundingClientRect().width === 0) continue
     // Not the second copy of a marquee, before it moves into sight.
     if (rect.left < canvas.right) text.push(bounds(rect))
   }
