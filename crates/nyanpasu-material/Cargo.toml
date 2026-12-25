@@ -42,7 +42,9 @@ alert = []
 badge = []
 breadcrumb = []
 button = ['progress']
+button-group = ['button']
 card = []
+chip = []
 empty-state = []
 glass-surface = []
 highlight-text = []
@@ -51,6 +53,7 @@ kbd = []
 material-shape = ['slint/software-renderer-path']
 progress = ['slint/software-renderer-path']
 segmented = []
+segmented-button = []
 separator = []
 skeleton = []
 slider = []
@@ -62,9 +65,16 @@ text-marquee = []
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
-actions = ['button', 'glass-surface', 'segmented', 'toggle-tile']
+actions = [
+  'button',
+  'button-group',
+  'glass-surface',
+  'segmented',
+  'segmented-button',
+  'toggle-tile',
+]
 expressive = ['material-shape', 'progress']
-inputs = ['slider', 'switch']
+inputs = ['chip', 'slider', 'switch']
 navigation = ['breadcrumb', 'separator']
 overlays = ['alert']
 surfaces = [

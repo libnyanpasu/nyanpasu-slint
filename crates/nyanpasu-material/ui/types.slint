@@ -9,6 +9,40 @@ export enum ButtonSize { small, extra-small, compact, medium, large, extra-large
 
 export enum ButtonShape { round, square }
 
+// The color of what is on in a `ConnectedButtonGroup`.
+export enum ButtonTone { secondary, primary }
+
+// One of the choices of a `ConnectedButtonGroup` or a `SegmentedButton`.
+export struct ButtonOption {
+    text: string,
+    icon: image,
+    // For screen readers, if there is no text.
+    label: string,
+    disabled: bool,
+    // Only used where several can be on.
+    checked: bool,
+}
+
+// A button of a `StandardButtonGroup`.
+export struct GroupAction {
+    text: string,
+    icon: image,
+    // For screen readers, if there is no text.
+    label: string,
+    // Whether it stands out from the others.
+    primary: bool,
+    disabled: bool,
+    // Whether a click toggles `checked`.
+    checkable: bool,
+    checked: bool,
+}
+
+export enum SegmentedButtonVariant { filled, tabs, glass }
+
+export enum SegmentedButtonSize { medium, small, large }
+
+export enum ChipVariant { outlined, elevated }
+
 export enum Accent { primary, tertiary }
 
 export enum ProgressSize { small, medium, large }

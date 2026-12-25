@@ -771,5 +771,101 @@
     "size": [168, 88],
     "contrast": true,
     "root": "[data-slot=glass-control-group]"
+  },
+  {
+    "id": "button-group",
+    "size": [236, 56],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [40, 28],
+    "root": "[data-slot=connected-button-group]",
+    "differences": [{"reason": "The inner corners of the first and the last option of a `round` group are rounded like those in the middle. On the web they are sharp, because a browser shrinks them along with the full radius of the other side.", "areas": [[8, 8, 193, 40]], "share": 0.02}]
+  },
+  {
+    "id": "button-group-square",
+    "size": [200, 48],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=connected-button-group]"
+  },
+  {
+    "id": "button-group-medium",
+    "size": [292, 72],
+    "root": "[data-slot=connected-button-group]",
+    "loose": ["width"]
+  },
+  {
+    "id": "standard-button-group",
+    "size": [300, 56],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=standard-button-group]"
+  },
+  {
+    "id": "segmented-button",
+    "size": [316, 60],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [50, 30],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "segmented-button-tabs",
+    "size": [316, 60],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [50, 30],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "segmented-button-glass",
+    "size": [240, 52],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "filter-chip",
+    "size": [96, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=filter-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 90, 42]], "share": 0.4}]
+  },
+  {
+    "id": "filter-chip-on",
+    "size": [112, 48],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=filter-chip]"
+  },
+  {
+    "id": "assist-chip",
+    "size": [112, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=assist-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 106, 42]], "share": 0.4}]
+  },
+  {
+    "id": "assist-chip-elevated",
+    "size": [112, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=assist-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 106, 42]], "share": 0.4}]
+  },
+  {
+    "id": "suggestion-chip",
+    "size": [96, 48],
+    "states": ["default", "hovered"],
+    "root": "[data-slot=suggestion-chip]"
+  },
+  {
+    "id": "input-chip",
+    "size": [104, 48],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=input-chip]"
+  },
+  {
+    "id": "input-chip-removable",
+    "size": [128, 48],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [102, 24],
+    "root": "[data-slot=input-chip]"
+  },
+  {
+    "id": "chip-group",
+    "size": [200, 96],
+    "root": "[data-slot=chip-group]"
   }
 ]

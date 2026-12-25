@@ -1,0 +1,317 @@
+import { Brightness, Motion, Shape, Theme } from "theme.slint";
+import { ChipVariant } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+
+// The surface of a chip, with the pointer and the keys.
+component ChipBase inherits Rectangle {
+    in property <ChipVariant> variant;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled chip fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    // Whether the chip itself does something.
+    in property <bool> clickable: true;
+    // Whether it keeps its color below the pointer.
+    in property <bool> steady;
+    in property <length> ring-gap: 2px;
+    out property <bool> hovered: clickable && !steady && enabled && touch.has-hover;
+    out property <bool> has-focus: focus.has-focus;
+    callback clicked;
+    // Backspace or Delete.
+    callback erased;
+
+    property <bool> elevated: variant == ChipVariant.elevated;
+
+    public pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    public function take-focus() {
+        focus.focus();
+    }
+
+    height: 32px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: Shape.small;
+    border-width: 1px;
+    border-color: on || elevated ? transparent : shown(Theme.colors.outline-variant);
+    background: on ? shown(Brightness.under(Theme.colors.secondary-container, hovered))
+        : elevated ? shown(hovered ? Theme.colors.surface-container : Theme.colors.surface-container-low)
+        : hovered ? Theme.colors.on-surface.with-alpha(8%)
+        : transparent;
+    drop-shadow-offset-y: 1px;
+    drop-shadow-blur: hovered ? 3px : 2px;
+    drop-shadow-color: !elevated || !enabled ? transparent : black.with-alpha(hovered ? 10% : 5%);
+    animate background, border-color { duration: Motion.short; easing: Motion.standard; }
+    forward-focus: focus;
+
+    accessible-role: button;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled && root.clickable) {
+            root.clicked();
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        corner-radius: root.border-radius;
+        gap: root.ring-gap;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled && root.clickable;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    root.clicked();
+                }
+                return accept;
+            }
+            if (event.text == Key.Backspace || event.text == Key.Delete) {
+                root.erased();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled && root.clickable;
+        mouse-cursor: pointer;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+
+    @children
+}
+
+component ChipText inherits Text {
+    font-size: 14px;
+    font-weight: 500;
+    vertical-alignment: center;
+    accessible-role: none;
+    animate color { duration: Motion.short; easing: Motion.standard; }
+}
+
+component ChipIcon inherits Image {
+    width: 18px;
+    height: 18px;
+    accessible-role: none;
+}
+
+// Narrows down a list while it is checked.
+export component FilterChip inherits ChipBase {
+    in property <string> text;
+    in-out property <bool> checked;
+    callback toggled;
+
+    // From 0 to 1 while the check mark comes in.
+    property <float> marked: checked ? 1 : 0;
+    animate marked { duration: Motion.unless-reduced(200ms); easing: ease-out; }
+    property <color> foreground: root.shown(checked ? Brightness.under(Theme.colors.on-secondary-container, root.hovered) : Theme.colors.on-surface-variant);
+
+    on: checked;
+    ring-gap: 0px;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    clicked => {
+        root.checked = !root.checked;
+        root.toggled();
+    }
+
+    HorizontalLayout {
+        // With the border.
+        padding-left: 17px - 8px * root.marked;
+        padding-right: 17px;
+        cross-axis-alignment: center;
+
+        Rectangle {
+            width: 26px * root.marked;
+            height: 18px;
+            clip: true;
+
+            ChipIcon {
+                x: 0px;
+                source: Icons.check;
+                colorize: root.foreground;
+                opacity: root.marked;
+            }
+        }
+
+        ChipText {
+            text: root.text;
+            color: root.foreground;
+        }
+    }
+}
+
+component ActionChip inherits ChipBase {
+    in property <string> text;
+    in property <image> icon;
+    in property <color> text-color;
+    in property <color> icon-color;
+
+    accessible-label: root.text;
+
+    HorizontalLayout {
+        padding-left: root.icon.width > 0 ? 9px : 17px;
+        padding-right: 17px;
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        if root.icon.width > 0: ChipIcon {
+            source: root.icon;
+            colorize: root.shown(root.icon-color);
+        }
+
+        ChipText {
+            text: root.text;
+            color: root.shown(root.text-color);
+        }
+    }
+}
+
+// Something that helps with what is on the page.
+export component AssistChip inherits ActionChip {
+    text-color: Theme.colors.on-surface;
+    icon-color: Theme.colors.primary;
+}
+
+// Something the user may want to say or to look for.
+export component SuggestionChip inherits ActionChip {
+    text-color: self.hovered ? Theme.colors.on-surface : Theme.colors.on-surface-variant;
+    icon-color: Theme.colors.on-surface-variant;
+}
+
+// Something the user has entered. It can be removed, also with Backspace and
+// Delete.
+export component InputChip inherits ChipBase {
+    in property <string> text;
+    in property <image> icon;
+    // A picture instead of the icon, such as of a person.
+    in property <image> avatar;
+    in property <bool> checkable;
+    in-out property <bool> checked;
+    in property <bool> removable;
+    // For screen readers.
+    in property <string> remove-label: "Remove";
+    callback removed;
+
+    property <bool> has-leading: icon.width > 0 || avatar.width > 0;
+    property <color> foreground: root.shown(root.on ? Brightness.under(Theme.colors.on-secondary-container, root.hovered) : Theme.colors.on-surface);
+
+    on: checkable && checked;
+    steady: removable;
+    erased => {
+        if (root.removable) {
+            root.removed();
+        }
+    }
+    accessible-label: root.text;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.on;
+
+    HorizontalLayout {
+        padding-left: root.has-leading ? 7px : 13px;
+        padding-right: root.removable ? 7px : 13px;
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        if root.avatar.width > 0: Rectangle {
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            clip: true;
+
+            Image {
+                width: 100%;
+                height: 100%;
+                source: root.avatar;
+                image-fit: cover;
+                opacity: root.enabled ? 1 : 0.38;
+                accessible-role: none;
+            }
+        }
+
+        if root.avatar.width == 0 && root.icon.width > 0: ChipIcon {
+            source: root.icon;
+            colorize: root.foreground;
+        }
+
+        ChipText {
+            text: root.text;
+            color: root.foreground;
+        }
+
+        if root.removable: remove := Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: touch.has-hover && root.enabled ? Theme.colors.on-surface.with-alpha(10%) : transparent;
+            animate background { duration: Motion.short; easing: Motion.standard; }
+
+            accessible-role: button;
+            accessible-label: root.remove-label;
+            accessible-enabled: root.enabled;
+            accessible-action-default => {
+                if (root.enabled) {
+                    root.removed();
+                }
+            }
+
+            ChipIcon {
+                width: 16px;
+                height: 16px;
+                source: Icons.close;
+                colorize: root.shown(touch.has-hover && root.enabled ? Theme.colors.on-surface : Theme.colors.on-surface-variant);
+            }
+
+            ring := FocusRing {
+                focused: focus.has-focus && root.enabled;
+                corner-radius: parent.border-radius;
+                gap: 0px;
+            }
+
+            focus := FocusScope {
+                enabled: root.enabled;
+                focus-gained(reason) => { ring.focus-gained(reason); }
+                key-pressed(event) => {
+                    if (root.enabled && (event.text == " " || event.text == Key.Return)) {
+                        root.removed();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: pointer;
+                clicked => {
+                    root.removed();
+                }
+            }
+        }
+    }
+}
+
+// Chips one after the other, on as many lines as they need.
+export component ChipGroup inherits FlexboxLayout {
+    // For screen readers.
+    in property <string> label;
+    spacing: 8px;
+    cross-axis-alignment: center;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+}

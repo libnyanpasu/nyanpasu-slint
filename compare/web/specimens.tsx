@@ -8,6 +8,7 @@ import {
   AlertContent,
   AlertDescription,
   AlertTitle,
+  AssistChip,
   Badge,
   BadgeDot,
   Breadcrumb,
@@ -22,11 +23,16 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  ChipGroup,
   CircularProgress,
+  ConnectedButtonGroup,
+  ConnectedButtonGroupItem,
   EmptyState,
+  FilterChip,
   floatingSurfaceVariants,
   GlassControlGroup,
   HighlightText,
+  InputChip,
   Item,
   ItemAction,
   ItemContent,
@@ -44,9 +50,13 @@ import {
   Kbd,
   LinearProgress,
   MaterialShape,
+  SegmentedButton,
+  SegmentedButtonItem,
   Separator,
   Skeleton,
   Slider,
+  StandardButtonGroup,
+  StandardButtonGroupItem,
   StorageBar,
   StorageBarLegend,
   StorageBarLegendItem,
@@ -54,6 +64,7 @@ import {
   StorageBarLegendValue,
   StorageBarSegment,
   StorageBarTrack,
+  SuggestionChip,
   Switch,
   SwitchItem,
   TextMarquee,
@@ -158,7 +169,9 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
   ),
   'circular-progress-empty': () => <CircularProgress value={0} />,
   'circular-progress-full': () => <CircularProgress value={100} />,
-  'circular-progress-wavy': () => <CircularProgress value={60} variant="wavy" />,
+  'circular-progress-wavy': () => (
+    <CircularProgress value={60} variant="wavy" />
+  ),
   'circular-progress-wavy-indeterminate': () => (
     <CircularProgress indeterminate variant="wavy" />
   ),
@@ -332,7 +345,11 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
     <MaterialShape active={false} className="bg-primary size-16" />
   ),
   'material-shape-square': () => (
-    <MaterialShape active={false} inactiveSquare className="bg-primary size-16" />
+    <MaterialShape
+      active={false}
+      inactiveSquare
+      className="bg-primary size-16"
+    />
   ),
   'material-shape-petals': () => (
     <MaterialShape petals={9} depth={5} className="bg-primary size-16" />
@@ -541,5 +558,109 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         <CheckRounded className="size-5" />
       </Button>
     </GlassControlGroup>
+  ),
+  'button-group': (props) => (
+    <ConnectedButtonGroup type="single" defaultValue="Run" {...props}>
+      <ConnectedButtonGroupItem value="Apply">Apply</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'button-group-square': (props) => (
+    <ConnectedButtonGroup
+      type="multiple"
+      size="xs"
+      shape="square"
+      color="primary"
+      defaultValue={['Run']}
+      {...props}
+    >
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Filter">Filter</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'button-group-medium': (props) => (
+    <ConnectedButtonGroup
+      type="single"
+      size="md"
+      shape="square"
+      defaultValue="Run"
+      {...props}
+    >
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Group">Group</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'standard-button-group': ({ disabled }) => (
+    <StandardButtonGroup>
+      <StandardButtonGroupItem variant="flat" disabled={disabled}>
+        Apply
+      </StandardButtonGroupItem>
+      <StandardButtonGroupItem selected disabled={disabled}>
+        Run
+      </StandardButtonGroupItem>
+      <StandardButtonGroupItem icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </StandardButtonGroupItem>
+    </StandardButtonGroup>
+  ),
+  'segmented-button': (props) => (
+    <SegmentedButton variant="filled" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'segmented-button-tabs': (props) => (
+    <SegmentedButton variant="tabs" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'segmented-button-glass': (props) => (
+    <SegmentedButton variant="glass" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'filter-chip': (props) => <FilterChip {...props}>Apply</FilterChip>,
+  'filter-chip-on': (props) => (
+    <FilterChip defaultPressed {...props}>
+      Apply
+    </FilterChip>
+  ),
+  'assist-chip': (props) => (
+    <AssistChip variant="outlined" leading={<CheckRounded />} {...props}>
+      Apply
+    </AssistChip>
+  ),
+  'assist-chip-elevated': (props) => (
+    <AssistChip variant="elevated" leading={<CheckRounded />} {...props}>
+      Apply
+    </AssistChip>
+  ),
+  'suggestion-chip': (props) => (
+    <SuggestionChip {...props}>Apply</SuggestionChip>
+  ),
+  'input-chip': (props) => (
+    <InputChip leading={<CheckRounded />} selected {...props}>
+      Apply
+    </InputChip>
+  ),
+  'input-chip-removable': (props) => (
+    <InputChip leading={<CheckRounded />} onRemove={() => {}} {...props}>
+      Apply
+    </InputChip>
+  ),
+  'chip-group': () => (
+    <ChipGroup className="w-40">
+      <FilterChip>Apply</FilterChip>
+      <FilterChip>Run</FilterChip>
+      <FilterChip>Sort</FilterChip>
+    </ChipGroup>
   ),
 }

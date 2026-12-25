@@ -14,7 +14,9 @@ together with the changes that bring it in line.
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
 | `Button`, `IconButton` | `button` | `button` | yes |
+| `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
+| `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
 | `HighlightText` | `highlight-text` | `highlight-text` | yes |
@@ -23,6 +25,7 @@ together with the changes that bring it in line.
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
+| `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
@@ -69,6 +72,80 @@ the `kind` too.
 A `basic` `IconButton` has the color `on-surface-variant`, as most of them have on the web. The
 keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden`
 hides it.
+
+## ConnectedButtonGroup and StandardButtonGroup
+
+```slint
+import { ConnectedButtonGroup, Icons, StandardButtonGroup } from "@nyanpasu-material";
+
+ConnectedButtonGroup {
+    options: [{ text: "Rule" }, { text: "Global" }, { text: "Direct" }];
+    selected <=> root.mode;
+}
+StandardButtonGroup {
+    actions: [{ text: "Connect", primary: true }, { icon: Icons.tune, label: "Settings" }];
+    clicked(index) => { root.run(index); }
+}
+```
+
+`ConnectedButtonGroup` is for one of a few choices, or with `multiple` for any number of them; then
+each option has its own `checked`. Tab goes to the option that is on. The arrow keys move the focus
+and pass those that are disabled, and Space or Return picks. It has the sizes `extra-small`, `small`
+and `medium`.
+
+An option that is on keeps its colors while it is disabled, so that it can still be told apart.
+
+The inner corners of the first and the last option of a `round` group are rounded like those in the
+middle. On the web they are sharp, because a browser shrinks them along with the full radius of the
+other side.
+
+A `StandardButtonGroup` holds actions. While one of them is held, it grows and the others make room.
+With `checkable` a click toggles the `checked` of the action. The web lets every button have its own
+variant; here those that are not `primary` share the `kind` of the group.
+
+## SegmentedButton
+
+```slint
+import { SegmentedButton, SegmentedButtonVariant } from "@nyanpasu-material";
+
+SegmentedButton {
+    variant: SegmentedButtonVariant.tabs;
+    options: [{ text: "Proxies" }, { text: "Rules" }];
+    selected <=> root.page;
+}
+```
+
+`filled` has a border and marks the option that is on with a check mark, unless you turn off
+`indicator`. `tabs` and `glass` have a pill that slides to it. `glass` has no surface of its own, for
+a `GlassControlGroup`, which the size `small` fits. The options are equally wide, but as wide as their text in `glass`.
+
+The keys are those of a `ConnectedButtonGroup`. The keyboard shows a ring inside the focused option.
+The web only tints it, and not at all if it is the one that is on.
+
+When it is disabled it fades into `surface`, see [design.md](design.md).
+
+## Chips
+
+```slint
+import { ChipGroup, FilterChip, InputChip } from "@nyanpasu-material";
+
+ChipGroup {
+    label: "Filters";
+    FilterChip { text: "Running"; checked <=> root.only-running; }
+    InputChip { text: "example.com"; clickable: false; removable: true; removed => { root.remove(); } }
+}
+```
+
+`FilterChip` narrows down a list, `AssistChip` helps with what is on the page, `SuggestionChip` is
+something to say or to look for, and `InputChip` is something the user has entered. A `ChipGroup`
+puts them on as many lines as they need.
+
+Backspace and Delete remove an `InputChip` that is `removable`, as its button does. Set `clickable`
+to false if the chip itself does nothing. A click toggles the `checked` of a `FilterChip`, but not of
+an `InputChip`, where that is up to `clicked`.
+
+The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides
+it. The ring is around the whole `InputChip`, also where the web has it around its text.
 
 ## Card
 

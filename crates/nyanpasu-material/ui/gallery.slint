@@ -1,15 +1,17 @@
 import { Theme } from "theme.slint";
 import { Icons } from "icon.slint";
 import {
-    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, EmptyStateSize,
-    GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant, SeriesTone, SkeletonVariant,
-    SliderSize, StatusIconKind, StepState
+    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, ChipVariant,
+    EmptyStateSize, GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant,
+    SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepState
 } from "types.slint";
 import { Alert } from "alert.slint";
 import { Badge, BadgeDot } from "badge.slint";
 import { Breadcrumb } from "breadcrumb.slint";
 import { Button, IconButton } from "button.slint";
+import { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
 import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
+import { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
 import { EmptyState } from "empty-state.slint";
 import { GlassControlGroup } from "glass-surface.slint";
 import { HighlightText } from "highlight-text.slint";
@@ -18,6 +20,7 @@ import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
 import { Segmented } from "segmented.slint";
+import { SegmentedButton } from "segmented-button.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
 import { Skeleton } from "skeleton.slint";
 import { Slider } from "slider.slint";
@@ -206,6 +209,34 @@ export component Gallery inherits Window {
                     ItemAction { position: GroupPosition.middle; title: "DNS"; value: "1.1.1.1"; icon: Icons.public; leading-variant: ItemLeadingVariant.tonal; }
                     ItemAction { position: GroupPosition.last; title: "Reset"; destructive: true; show-chevron: false; surface: root.background; enabled: false; }
                 }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+                alignment: start;
+                cross-axis-alignment: center;
+                ConnectedButtonGroup { options: [{ text: "规则" }, { text: "Global" }, { text: "Direct", disabled: true }]; selected: 0; }
+                StandardButtonGroup { actions: [{ text: "Connect", primary: true }, { text: "Pin", checkable: true }, { icon: Icons.tune, label: "Settings" }]; }
+            }
+
+            SegmentedButton { options: [{ text: "代理" }, { text: "Rules" }, { text: "Logs" }]; selected: 0; surface: root.background; }
+
+            HorizontalLayout {
+                spacing: 16px;
+                SegmentedButton { variant: SegmentedButtonVariant.tabs; options: [{ text: "Proxies" }, { text: "Rules" }]; selected: 0; surface: root.background; }
+                GlassControlGroup {
+                    SegmentedButton { variant: SegmentedButtonVariant.glass; size: SegmentedButtonSize.small; options: [{ text: "Day" }, { text: "Week" }]; selected: 1; }
+                }
+            }
+
+            ChipGroup {
+                label: "Chips";
+                FilterChip { text: "Running"; checked: true; surface: root.background; }
+                FilterChip { text: "UDP"; surface: root.background; }
+                AssistChip { text: "Test"; icon: Icons.network-ping; variant: ChipVariant.elevated; surface: root.background; }
+                SuggestionChip { text: "日本語"; surface: root.background; }
+                InputChip { text: "example.com"; clickable: false; removable: true; surface: root.background; }
+                InputChip { text: "Disabled"; enabled: false; surface: root.background; }
             }
         }
     }

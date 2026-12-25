@@ -1,0 +1,266 @@
+import { Brightness, Motion, Shape, Theme } from "theme.slint";
+import { ButtonOption, SegmentedButtonSize, SegmentedButtonVariant } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+import { Ripple } from "ripple.slint";
+
+// One of a few choices that share a bar. The arrow keys move between them; Space
+// and Return pick.
+export component SegmentedButton inherits Rectangle {
+    in property <[ButtonOption]> options;
+    in-out property <int> selected: -1;
+    in property <SegmentedButtonVariant> variant;
+    in property <SegmentedButtonSize> size;
+    // Whether the `filled` one marks the option that is on with a check mark.
+    in property <bool> indicator: true;
+    in property <bool> enabled: true;
+    // What is behind it. When it is disabled it fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    // `selected` has changed.
+    callback picked(index: int);
+
+    property <bool> filled: variant == SegmentedButtonVariant.filled;
+    property <bool> glass: variant == SegmentedButtonVariant.glass;
+    property <int> current: max(0, selected);
+    property <int> step: 1;
+    property <bool> moves;
+    // How many it has passed by since then.
+    property <int> passed;
+    // Where the pill is. It does not slide to the place it starts at.
+    property <length> pill-x;
+    property <length> pill-width;
+    property <bool> placed;
+
+    // Its own color, or what shows through the `glass` one.
+    property <color> own-surface: glass ? surface
+        : filled ? Theme.colors.surface-container
+        : Theme.colors.surface-container-high;
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 50%)
+    }
+
+    function move(from: int, by: int) {
+        step = by;
+        moves = true;
+        passed = 0;
+        current = mod(from + by, options.length);
+    }
+
+    // Goes on from one that is disabled, unless they all are.
+    function skip(from: int) {
+        passed += 1;
+        if (passed < options.length) {
+            current = mod(from + step, options.length);
+        } else {
+            moves = false;
+        }
+    }
+
+    function pick(index: int) {
+        if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+        current = index;
+    }
+
+    changed selected => {
+        current = max(0, selected);
+    }
+
+    height: size == SegmentedButtonSize.small ? 36px : size == SegmentedButtonSize.large ? 52px : 44px;
+    horizontal-stretch: glass ? 0 : 1;
+    vertical-stretch: 0;
+    border-radius: self.height / 2;
+    background: glass ? transparent : shown(own-surface);
+    accessible-role: groupbox;
+
+    if !root.filled && root.selected >= 0: Rectangle {
+        x: root.pill-x;
+        width: root.pill-width;
+        height: root.height;
+        border-radius: self.height / 2;
+        background: root.shown(Theme.colors.secondary-container);
+        animate x, width { duration: !root.placed ? 0ms : Motion.unless-reduced(325.4ms); easing: spring(0.15); }
+    }
+
+    HorizontalLayout {
+        // The border.
+        padding: root.filled ? 1px : 0px;
+
+        for option[index] in root.options: item := Rectangle {
+            property <bool> on: root.selected == index;
+            property <bool> usable: root.enabled && !option.disabled;
+            property <bool> is-current: root.current == index;
+            property <bool> is-last: index == root.options.length - 1;
+            property <bool> hovered: usable && touch.has-hover;
+            property <length> left-radius: !root.filled || index == 0 ? self.height / 2 : 0px;
+            property <length> right-radius: !root.filled || is-last ? self.height / 2 : 0px;
+            property <color> foreground: on ? Theme.colors.on-secondary-container
+                : root.filled ? Theme.colors.on-surface
+                : Theme.colors.on-surface-variant;
+            property <color> shown-foreground: root.shown(!usable && !on ? Theme.colors.on-surface.mix(root.own-surface, 40%)
+                : Brightness.under(foreground, hovered && on && root.filled));
+
+            function pass() {
+                if (is-current && root.enabled) {
+                    if (option.disabled) {
+                        root.skip(index);
+                    } else if (root.moves) {
+                        root.moves = false;
+                        focus.focus();
+                        ring.focus-gained(FocusReason.tab-navigation);
+                    }
+                }
+            }
+
+            function place() {
+                if (on && self.width > 0px) {
+                    root.pill-x = self.x;
+                    root.pill-width = self.width;
+                }
+            }
+
+            init => { self.pass(); self.place(); }
+            changed is-current => { self.pass(); }
+            changed on => { root.placed = true; self.place(); }
+            changed x => { self.place(); }
+            changed width => { self.place(); }
+
+            // The line takes room of its own.
+            preferred-width: self.min-width;
+            min-width: root.glass ? content.preferred-width : root.filled && !is-last ? 1px : 0px;
+            horizontal-stretch: 1;
+            border-top-left-radius: left-radius;
+            border-bottom-left-radius: left-radius;
+            border-top-right-radius: right-radius;
+            border-bottom-right-radius: right-radius;
+            background: root.filled && on ? root.shown(Brightness.under(Theme.colors.secondary-container, hovered))
+                : hovered ? Theme.colors.on-surface.with-alpha(8%)
+                : transparent;
+            animate background { duration: Motion.short; easing: Motion.standard; }
+
+            accessible-role: AccessibleRole.radio-button;
+            accessible-label: option.text == "" ? option.label : option.text;
+            accessible-enabled: item.usable;
+            accessible-checkable: true;
+            accessible-checked: item.on;
+            accessible-action-default => {
+                if (item.usable) {
+                    root.pick(index);
+                }
+            }
+
+            wave := Ripple {
+                width: 100%;
+                height: 100%;
+                top-left-radius: item.left-radius;
+                bottom-left-radius: item.left-radius;
+                top-right-radius: item.right-radius;
+                bottom-right-radius: item.right-radius;
+                tint: item.foreground;
+                held: touch.pressed;
+            }
+
+            content := HorizontalLayout {
+                width: 100%;
+                padding-left: root.filled ? 12px : 16px;
+                padding-right: self.padding-left;
+                spacing: 6px;
+                alignment: center;
+                cross-axis-alignment: center;
+
+                if root.filled && root.indicator && item.on: Image {
+                    width: 16px;
+                    height: 16px;
+                    source: Icons.check;
+                    colorize: item.shown-foreground;
+                    accessible-role: none;
+                }
+
+                if option.icon.width > 0: Image {
+                    width: 16px;
+                    height: 16px;
+                    source: option.icon;
+                    colorize: item.shown-foreground;
+                    accessible-role: none;
+                }
+
+                if option.text != "": Text {
+                    text: option.text;
+                    color: item.shown-foreground;
+                    font-size: root.size == SegmentedButtonSize.small ? 12px : root.size == SegmentedButtonSize.large ? 16px : 14px;
+                    font-weight: 500;
+                    overflow: elide;
+                    accessible-role: none;
+                    animate color { duration: Motion.short; easing: Motion.standard; }
+                }
+            }
+
+            if root.filled && !item.is-last: Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                background: root.shown(Theme.colors.outline-variant);
+            }
+
+            ring := FocusRing {
+                focused: focus.has-focus && item.usable;
+                inset: true;
+                top-left-radius: item.left-radius;
+                bottom-left-radius: item.left-radius;
+                top-right-radius: item.right-radius;
+                bottom-right-radius: item.right-radius;
+            }
+
+            focus := FocusScope {
+                enabled: item.usable;
+                focus-on-tab-navigation: item.is-current;
+                focus-gained(reason) => { ring.focus-gained(reason); }
+                key-pressed(event) => {
+                    // Being disabled does not take the focus away.
+                    if (!item.usable) {
+                        return reject;
+                    }
+                    if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                        root.move(index, -1);
+                        return accept;
+                    }
+                    if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                        root.move(index, 1);
+                        return accept;
+                    }
+                    if (event.text == " " || event.text == Key.Return) {
+                        if (!event.repeat) {
+                            wave.start(item.width / 2, item.height / 2);
+                            root.pick(index);
+                        }
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            touch := TouchArea {
+                enabled: item.usable;
+                mouse-cursor: pointer;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                        wave.start(self.mouse-x, self.mouse-y);
+                    }
+                }
+                clicked => {
+                    focus.focus();
+                    root.pick(index);
+                }
+            }
+        }
+    }
+
+    // Above the options, which reach to the edge.
+    if root.filled: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 1px;
+        border-color: root.shown(Theme.colors.outline-variant);
+    }
+}
