@@ -580,5 +580,196 @@
     "id": "item-group",
     "size": [316, 346],
     "root": "#section"
+  },
+  {
+    "id": "button-flat",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 91, 50]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-tonal",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 91, 50]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-fab",
+    "size": [104, 88],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 75, 66]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-raised",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 91, 50]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-stroked",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 93, 50]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-basic",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 75, 50]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-glass",
+    "size": [104, 72],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "contrast": true,
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 93, 54]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "button-icon",
+    "size": [128, 72],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-extra-small",
+    "size": [80, 48],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-medium",
+    "size": [104, 72],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-large",
+    "size": [160, 112],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-extra-large",
+    "size": [204, 152],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-square",
+    "size": [104, 56],
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 12, 12], [77, 8, 12, 12], [8, 36, 12, 12], [77, 36, 12, 12]],
+        "share": 0.2
+      }
+    ],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-checked",
+    "size": [104, 72],
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 16, 16], [78, 8, 16, 16], [8, 48, 16, 16], [78, 48, 16, 16]],
+        "share": 0.2
+      }
+    ],
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-pressed",
+    "size": [104, 56],
+    "states": ["pressed"],
+    "reduced-motion": true,
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-loading",
+    "size": [104, 56],
+    "reduced-motion": true,
+    "root": "[data-slot=button]"
+  },
+  {
+    "id": "button-destructive",
+    "size": [400, 72],
+    "root": "#plate"
+  },
+  {
+    "id": "icon-button",
+    "size": [52, 52],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 46, 46]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "icon-button-sizes",
+    "size": [496, 168],
+    "root": "#plate"
+  },
+  {
+    "id": "button-compact",
+    "size": [168, 88],
+    "contrast": true,
+    "root": "[data-slot=glass-control-group]"
   }
 ]

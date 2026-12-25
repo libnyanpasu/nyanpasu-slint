@@ -5,6 +5,7 @@ import { Theme } from "theme.slint";
 // only a key shows it: hand it the reasons of the control's `FocusScope`.
 export component FocusRing inherits Rectangle {
     in property <bool> focused;
+    in property <color> tint: Theme.colors.primary;
     // The corner radius of what it surrounds.
     in property <length> corner-radius;
     in property <length> top-left-radius: corner-radius;
@@ -35,7 +36,7 @@ export component FocusRing inherits Rectangle {
         width: root.width + 2 * root.outset;
         height: root.height + 2 * root.outset;
         border-width: root.line;
-        border-color: Theme.colors.primary;
+        border-color: root.tint;
         border-top-left-radius: root.around(root.top-left-radius);
         border-top-right-radius: root.around(root.top-right-radius);
         border-bottom-right-radius: root.around(root.bottom-right-radius);

@@ -13,7 +13,7 @@ together with the changes that bring it in line.
 | `Alert` | `alert` | `alert` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
-| `Button`, `IconButton` | `button` | `button` | *not compared* |
+| `Button`, `IconButton` | `button` | `button` | yes |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
@@ -42,6 +42,33 @@ it has on the web, but where a text wraps, its lines stand closer. Slint rounds 
 up to a whole pixel, so what stands after some texts in a row is up to a pixel further away for each
 of them. And figures differ in width, because Slint cannot ask a font for the ones that do not: the
 numbers of a `Badge` and a `StorageBar` move their neighbors as they change.
+
+## Button and IconButton
+
+```slint
+import { Button, ButtonKind, IconButton, Icons } from "@nyanpasu-material";
+
+Button { text: "Save"; clicked => { root.save(); } }
+Button { text: "Delete"; kind: ButtonKind.tonal; destructive: true; }
+IconButton { label: "Settings"; icon: Icons.tune; clicked => { root.open-settings(); } }
+```
+
+`kind` says how much a button stands out: `flat`, `tonal`, `fab`, `raised`, `stroked`, `basic` or
+`glass`. A `Button` is `flat` unless you say otherwise, and an `IconButton` `basic`. On the web both
+are `basic`. `destructive` gives the kinds `flat`, `tonal`, `stroked` and `basic` the colors that the
+web has only in an alert dialog.
+
+`size` goes from `extra-small` to `extra-large`. `compact` is 36px high, for a `GlassControlGroup`
+or a toolbar, where the web writes `size-9`. An `IconButton` is `compact` unless you say otherwise.
+
+While `loading`, a ring takes the place of the content. The button can still be clicked, as on the
+web: set `enabled` as well if it must not be. With `checkable` a click toggles `checked`, which
+swaps the corners of the `round` and the `square` shape. It does not change the color, so change
+the `kind` too.
+
+A `basic` `IconButton` has the color `on-surface-variant`, as most of them have on the web. The
+keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden`
+hides it.
 
 ## Card
 

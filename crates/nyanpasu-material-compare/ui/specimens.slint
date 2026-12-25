@@ -1,7 +1,8 @@
 import {
-    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Card,
+    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind,
+    ButtonShape, ButtonSize, Card,
     CardContent, CardFooter, CardHeader, CardVariant, CircularProgress, EmptyState, EmptyStateSize,
-    FloatingSurface, FloatingSurfaceVariant, GlassControlGroup, GroupPosition, HighlightText, Icons, Item,
+    FloatingSurface, FloatingSurfaceVariant, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons, Item,
     ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress,
     MaterialShape, ProgressSize, ProgressThickness, ProgressVariant, Separator, SeriesTone, Shape, Skeleton,
     SkeletonVariant, Slider, SliderSize, StorageBar, Switch, SwitchItem, TextMarquee, Theme, VerticalSeparator
@@ -36,6 +37,13 @@ component Badges inherits Plate {
 
         @children
     }
+}
+
+// A button at the corner of the stage, as wide as it wants to be.
+component Example inherits Button {
+    x: 0px;
+    y: 0px;
+    width: max(self.min-width, self.preferred-width);
 }
 
 component BadgeCell inherits HorizontalLayout {
@@ -363,6 +371,59 @@ export component Specimens inherits Window {
                     }
                 }
             }
+        }
+
+        if specimen == "button-flat": Example { text: "Save"; kind: ButtonKind.flat; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-tonal": Example { text: "Save"; kind: ButtonKind.tonal; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-fab": Example { text: "Save"; kind: ButtonKind.fab; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-raised": Example { text: "Save"; kind: ButtonKind.raised; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-stroked": Example { text: "Save"; kind: ButtonKind.stroked; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-basic": Example { text: "Save"; kind: ButtonKind.basic; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-glass": Example { text: "Save"; kind: ButtonKind.glass; enabled: root.enabled; clicked => { root.toggled(); } }
+        if specimen == "button-icon": Example { text: "Save"; kind: ButtonKind.tonal; icon: Icons.check; }
+        if specimen == "button-extra-small": Example { text: "Save"; kind: ButtonKind.tonal; size: ButtonSize.extra-small; }
+        if specimen == "button-medium": Example { text: "Core"; kind: ButtonKind.tonal; size: ButtonSize.medium; }
+        if specimen == "button-large": Example { text: "Save"; kind: ButtonKind.tonal; size: ButtonSize.large; }
+        if specimen == "button-extra-large": Example { text: "Filter"; kind: ButtonKind.tonal; size: ButtonSize.extra-large; }
+        if specimen == "button-square": Example { text: "Save"; kind: ButtonKind.tonal; shape: ButtonShape.square; }
+        if specimen == "button-checked": Example { text: "Core"; kind: ButtonKind.tonal; size: ButtonSize.medium; checkable: true; checked: true; }
+        if specimen == "button-pressed": Example { text: "Save"; kind: ButtonKind.tonal; }
+        if specimen == "button-loading": Example { text: "Save"; kind: ButtonKind.tonal; loading: true; }
+        if specimen == "button-destructive": Badges {
+            for kind in [ButtonKind.flat, ButtonKind.tonal, ButtonKind.stroked, ButtonKind.basic]: BadgeCell {
+                width: 96px;
+                Button { text: "Save"; kind: kind; destructive: true; }
+            }
+        }
+        if specimen == "icon-button": IconButton {
+            x: 0px;
+            y: 0px;
+            label: "Save";
+            icon: Icons.check;
+            enabled: root.enabled;
+            clicked => { root.toggled(); }
+        }
+        if specimen == "icon-button-sizes": Plate {
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 8px;
+                alignment: start;
+                cross-axis-alignment: center;
+                IconButton { label: "1"; icon: Icons.check; kind: ButtonKind.tonal; size: ButtonSize.extra-small; }
+                IconButton { label: "2"; icon: Icons.check; kind: ButtonKind.tonal; size: ButtonSize.small; }
+                IconButton { label: "3"; icon: Icons.check; kind: ButtonKind.fab; size: ButtonSize.small; }
+                IconButton { label: "4"; icon: Icons.check; kind: ButtonKind.tonal; size: ButtonSize.medium; }
+                IconButton { label: "5"; icon: Icons.check; kind: ButtonKind.tonal; size: ButtonSize.large; }
+                IconButton { label: "6"; icon: Icons.check; kind: ButtonKind.tonal; size: ButtonSize.extra-large; }
+            }
+        }
+        if specimen == "button-compact": GlassControlGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: self.preferred-height;
+            Button { text: "Save"; icon: Icons.check; kind: ButtonKind.basic; size: ButtonSize.compact; }
+            IconButton { label: "Save"; icon: Icons.check; }
         }
 
         // The rest is not on the web, but for other tests.

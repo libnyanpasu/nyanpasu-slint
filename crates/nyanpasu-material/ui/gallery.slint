@@ -52,8 +52,8 @@ export component Gallery inherits Window {
                 alignment: start;
                 Button { text: "Filled"; }
                 Button { text: "Tonal"; kind: ButtonKind.tonal; icon: Icons.content-copy; }
-                Button { text: "Text"; kind: ButtonKind.text; }
-                Button { text: "Danger"; kind: ButtonKind.danger; }
+                Button { text: "Text"; kind: ButtonKind.basic; }
+                Button { text: "Danger"; destructive: true; }
                 Button { text: "Disabled"; enabled: false; }
             }
 
@@ -161,7 +161,7 @@ export component Gallery inherits Window {
                         Skeleton { variant: SkeletonVariant.text; }
                         Skeleton { variant: SkeletonVariant.circular; }
                     }
-                    CardFooter { Button { text: "Cancel"; kind: ButtonKind.text; } Button { text: "Restart"; } }
+                    CardFooter { Button { text: "Cancel"; kind: ButtonKind.basic; } Button { text: "Restart"; } }
                 }
                 Card {
                     horizontal-stretch: 1;

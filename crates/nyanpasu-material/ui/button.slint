@@ -1,85 +1,168 @@
-import { Motion, Theme } from "theme.slint";
-import { ButtonKind } from "types.slint";
-import { StateLayer } from "state-layer.slint";
+import { Motion, Shape, Theme } from "theme.slint";
+import { ButtonKind, ButtonShape, ButtonSize } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { CircularProgress } from "progress.slint";
+import { Ripple } from "ripple.slint";
 
-export component Button {
-    in property <string> text;
+// What `Button` and `IconButton` have in common: everything but what is
+// written on them.
+component ButtonBase {
     in property <ButtonKind> kind;
-    in property <image> icon;
+    in property <ButtonSize> size;
+    in property <ButtonShape> shape;
+    // For what cannot be undone. The kinds that lie above the page do not
+    // have it.
+    in property <bool> destructive;
     in property <bool> enabled: true;
+    // Shows a ring in place of the content while what it started runs. It
+    // still can be clicked.
+    in property <bool> loading;
+    // Whether it stays down. `checked` swaps the corners of the two shapes; what
+    // else tells it apart is up to `kind`.
+    in property <bool> checkable;
+    in-out property <bool> checked;
     out property <bool> has-focus: focus.has-focus;
+    out property <bool> has-hover: touch.has-hover;
     callback clicked;
 
-    property <color> foreground: !enabled ? Theme.colors.on-surface.with-alpha(0.38)
-        : kind == ButtonKind.filled ? Theme.colors.on-primary
-        : kind == ButtonKind.tonal ? Theme.colors.on-secondary-container
-        : kind == ButtonKind.danger ? Theme.colors.on-error
+    in property <color> basic-color: Theme.colors.primary;
+    property <bool> filled: kind == ButtonKind.flat || kind == ButtonKind.tonal || kind == ButtonKind.fab;
+    property <bool> warns: destructive && (kind == ButtonKind.flat || kind == ButtonKind.tonal || kind == ButtonKind.stroked || kind == ButtonKind.basic);
+    property <bool> hovered: enabled && touch.has-hover;
+    property <color> foreground: kind == ButtonKind.flat ? (warns ? Theme.colors.on-error : Theme.colors.on-primary)
+        : kind == ButtonKind.tonal ? (warns ? Theme.colors.on-error-container : Theme.colors.on-secondary-container)
+        : warns ? Theme.colors.error
+        : kind == ButtonKind.fab ? Theme.colors.on-primary-container
+        : kind == ButtonKind.glass ? Theme.colors.on-surface-variant
+        : kind == ButtonKind.basic ? basic-color
         : Theme.colors.primary;
+    out property <color> content-color: enabled ? lit(foreground) : Theme.colors.on-surface.with-alpha(38%);
+    property <color> background: kind == ButtonKind.glass ? (hovered ? Theme.colors.surface-container-highest : Theme.colors.surface-container-high)
+        : kind == ButtonKind.basic || kind == ButtonKind.stroked ? (!hovered ? transparent
+            : warns ? Theme.colors.error.with-alpha(8%)
+            : Theme.colors.on-surface.with-alpha(8%))
+        : !enabled ? Theme.colors.on-surface.with-alpha(12%)
+        : kind == ButtonKind.raised ? (hovered ? Theme.colors.surface-container : Theme.colors.surface-container-low)
+        : kind == ButtonKind.flat ? lit(warns ? Theme.colors.error : Theme.colors.primary)
+        : kind == ButtonKind.tonal ? lit(warns ? Theme.colors.error-container : Theme.colors.secondary-container)
+        : lit(Theme.colors.primary-container);
 
-    height: 40px;
-    min-width: 64px;
+    // Under the pointer a filled button and its content have 5% less light, or
+    // 5% more in the dark mode.
+    pure function lit(color: color) -> color {
+        !(hovered && filled) ? color : Theme.is-dark ? color.brighter(5%) : color.mix(black, 95%)
+    }
+
+    // How high it lies: 1 to 3, or 4 for glass.
+    property <int> level: !enabled ? 0
+        : kind == ButtonKind.glass ? 4
+        : kind == ButtonKind.fab ? (hovered ? 3 : 2)
+        : kind == ButtonKind.raised ? (hovered || focus.has-focus ? 2 : 1)
+        : 0;
+    property <color> shade: level == 4 ? Theme.colors.shadow.with-alpha(Theme.is-dark ? 40% : 15%)
+        : black.with-alpha(level == 1 ? 5% : 10%);
+
+    property <bool> is-large: size == ButtonSize.large || size == ButtonSize.extra-large;
+    property <length> radius: enabled && touch.pressed ? (is-large ? Shape.large
+            : size == ButtonSize.medium || kind == ButtonKind.fab ? Shape.medium
+            : Shape.small)
+        : checked == (shape == ButtonShape.round) ? (is-large ? Shape.extra-large
+            : size == ButtonSize.medium ? Shape.large
+            : Shape.medium)
+        : kind == ButtonKind.fab && !checked ? Shape.large
+        : root.height / 2;
+
+    function press() {
+        if (checkable) {
+            checked = !checked;
+        }
+        clicked();
+    }
+
+    height: size == ButtonSize.extra-small ? 32px
+        : size == ButtonSize.compact ? 36px
+        : size == ButtonSize.medium ? 56px
+        : size == ButtonSize.large ? 96px
+        : size == ButtonSize.extra-large ? 136px
+        : kind == ButtonKind.fab ? 56px
+        : kind == ButtonKind.glass ? 44px
+        : 40px;
     horizontal-stretch: 0;
     vertical-stretch: 0;
     forward-focus: focus;
 
     accessible-role: button;
-    accessible-label: root.text;
     accessible-enabled: root.enabled;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.checkable && root.checked;
     accessible-action-default => {
         if (root.enabled) {
-            root.clicked();
+            root.press();
         }
     }
 
-    container := Rectangle {
-        border-radius: touch.pressed ? 12px : self.height / 2;
-        background: kind == ButtonKind.text ? transparent
-            : !enabled ? Theme.colors.on-surface.with-alpha(0.12)
-            : kind == ButtonKind.filled ? Theme.colors.primary
-            : kind == ButtonKind.tonal ? Theme.colors.secondary-container
-            : Theme.colors.error;
-        animate border-radius { duration: Motion.short; easing: Motion.emphasized; }
-
-        layer := StateLayer {
-            border-radius: container.border-radius;
-            tint: root.foreground;
-            hovered: touch.has-hover;
-            pressed: touch.pressed;
-            focused: focus.has-focus;
-        }
+    // The web's shadows have two layers.
+    if root.level > 1: Rectangle {
+        border-radius: face.border-radius;
+        background: face.background;
+        drop-shadow-color: root.shade;
+        drop-shadow-offset-y: root.level == 2 ? 1px : root.level == 3 ? 2px : 4px;
+        drop-shadow-blur: root.level == 2 ? 2px : root.level == 3 ? 4px : 6px;
+        drop-shadow-spread: root.level == 2 ? -1px : root.level == 3 ? -2px : -4px;
     }
 
-    HorizontalLayout {
-        padding-left: kind == ButtonKind.text ? 12px : icon.width == 0 ? 24px : 16px;
-        padding-right: kind == ButtonKind.text ? 12px : 24px;
-        spacing: 8px;
-        alignment: center;
+    face := Rectangle {
+        border-radius: root.radius;
+        border-width: root.kind == ButtonKind.stroked || root.kind == ButtonKind.glass ? 1px : 0px;
+        border-color: root.kind == ButtonKind.glass ? Theme.colors.outline-variant.with-alpha(40%)
+            : !root.enabled ? Theme.colors.on-surface.with-alpha(12%)
+            : root.warns ? Theme.colors.error
+            : Theme.colors.outline;
+        background: root.background;
+        drop-shadow-color: root.level == 0 ? transparent : root.shade;
+        drop-shadow-offset-y: root.level < 3 ? 1px : root.level == 3 ? 4px : 10px;
+        drop-shadow-blur: root.level < 2 ? 2px : root.level == 2 ? 3px : root.level == 3 ? 6px : 15px;
+        drop-shadow-spread: root.level < 3 ? 0px : root.level == 3 ? -1px : -3px;
+        animate border-radius, background { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+    }
 
-        if root.icon.width > 0: VerticalLayout {
-            alignment: center;
-            Image {
-                width: 18px;
-                height: 18px;
-                source: root.icon;
-                colorize: root.foreground;
-            }
-        }
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        corner-radius: face.border-radius;
+        tint: root.foreground;
+        held: touch.pressed;
+    }
 
-        Text {
-            text: root.text;
-            color: root.foreground;
-            font-size: 14px;
-            font-weight: 600;
-            vertical-alignment: center;
-        }
+    @children
+
+    property <float> busy: loading ? 1 : 0;
+    animate busy { duration: Motion.medium; easing: Motion.standard; }
+    if root.busy > 0: loader := CircularProgress {
+        width: min(root.width, root.height) * 0.6;
+        indeterminate: true;
+        opacity: root.busy;
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        corner-radius: root.radius;
+        tint: root.warns ? Theme.colors.error : Theme.colors.primary;
     }
 
     focus := FocusScope {
         enabled: root.enabled;
+        focus-gained(reason) => { ring.focus-gained(reason); }
         key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
             if (event.text == " " || event.text == Key.Return) {
-                layer.press();
-                root.clicked();
+                if (!event.repeat) {
+                    wave.start(root.width / 2, root.height / 2);
+                    root.press();
+                }
                 return accept;
             }
             reject
@@ -88,64 +171,90 @@ export component Button {
 
     touch := TouchArea {
         enabled: root.enabled;
-        mouse-cursor: pointer;
+        mouse-cursor: root.loading ? wait : pointer;
         pointer-event(event) => {
-            layer.pointer-event(event, self.mouse-x, self.mouse-y);
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
         }
         clicked => {
-            root.clicked();
+            focus.focus();
+            root.press();
         }
     }
 }
 
-export component IconButton {
+// Does something when it is clicked.
+export component Button inherits ButtonBase {
+    in property <string> text;
+    in property <image> icon;
+
+    min-width: root.size == ButtonSize.compact ? 0px : 64px;
+    accessible-label: root.text;
+
+    HorizontalLayout {
+        // The border of the web takes room of its own.
+        padding-left: (root.size == ButtonSize.large ? 48px
+            : root.size == ButtonSize.extra-large ? 64px
+            : root.size == ButtonSize.extra-small || root.size == ButtonSize.compact ? 12px
+            : root.size == ButtonSize.small && (root.kind == ButtonKind.basic || root.kind == ButtonKind.fab) ? 16px
+            : 24px) + (root.kind == ButtonKind.stroked || root.kind == ButtonKind.glass ? 1px : 0px);
+        padding-right: self.padding-left;
+        spacing: root.size == ButtonSize.compact ? 4px : 8px;
+        alignment: center;
+        cross-axis-alignment: center;
+        visible: !root.loading;
+
+        if root.icon.width > 0: Image {
+            width: root.size == ButtonSize.medium ? 20px
+                : root.size == ButtonSize.large ? 24px
+                : root.size == ButtonSize.extra-large ? 32px
+                : 16px;
+            height: self.width;
+            source: root.icon;
+            colorize: root.content-color;
+            accessible-role: none;
+            animate colorize { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+        }
+
+        Text {
+            text: root.text;
+            color: root.content-color;
+            font-size: root.size == ButtonSize.extra-small ? 12px
+                : root.size == ButtonSize.medium ? 16px
+                : root.size == ButtonSize.large ? 20px
+                : root.size == ButtonSize.extra-large ? 24px
+                : 14px;
+            font-weight: 500;
+            accessible-role: none;
+            animate color { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+        }
+    }
+}
+
+// A button that shows only an icon, as wide as it is high.
+export component IconButton inherits ButtonBase {
+    // For screen readers.
     in property <string> label;
     in property <image> icon;
-    callback clicked;
 
-    width: 36px;
-    height: 36px;
-    forward-focus: focus;
-
-    accessible-role: button;
+    kind: ButtonKind.basic;
+    size: ButtonSize.compact;
+    basic-color: Theme.colors.on-surface-variant;
+    width: root.height;
     accessible-label: root.label;
-    accessible-action-default => {
-        root.clicked();
-    }
-
-    layer := StateLayer {
-        border-radius: self.height / 2;
-        tint: Theme.colors.on-surface-variant;
-        hovered: touch.has-hover;
-        pressed: touch.pressed;
-        focused: focus.has-focus;
-    }
 
     Image {
-        width: 20px;
-        height: 20px;
+        width: root.size == ButtonSize.extra-small ? 16px
+            : root.size == ButtonSize.medium || (root.size == ButtonSize.small && root.kind == ButtonKind.fab) ? 24px
+            : root.size == ButtonSize.large ? 32px
+            : root.size == ButtonSize.extra-large ? 40px
+            : 20px;
+        height: self.width;
         source: root.icon;
-        colorize: Theme.colors.on-surface-variant;
-    }
-
-    focus := FocusScope {
-        key-pressed(event) => {
-            if (event.text == " " || event.text == Key.Return) {
-                layer.press();
-                root.clicked();
-                return accept;
-            }
-            reject
-        }
-    }
-
-    touch := TouchArea {
-        mouse-cursor: pointer;
-        pointer-event(event) => {
-            layer.pointer-event(event, self.mouse-x, self.mouse-y);
-        }
-        clicked => {
-            root.clicked();
-        }
+        colorize: root.content-color;
+        visible: !root.loading;
+        accessible-role: none;
+        animate colorize { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
     }
 }

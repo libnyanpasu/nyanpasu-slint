@@ -15,8 +15,8 @@ export component ButtonsPage inherits Page {
             spacing: 8px;
             Button { text: "Filled"; clicked => { root.presses += 1; } }
             Button { text: "Tonal"; kind: ButtonKind.tonal; clicked => { root.presses += 1; } }
-            Button { text: "Text"; kind: ButtonKind.text; clicked => { root.presses += 1; } }
-            Button { text: "Danger"; kind: ButtonKind.danger; clicked => { root.presses += 1; } }
+            Button { text: "Text"; kind: ButtonKind.basic; clicked => { root.presses += 1; } }
+            Button { text: "Danger"; destructive: true; clicked => { root.presses += 1; } }
         }
 
         Label { text: root.presses == 1 ? "Pressed once" : "Pressed \{root.presses} times"; }
@@ -28,8 +28,8 @@ export component ButtonsPage inherits Page {
             spacing: 8px;
             Button { text: "Restart"; icon: Icons.restart-alt; }
             Button { text: "Copy"; kind: ButtonKind.tonal; icon: Icons.content-copy; }
-            Button { text: "Open folder"; kind: ButtonKind.text; icon: Icons.folder-open; }
-            Button { text: "Quit"; kind: ButtonKind.danger; icon: Icons.exit-to-app; }
+            Button { text: "Open folder"; kind: ButtonKind.basic; icon: Icons.folder-open; }
+            Button { text: "Quit"; destructive: true; icon: Icons.exit-to-app; }
         }
     }
 
@@ -40,8 +40,8 @@ export component ButtonsPage inherits Page {
             spacing: 8px;
             Button { text: "Filled"; enabled: false; }
             Button { text: "Tonal"; kind: ButtonKind.tonal; enabled: false; }
-            Button { text: "Text"; kind: ButtonKind.text; enabled: false; }
-            Button { text: "Danger"; kind: ButtonKind.danger; enabled: false; }
+            Button { text: "Text"; kind: ButtonKind.basic; enabled: false; }
+            Button { text: "Danger"; destructive: true; enabled: false; }
         }
     }
 
