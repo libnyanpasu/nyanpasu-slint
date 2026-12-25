@@ -1,0 +1,181 @@
+import { ScrollView } from "std-widgets.slint";
+import { Motion, StateLayer, Theme } from "@nyanpasu-material";
+import { Host } from "look.slint";
+
+export global Grid {
+    // The width of tiles that fill rows of `available`, each at least `least`
+    // wide.
+    public pure function tile-width(available: length, least: length, spacing: length) -> length {
+        let columns = max(1, floor((available + spacing) / (least + spacing)));
+        // A hair less, so rounding never pushes the last tile to the next row.
+        return (available - (columns - 1) * spacing) / columns - 0.01px;
+    }
+}
+
+// A page: its title, a line on what it shows, and the specimens below.
+export component Page inherits ScrollView {
+    in property <string> title;
+    in property <string> summary;
+    property <bool> narrow: self.visible-width < 600px;
+    property <length> gutter: root.narrow ? 16px : 32px;
+    // How wide the page's own rows are, and the rows of a specimen.
+    out property <length> row-width: self.visible-width - 2 * root.gutter;
+    out property <length> specimen-width: root.row-width - 40px;
+    horizontal-scrollbar-policy: always-off;
+    content-width: self.visible-width;
+    content-height: body.preferred-height;
+
+    body := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: root.visible-width;
+        padding-left: root.gutter;
+        padding-right: root.gutter;
+        padding-top: root.narrow ? 8px : 28px;
+        padding-bottom: 40px;
+        spacing: 16px;
+        alignment: start;
+
+        VerticalLayout {
+            spacing: 6px;
+            padding-bottom: 8px;
+
+            Text {
+                text: root.title;
+                color: Theme.colors.on-surface;
+                font-size: 28px;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+
+            if root.summary != "": Text {
+                text: root.summary;
+                color: Theme.colors.on-surface-variant;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+        }
+
+        @children
+    }
+}
+
+// One component in its states, and the `.slint` source that makes it.
+export component Specimen inherits Rectangle {
+    in property <string> title;
+    in property <string> note;
+    in property <string> code;
+    border-radius: 20px;
+    background: Theme.colors.card;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+
+        VerticalLayout {
+            spacing: 4px;
+
+            Text {
+                text: root.title;
+                color: Theme.colors.on-surface;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            if root.note != "": Text {
+                text: root.note;
+                color: Theme.colors.on-surface-variant;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+        }
+
+        @children
+
+        if root.code != "": Rectangle {
+            border-radius: 12px;
+            background: Theme.colors.surface-low;
+
+            HorizontalLayout {
+                padding: 12px;
+
+                // Can be selected and copied.
+                TextInput {
+                    text: root.code;
+                    read-only: true;
+                    single-line: false;
+                    wrap: word-wrap;
+                    color: Theme.colors.on-surface-variant;
+                    selection-background-color: Theme.colors.primary-container;
+                    selection-foreground-color: Theme.colors.on-primary-container;
+                    font-family: Host.monospace-font;
+                    font-size: 12px;
+                }
+            }
+        }
+    }
+}
+
+export component Label inherits Text {
+    color: Theme.colors.on-surface-variant;
+    font-size: 12px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// A choice among several that may wrap onto more lines.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked;
+
+    height: 32px;
+    border-radius: 16px;
+    border-width: root.selected ? 0px : 1px;
+    border-color: Theme.colors.outline-variant;
+    background: root.selected ? Theme.colors.secondary-container : transparent;
+    animate background { duration: Motion.short; }
+
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    layer := StateLayer {
+        border-radius: root.border-radius;
+        tint: Theme.colors.on-secondary-container;
+        hovered: touch.has-hover;
+        pressed: touch.pressed;
+        focused: focus.has-focus;
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+
+        Text {
+            text: root.text;
+            color: root.selected ? Theme.colors.on-secondary-container : Theme.colors.on-surface-variant;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                layer.press();
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }
+        clicked => { root.clicked(); }
+    }
+}

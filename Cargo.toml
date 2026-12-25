@@ -23,8 +23,16 @@ slint-build = { version = '=1.19.0', default-features = false, features = [
 ] }
 windows-sys = '0.61'
 nyanpasu-color = { path = 'crates/nyanpasu-color' }
+nyanpasu-material = { path = 'crates/nyanpasu-material' }
 nyanpasu-slint = { path = 'crates/nyanpasu-slint' }
 nyanpasu-theme = { path = 'crates/nyanpasu-theme' }
+
+# The gallery's web page: the size of the download matters more than speed.
+[profile.web]
+inherits = 'release'
+opt-level = 's'
+lto = 'thin'
+panic = 'abort'
 
 [patch.crates-io]
 # softbuffer 0.4.8 with its CoreGraphics backend reading the top byte as

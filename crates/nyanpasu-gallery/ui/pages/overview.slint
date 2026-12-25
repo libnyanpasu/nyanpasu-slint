@@ -1,0 +1,96 @@
+import { Button, ButtonKind, Motion, StateLayer, Theme } from "@nyanpasu-material";
+import { Catalog, PageEntry } from "../catalog.slint";
+import { Grid, Label, Page } from "../parts.slint";
+
+component PageCard inherits Rectangle {
+    in property <PageEntry> page;
+    callback clicked;
+
+    height: 116px;
+    border-radius: touch.pressed ? 14px : 20px;
+    background: Theme.colors.card;
+    animate border-radius { duration: Motion.short; easing: Motion.emphasized; }
+
+    accessible-role: button;
+    accessible-label: root.page.title;
+    accessible-description: root.page.summary;
+    accessible-action-default => { root.clicked(); }
+
+    layer := StateLayer {
+        border-radius: root.border-radius;
+        tint: Theme.colors.on-surface;
+        hovered: touch.has-hover;
+        pressed: touch.pressed;
+        focused: focus.has-focus;
+    }
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 4px;
+        alignment: start;
+
+        Label { text: root.page.group; }
+
+        Text {
+            text: root.page.title;
+            color: Theme.colors.on-surface;
+            font-size: 16px;
+            font-weight: 600;
+            overflow: elide;
+        }
+
+        Text {
+            text: root.page.summary;
+            color: Theme.colors.on-surface-variant;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OverviewPage inherits Page {
+    title: "nyanpasu-slint";
+    summary: "The Slint components of Clash Nyanpasu's native windows and its installer.";
+
+    FlexboxLayout {
+        spacing: 8px;
+
+        Button {
+            text: "Source on GitHub";
+            clicked => { Platform.open-url("https://github.com/libnyanpasu/nyanpasu-slint"); }
+        }
+
+        Button {
+            text: "Clash Nyanpasu";
+            kind: ButtonKind.tonal;
+            clicked => { Platform.open-url("https://nyanpasu.org"); }
+        }
+    }
+
+    FlexboxLayout {
+        spacing: 12px;
+
+        // Every page but the first, this one.
+        for index in Catalog.pages.length - 1: PageCard {
+            width: Grid.tile-width(root.row-width, 230px, 12px);
+            page: Catalog.pages[index + 1];
+            clicked => { Catalog.open(index + 1); }
+        }
+    }
+}

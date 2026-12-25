@@ -1,0 +1,79 @@
+import { Accent, IconName, Segmented, ToggleTile } from "@nyanpasu-material";
+import { Grid, Page, Specimen } from "../parts.slint";
+
+export component SelectionPage inherits Page {
+    title: "Selection";
+    summary: "Controls that keep a choice.";
+    property <length> tile-width: Grid.tile-width(root.specimen-width, 180px, 8px);
+    property <int> language;
+    property <int> routing;
+    property <bool> system-proxy: true;
+    property <bool> tun: true;
+    property <bool> firewall;
+
+    Specimen {
+        title: "Segmented";
+        note: "A few choices on a shared track. With takes-focus, the left and right keys pick.";
+        code: "Segmented { options: [\"规则\", \"全局\", \"直连\"]; selected: root.routing; takes-focus: true; picked(index) => { root.routing = index; } }";
+
+        Segmented {
+            options: ["规则", "全局", "直连"];
+            selected: root.routing;
+            takes-focus: true;
+            picked(index) => { root.routing = index; }
+        }
+
+        Segmented {
+            options: ["English", "简体中文", "繁體中文", "日本語"];
+            selected: root.language;
+            takes-focus: true;
+            picked(index) => { root.language = index; }
+        }
+    }
+
+    Specimen {
+        title: "ToggleTile";
+        note: "A switch as a tile, filled with its accent while on.";
+        code: "ToggleTile { text: \"TUN mode\"; detail: \"On\"; icon: IconName.settings-ethernet; accent: Accent.tertiary; checked: root.tun; toggled => { root.tun = !root.tun; } }";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            ToggleTile {
+                width: root.tile-width;
+                text: "System proxy";
+                detail: self.checked ? "On" : "Off";
+                icon: IconName.network-ping;
+                checked: root.system-proxy;
+                toggled => { root.system-proxy = !root.system-proxy; }
+            }
+
+            ToggleTile {
+                width: root.tile-width;
+                text: "TUN mode";
+                detail: self.checked ? "On" : "Off";
+                icon: IconName.settings-ethernet;
+                accent: Accent.tertiary;
+                checked: root.tun;
+                toggled => { root.tun = !root.tun; }
+            }
+
+            ToggleTile {
+                width: root.tile-width;
+                text: "Firewall";
+                icon: IconName.shield;
+                checked: root.firewall;
+                toggled => { root.firewall = !root.firewall; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "ToggleTile, disabled";
+        FlexboxLayout {
+            spacing: 8px;
+            ToggleTile { width: root.tile-width; text: "On"; icon: IconName.bolt; checked: true; enabled: false; }
+            ToggleTile { width: root.tile-width; text: "Off"; icon: IconName.bolt; enabled: false; }
+        }
+    }
+}

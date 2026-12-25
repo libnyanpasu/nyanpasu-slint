@@ -1,0 +1,63 @@
+import { Icon, IconName, Theme } from "@nyanpasu-material";
+import { Grid, Label, Page, Specimen } from "../parts.slint";
+
+export component IconsPage inherits Page {
+    title: "Icons";
+    summary: "Google's Material Symbols, rounded. They take the color you give them and stay sharp at any scale.";
+    property <[{ name: string, icon: IconName }]> icons: [
+        { name: "alt-route", icon: IconName.alt-route },
+        { name: "bolt", icon: IconName.bolt },
+        { name: "bug-report", icon: IconName.bug-report },
+        { name: "check", icon: IconName.check },
+        { name: "chevron-right", icon: IconName.chevron-right },
+        { name: "close", icon: IconName.close },
+        { name: "close-fullscreen", icon: IconName.close-fullscreen },
+        { name: "content-copy", icon: IconName.content-copy },
+        { name: "dashboard", icon: IconName.dashboard },
+        { name: "drive-file-move", icon: IconName.drive-file-move },
+        { name: "exit-to-app", icon: IconName.exit-to-app },
+        { name: "folder-code", icon: IconName.folder-code },
+        { name: "folder-open", icon: IconName.folder-open },
+        { name: "keep", icon: IconName.keep },
+        { name: "keep-off", icon: IconName.keep-off },
+        { name: "network-ping", icon: IconName.network-ping },
+        { name: "open-in-full", icon: IconName.open-in-full },
+        { name: "priority-high", icon: IconName.priority-high },
+        { name: "public", icon: IconName.public },
+        { name: "restart-alt", icon: IconName.restart-alt },
+        { name: "settings-ethernet", icon: IconName.settings-ethernet },
+        { name: "shield", icon: IconName.shield },
+        { name: "terminal", icon: IconName.terminal },
+        { name: "tune", icon: IconName.tune },
+        { name: "warning", icon: IconName.warning },
+    ];
+
+    Specimen {
+        title: "Icon";
+        code: "Icon { name: IconName.bolt; color: Theme.colors.on-surface; }";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for entry in root.icons: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 112px, 8px);
+                height: 84px;
+                border-radius: 14px;
+                background: Theme.colors.surface-low;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    alignment: center;
+
+                    HorizontalLayout {
+                        alignment: center;
+                        Icon { name: entry.icon; width: 24px; color: Theme.colors.on-surface; }
+                    }
+
+                    Label { text: entry.name; font-size: 11px; horizontal-alignment: center; }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,60 @@
+import { Button, ButtonKind, IconButton, IconName } from "@nyanpasu-material";
+import { Label, Page, Specimen } from "../parts.slint";
+
+export component ButtonsPage inherits Page {
+    title: "Buttons";
+    summary: "Press one with the pointer, or reach it with Tab and press Space or Enter.";
+    property <int> presses;
+
+    Specimen {
+        title: "Button";
+        note: "Four kinds. The corners tighten while it is pressed.";
+        code: "Button { text: \"Copy\"; kind: ButtonKind.tonal; icon: IconName.content-copy; clicked => { … } }";
+
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: "Filled"; clicked => { root.presses += 1; } }
+            Button { text: "Tonal"; kind: ButtonKind.tonal; clicked => { root.presses += 1; } }
+            Button { text: "Text"; kind: ButtonKind.text; clicked => { root.presses += 1; } }
+            Button { text: "Danger"; kind: ButtonKind.danger; clicked => { root.presses += 1; } }
+        }
+
+        Label { text: root.presses == 1 ? "Pressed once" : "Pressed \{root.presses} times"; }
+    }
+
+    Specimen {
+        title: "With an icon";
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: "Restart"; icon: IconName.restart-alt; }
+            Button { text: "Copy"; kind: ButtonKind.tonal; icon: IconName.content-copy; }
+            Button { text: "Open folder"; kind: ButtonKind.text; icon: IconName.folder-open; }
+            Button { text: "Quit"; kind: ButtonKind.danger; icon: IconName.exit-to-app; }
+        }
+    }
+
+    Specimen {
+        title: "Disabled";
+        code: "Button { text: \"Filled\"; enabled: false; }";
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: "Filled"; enabled: false; }
+            Button { text: "Tonal"; kind: ButtonKind.tonal; enabled: false; }
+            Button { text: "Text"; kind: ButtonKind.text; enabled: false; }
+            Button { text: "Danger"; kind: ButtonKind.danger; enabled: false; }
+        }
+    }
+
+    Specimen {
+        title: "IconButton";
+        note: "The label is for screen readers.";
+        code: "IconButton { label: \"Close\"; icon: IconName.close; clicked => { … } }";
+        FlexboxLayout {
+            spacing: 4px;
+            IconButton { label: "Pin"; icon: IconName.keep; }
+            IconButton { label: "Copy"; icon: IconName.content-copy; }
+            IconButton { label: "Settings"; icon: IconName.tune; }
+            IconButton { label: "Close"; icon: IconName.close; }
+        }
+    }
+}

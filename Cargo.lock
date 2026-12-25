@@ -2544,6 +2544,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nyanpasu-gallery"
+version = "0.1.0"
+dependencies = [
+ "i-slint-backend-winit",
+ "nyanpasu-color",
+ "nyanpasu-material",
+ "nyanpasu-slint",
+ "nyanpasu-theme",
+ "slint",
+ "slint-build",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "nyanpasu-material"
 version = "0.1.0"
 dependencies = [

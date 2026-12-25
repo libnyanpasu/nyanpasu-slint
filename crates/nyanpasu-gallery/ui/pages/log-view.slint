@@ -1,0 +1,71 @@
+import { Fluent, LogView } from "@nyanpasu-slint";
+import { Host } from "../look.slint";
+import { Chip, Page, Specimen } from "../parts.slint";
+
+export component LogViewPage inherits Page {
+    title: "LogView";
+    summary: "Read-only text for logs and reports. A wheel notch scrolls it at once, in one frame.";
+    property <bool> streaming: true;
+    property <bool> selectable: true;
+    property <bool> wrapped;
+    property <int> lines;
+    property <[string]> samples: [
+        "INFO  mixed proxy listening at 127.0.0.1:7890",
+        "INFO  [TCP] 127.0.0.1:52144 --> example.com:443 match DomainSuffix(example.com) using Proxy[Tokyo 01]",
+        "DEBUG [DNS] resolve example.com from https://dns.example/dns-query",
+        "WARN  [TCP] dial 香港 02 failed: i/o timeout, retrying with the next proxy of the group",
+        "INFO  节点已切换：Singapore 03",
+    ];
+    property <string> log;
+
+    function append() {
+        root.log += (root.lines == 0 ? "" : "\n") + "\{root.lines + 1}  " + root.samples[root.lines.mod(root.samples.length)];
+        root.lines += 1;
+    }
+
+    init => {
+        // More than the view has room for.
+        root.append(); root.append(); root.append(); root.append(); root.append();
+        root.append(); root.append(); root.append(); root.append(); root.append();
+        root.append(); root.append(); root.append(); root.append(); root.append();
+        root.append(); root.append(); root.append(); root.append(); root.append();
+    }
+
+    Timer {
+        interval: 800ms;
+        running: root.streaming && root.lines < 500;
+        triggered => { root.append(); }
+    }
+
+    Specimen {
+        title: "A log that grows";
+        note: "It follows its end until you scroll up. Without wrapping, Shift and the wheel scroll it sideways.";
+        code: "LogView {\n    text: root.log;\n    font-family: root.monospace-font;\n    selectable: true;\n    wrap: false;\n}";
+
+        FlexboxLayout {
+            spacing: 8px;
+            Chip { text: "New lines"; selected: root.streaming; clicked => { root.streaming = !root.streaming; } }
+            Chip { text: "Selectable"; selected: root.selectable; clicked => { root.selectable = !root.selectable; } }
+            Chip { text: "Wrapped"; selected: root.wrapped; clicked => { root.wrapped = !root.wrapped; } }
+        }
+
+        Rectangle {
+            height: 280px;
+            border-radius: 8px;
+            background: Fluent.base;
+
+            LogView {
+                x: 8px;
+                y: 8px;
+                width: parent.width - 16px;
+                height: parent.height - 16px;
+                text: root.log;
+                font-family: Host.monospace-font;
+                selectable: root.selectable;
+                wrap: root.wrapped;
+                wheel-lines: Host.wheel-lines;
+                wheel-chars: Host.wheel-chars;
+            }
+        }
+    }
+}

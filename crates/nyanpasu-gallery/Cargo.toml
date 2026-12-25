@@ -1,0 +1,28 @@
+[package]
+name = 'nyanpasu-gallery'
+version = '0.1.0'
+description = 'Shows the components of this workspace, as a program and as a web page'
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+i-slint-backend-winit = { workspace = true }
+nyanpasu-color = { workspace = true }
+nyanpasu-material = { workspace = true, features = ['ripple'] }
+nyanpasu-slint = { workspace = true }
+nyanpasu-theme = { workspace = true }
+slint = { workspace = true, features = ['compat-1-2', 'unstable-fontique-012'] }
+
+# The browser build draws with WebGL.
+[target.'cfg(target_family = "wasm")'.dependencies]
+i-slint-backend-winit = { workspace = true, features = ['renderer-femtovg'] }
+wasm-bindgen = '0.2'
+web-sys = { version = '0.3', features = ['Location', 'Window'] }
+
+[dev-dependencies]
+nyanpasu-material = { workspace = true, features = ['testing'] }
+
+[build-dependencies]
+slint-build = { workspace = true }
