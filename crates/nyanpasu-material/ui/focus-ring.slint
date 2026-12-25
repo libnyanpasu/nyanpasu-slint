@@ -14,10 +14,11 @@ export component FocusRing inherits Rectangle {
     in property <length> bottom-left-radius: corner-radius;
     // Draws it at the inner edge, for what stands right beside its neighbors.
     in property <bool> inset;
+    // Between it and the control.
+    in property <length> gap: 2px;
     property <bool> by-key;
     property <length> line: 2px;
-    // The line and a gap of the same width.
-    property <length> outset: inset ? 0px : 2 * line;
+    property <length> outset: inset ? 0px : gap + line;
 
     pure function around(radius: length) -> length {
         min(radius, min(root.width, root.height) / 2) + outset
