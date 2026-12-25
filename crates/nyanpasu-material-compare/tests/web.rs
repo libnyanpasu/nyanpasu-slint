@@ -66,6 +66,9 @@ struct Specimen {
     _contrast: bool,
     /// The moment of an animation that repeats, in milliseconds.
     time: Option<u64>,
+    /// The same for one that starts when the component appears.
+    #[serde(rename = "since-shown")]
+    since_shown: Option<u64>,
     /// Where the pointer goes, if not to the middle.
     pointer: Option<Point>,
     #[serde(rename = "root")]
@@ -325,7 +328,11 @@ fn render(specimen: &Specimen, state: &str, mode: AppearanceMode) -> (Picture, S
         "disabled" => stage.window.set_enabled(false),
         _ => panic!("{}: there is no state {state}", specimen.id),
     }
-    stage.settle();
+    if let Some(time) = specimen.since_shown {
+        stage.advance(time);
+    } else {
+        stage.settle();
+    }
     if let Some(time) = specimen.time {
         stage.loop_at(time);
     }

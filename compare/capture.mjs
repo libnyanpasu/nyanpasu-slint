@@ -142,6 +142,7 @@ function measure({ root, parts = {} }) {
     return bounds(element.getBoundingClientRect())
   }
   const text = []
+  const canvas = document.getElementById('canvas').getBoundingClientRect()
   const walker = document.createTreeWalker(
     document.getElementById('canvas'),
     NodeFilter.SHOW_TEXT,
@@ -149,7 +150,9 @@ function measure({ root, parts = {} }) {
   while (walker.nextNode()) {
     const range = document.createRange()
     range.selectNodeContents(walker.currentNode)
-    text.push(bounds(range.getBoundingClientRect()))
+    const rect = range.getBoundingClientRect()
+    // Not the second copy of a marquee, before it moves into sight.
+    if (rect.left < canvas.right) text.push(bounds(rect))
   }
   return {
     root: find(root),
@@ -254,13 +257,16 @@ try {
           await page.locator('#before').focus()
           await page.keyboard.press('Tab')
         }
-        if (specimen.time !== undefined) {
-          await page.evaluate((time) => {
+        const time = specimen.time ?? specimen['since-shown']
+        if (time !== undefined) {
+          await page.evaluate(async (time) => {
+            // Some animations start only after the first frames.
+            for (let frame = 0; frame < 5; frame++) await new Promise(requestAnimationFrame)
             for (const animation of document.getAnimations()) {
               animation.pause()
               animation.currentTime = time
             }
-          }, specimen.time)
+          }, time)
         }
         row.push(await settledScreenshot(page, { x: 0, y: 0, width, height }))
         const measured = await page.evaluate(measure, specimen)
