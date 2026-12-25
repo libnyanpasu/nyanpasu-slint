@@ -65,7 +65,7 @@ fn a_press_ripples_until_it_is_released() {
         advance(&clock, 1000);
         let resting = button(&shot());
 
-        // Twice, because the second press rewinds the first ripple.
+        // Twice, because the second press starts from an empty surface again.
         for _ in 0..2 {
             press();
             shot();
@@ -97,6 +97,56 @@ fn a_press_ripples_until_it_is_released() {
         assert_ne!(button(&shot()), resting);
         advance(&clock, 500);
         assert_eq!(button(&shot()), resting);
+        assert!(!gallery.window().has_active_animations());
+
+        let tap = || {
+            press();
+            release();
+            shot();
+        };
+        // A tap leaves the wave before it as it is, and adds its own.
+        tap();
+        advance(&clock, 300);
+        let one = button(&shot());
+        tap();
+        assert_eq!(button(&shot()), one, "the first wave goes on");
+        advance(&clock, 150);
+        let two = shot();
+        two.save(&format!("ripple-stacked-{name}"));
+        advance(&clock, 1000);
+        shot();
+        advance(&clock, 1000);
+        assert_eq!(button(&shot()), resting);
+        tap();
+        advance(&clock, 450);
+        assert_ne!(button(&two), button(&shot()), "both waves show");
+        advance(&clock, 1000);
+        shot();
+
+        // There is no limit to how many run at once.
+        let strength = |shot: &Snapshot| {
+            button(shot)
+                .iter()
+                .zip(&resting)
+                .map(|(pixel, resting)| {
+                    u32::from(pixel.r.abs_diff(resting.r))
+                        + u32::from(pixel.g.abs_diff(resting.g))
+                        + u32::from(pixel.b.abs_diff(resting.b))
+                })
+                .sum::<u32>()
+        };
+        let mut strongest = 0;
+        for _ in 0..40 {
+            tap();
+            advance(&clock, 10);
+            strongest = strongest.max(strength(&shot()));
+        }
+        assert!(strongest > 3 * strength(&two), "forty taps outweigh two");
+        for _ in 0..4 {
+            advance(&clock, 500);
+            shot();
+        }
+        assert_eq!(button(&shot()), resting, "all of them are gone");
         assert!(!gallery.window().has_active_animations());
     }
 }
