@@ -11,7 +11,7 @@ const NOT_COMPARED: [&str; 7] = [
     "IconButton",
     "Progress",
     "Segmented",
-    "StatusShape",
+    "StatusIcon",
     "StepMark",
     "ToggleTile",
 ];

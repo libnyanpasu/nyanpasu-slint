@@ -1,4 +1,4 @@
-import { Button, ButtonKind, Icons, Progress, StatusKind, StatusShape, StepMark, StepState } from "@nyanpasu-material";
+import { Button, ButtonKind, Icons, Progress, StatusIconKind, StatusIcon, StepMark, StepState } from "@nyanpasu-material";
 import { Label, Page, Specimen } from "../parts.slint";
 
 component Step inherits HorizontalLayout {
@@ -11,12 +11,12 @@ component Step inherits HorizontalLayout {
 }
 
 component Status inherits HorizontalLayout {
-    in property <StatusKind> kind;
+    in property <StatusIconKind> kind;
     in property <image> icon;
     in property <string> text;
     spacing: 12px;
     alignment: start;
-    StatusShape { kind: root.kind; icon: root.icon; }
+    StatusIcon { kind: root.kind; icon: root.icon; }
     Label { text: root.text; font-size: 14px; }
 }
 
@@ -66,11 +66,11 @@ export component StatusPage inherits Page {
     }
 
     Specimen {
-        title: "StatusShape";
+        title: "StatusIcon";
         note: "The large icon at the head of a window or dialog.";
-        code: "StatusShape { kind: StatusKind.warning; icon: Icons.warning; }";
-        Status { kind: StatusKind.info; icon: Icons.drive-file-move; text: "Info"; }
-        Status { kind: StatusKind.warning; icon: Icons.warning; text: "Warning"; }
-        Status { kind: StatusKind.error; icon: Icons.bug-report; text: "Error"; }
+        code: "StatusIcon { kind: StatusIconKind.warning; icon: Icons.warning; }";
+        Status { kind: StatusIconKind.info; icon: Icons.drive-file-move; text: "Info"; }
+        Status { kind: StatusIconKind.warning; icon: Icons.warning; text: "Warning"; }
+        Status { kind: StatusIconKind.error; icon: Icons.bug-report; text: "Error"; }
     }
 }

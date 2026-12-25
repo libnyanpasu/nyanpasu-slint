@@ -27,7 +27,7 @@ together with the changes that bring it in line.
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
-| `StatusShape` | `status-icon` | none | *not compared* |
+| `StatusIcon` | `status-icon` | none | *not compared* |
 | `StepMark` | `step-mark` | none | none to compare with |
 | `StorageBar` | `storage-bar` | `storage-bar` | yes |
 | `Switch`, `SwitchItem` | `switch` | `switch` | yes |
