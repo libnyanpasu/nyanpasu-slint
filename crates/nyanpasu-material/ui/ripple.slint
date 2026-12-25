@@ -1,10 +1,10 @@
-import { RippleWave, Theme } from "theme.slint";
+import { Motion, RippleWave, Theme } from "theme.slint";
 
 // The waves of the presses on a surface with rounded corners. Every press adds
 // its own wave over the ones still running. The last one holds while `held`,
-// and a quick tap still shows the whole wave. It draws nothing unless the
-// crate's `ripple` feature is on. Set its size: it does not fill its parent on
-// its own, because of the images in it.
+// and a quick tap still shows the whole wave. Without the crate's `ripple`
+// feature, or without animations, the surface is tinted instead. Set its size:
+// it does not fill its parent on its own, because of the images in it.
 export component Ripple {
     in property <color> tint;
     in property <length> corner-radius;
@@ -20,6 +20,8 @@ export component Ripple {
     in property <float> sparkle-opacity: 141 / 255;
     // Scales how far the wave reaches.
     in property <float> radius-scale: 1;
+    // How strong the tint without a wave is.
+    in property <float> still-opacity: 0.12;
 
     property <[RippleWave]> waves;
     property <int> last-id;
@@ -34,6 +36,19 @@ export component Ripple {
                 seed: animation-tick() / 1ms,
             });
         }
+    }
+
+    if !Theme.ripple || Theme.reduced-motion: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        border-top-left-radius: root.top-left-radius;
+        border-top-right-radius: root.top-right-radius;
+        border-bottom-right-radius: root.bottom-right-radius;
+        border-bottom-left-radius: root.bottom-left-radius;
+        background: root.tint.with-alpha(root.held ? root.still-opacity : 0);
+        animate background { duration: Motion.short; }
     }
 
     for wave in root.waves: Rectangle {
