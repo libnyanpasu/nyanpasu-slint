@@ -171,11 +171,18 @@ export global Theme {
 
 // How things move. Kept apart from `Theme`, which the windows export to Rust:
 // easings have no Rust type. With `Theme.reduced-motion` every duration is 0,
-// so take durations from here instead of writing them.
+// so take durations from here, or pass them through `unless-reduced`.
 export global Motion {
     out property <duration> short: Theme.reduced-motion ? 0ms : 150ms;
     out property <duration> medium: Theme.reduced-motion ? 0ms : 250ms;
     out property <easing> emphasized: cubic-bezier(0.2, 0, 0, 1);
+    // What the web's color transitions use.
+    out property <easing> standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    // For a duration that only one component has.
+    public pure function unless-reduced(time: duration) -> duration {
+        Theme.reduced-motion ? 0ms : time
+    }
 
     // The Material 3 Expressive springs, each a duration and its easing. The
     // spatial ones are for position, size and corners, and overshoot; the
