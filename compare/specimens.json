@@ -1,0 +1,99 @@
+[
+  {
+    "id": "text-regular",
+    "size": [140, 40],
+    "root": "#canvas > span",
+    "loose": ["width", "height"]
+  },
+  {
+    "id": "text-medium",
+    "size": [140, 40],
+    "root": "#canvas > span",
+    "loose": ["width", "height"]
+  },
+  {
+    "id": "text-semibold",
+    "size": [140, 40],
+    "root": "#canvas > span",
+    "loose": ["width", "height"]
+  },
+  {
+    "id": "switch-on",
+    "size": [68, 48],
+    "states": ["default", "hovered", "pressed", "focused", "disabled"],
+    "root": "[data-slot=switch]",
+    "parts": { "Switch::thumb": "[data-slot=switch-thumb]" },
+    "samples": { "track": [18, 24], "border": [34, 9], "thumb": [35, 24] },
+    "shapes": { "check": [36, 16, 16, 16] }
+  },
+  {
+    "id": "switch-off",
+    "size": [68, 48],
+    "states": ["default", "hovered", "pressed", "focused", "disabled"],
+    "root": "[data-slot=switch]",
+    "parts": { "Switch::thumb": "[data-slot=switch-thumb]" },
+    "samples": { "track": [48, 24], "border": [34, 9], "thumb": [15, 24] },
+    "shapes": { "close": [16, 16, 16, 16] }
+  },
+  {
+    "id": "switch-item",
+    "size": [316, 80],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=switch-item]",
+    "parts": { "Switch::thumb": "[data-slot=switch-thumb]" },
+    "samples": { "card": [200, 40] }
+  },
+  {
+    "id": "slider-medium",
+    "size": [316, 64],
+    "states": ["default", "hovered", "pressed", "focused", "disabled"],
+    "pointer": [132.8, 32],
+    "root": "[data-slot=slider]",
+    "parts": {
+      "Slider::range": "[data-slot=slider-range]",
+      "Slider::track": "[data-slot=slider-track]",
+      "Slider::stop": "[data-slot=slider-stop]",
+      "Slider::handle": "[data-slot=slider-thumb]"
+    },
+    "samples": { "range": [60, 32], "track": [250, 32] },
+    "shapes": { "stop": [296, 28, 8, 8] },
+    "differences": [
+      {
+        "reason": "The gap inside the focus ring shows what is behind the slider. The web leaves it white in both modes, because the class names no offset color.",
+        "states": ["focused"],
+        "modes": ["dark"],
+        "areas": [
+          [6, 6, 26, 52],
+          [284, 6, 26, 52],
+          [32, 6, 252, 2],
+          [32, 56, 252, 2]
+        ],
+        "share": 0.17
+      }
+    ]
+  },
+  {
+    "id": "slider-small",
+    "size": [316, 64],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=slider]",
+    "parts": {
+      "Slider::range": "[data-slot=slider-range]",
+      "Slider::track": "[data-slot=slider-track]",
+      "Slider::stop": "[data-slot=slider-stop]",
+      "Slider::handle": "[data-slot=slider-thumb]"
+    },
+    "samples": { "range": [60, 32], "track": [250, 32] },
+    "shapes": { "stop": [296, 28, 8, 8] }
+  },
+  {
+    "id": "slider-full",
+    "size": [316, 64],
+    "root": "[data-slot=slider]",
+    "parts": {
+      "Slider::range": "[data-slot=slider-range]",
+      "Slider::handle": "[data-slot=slider-thumb]"
+    },
+    "samples": { "range": [60, 32] }
+  }
+]

@@ -338,22 +338,22 @@ Slint 侧的样例窗口、占位报错和逐组件导入检查放在单独的 c
 
 CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文字依赖系统字体，不和网页截图比，另写测试检查没有截断、没有缺字。
 
-已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因、区域和放宽后的数值，尽量只放宽那一块（如四个角）；没有原因的放宽不允许。文档的差异表由它生成。
+已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因、区域和放宽后的数值，尽量只放宽那一块（如四个角）；没有原因的放宽不允许。`docs/components.md` 写同样的原因，由测试检查没有漏写。
 
 动效不靠截图判定：弹簧参数由 §5.3 从源文件比对；关键组件另取动效中间几个时间点的位置，与网页的解析解比较。
 
 无障碍属性用 `i-slint-backend-testing` 的 `ElementHandle` 读取并断言（只是测试依赖，已验证能和现有的离屏平台一起用；样例要用 `with_debug_info(true)` 编译，否则查不到子元素）。
 
-阈值在试点后按实际误差校准一次，改动记录在本文。
+试点校准的结果：阈值不用改。全部 46 组（样例 × 状态 × 明暗，含文字样例）里只有一处超标，就是滑块暗色焦点环间隙的白边，已登记为差异。网页字体 400 → 500 → 600 每档墨迹多 15.1% 和 17.8%，15% 的上限能分开。故意改错五处（图标小 2 px、边框细 1 px、一个圆角 8 → 2 px、停止点大 1 px、字号小 1 px）都能报出来。
 
 ### 5.3 防止数值漂移
 
-网页侧脚本同时从 `m3e-motion.ts`、`tokens.css`、`theme.css`、`spec.ts` 抽出弹簧、圆角、固定色，写成 `crates/nyanpasu-material/tests/fixtures/web-tokens.json`。Rust 测试断言 `.slint` 里的值与它一致。
+网页侧脚本同时从 `m3e-motion.ts`、`tokens.css`、`theme.css`、`spec.ts` 抽出弹簧、圆角、固定色，写成 `compare/reference/tokens.json`。Rust 测试断言 `.slint` 里的值与它一致。
 
 ### 5.4 什么时候跑
 
 - `cargo test`（三个平台的 CI）：Slint 渲染结果对照已提交的网页截图和数值。不需要浏览器。
-- 本机 `pnpm compare`：重新生成网页截图，输出并排的 HTML 报告（网页、Slint、差异图）到 `target/compare/`。
+- 本机 `pnpm compare`：重新生成网页截图，输出并排的 HTML 报告（网页、Slint、差异图）到 `target/tmp/compare/`。
 - 升级 `rev` 时重新生成。生成的图片依赖浏览器和字体版本，CI 不要求逐字节可重现。
 - 清单检查分两处：CI 没有网页源码，只检查 `ui/lib.slint`、`specimens.json` 和已提交的截图互相对得上；与网页 87 个模块的比对在本机 `pnpm compare` 里做。
 
@@ -540,7 +540,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | 文件 | 内容 | 源头 |
 | ---- | ---- | ---- |
 | `crates/nyanpasu-material/README.md` | 安装、features、三种配置的数据 | 本仓库 |
-| `crates/nyanpasu-material/docs/components.md` | 每个组件的用法、feature、网页对应模块、差异 | 本仓库；差异表由样例清单生成 |
+| `crates/nyanpasu-material/docs/components.md` | 每个组件的用法、feature、网页对应模块、差异 | 本仓库；差异与样例清单一致，由测试检查 |
 | `crates/nyanpasu-material/docs/design.md` | 原生窗口的设计规范 | 见下 |
 
 设计语言的源头仍是 clash-nyanpasu 的 `design-language.md`。`design.md` 只写原生窗口的差别和怎么用本库做到，不复述网页规则；每节链接到源文档的固定提交。引用到的每一节在 `compare/reference.json` 里记录内容的哈希，升级固定提交时哪一节变了，`pnpm compare` 会报出来，提醒同步。

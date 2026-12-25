@@ -1,0 +1,10 @@
+{
+  "name": "material-compare",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "compare": "node capture.mjs && cargo test -p nyanpasu-material-compare"
+  }
+}
