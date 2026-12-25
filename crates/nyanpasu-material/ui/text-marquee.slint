@@ -1,0 +1,82 @@
+import { Keyframes, Theme } from "theme.slint";
+
+// One line of text that moves past if it does not fit.
+export component TextMarquee inherits Rectangle {
+    in property <string> text;
+    in property <color> text-color: Theme.colors.on-surface;
+    in property <length> font-size: 16px;
+    in property <int> font-weight: 400;
+    // How far it moves in a second.
+    in property <length> speed: 30px;
+    // Between the end of the text and its next start.
+    in property <length> gap: 32px;
+    // How long it stands at its start.
+    in property <duration> pause-duration: 1s;
+    // Lets the text fade into `surface`, the color behind it, at both ends.
+    in property <bool> fade-edges;
+    in property <length> fade-width: 12px;
+    in property <color> surface: Theme.colors.canvas;
+
+    property <bool> moves: whole.preferred-width > self.width && !Theme.reduced-motion;
+    property <length> distance: whole.preferred-width + gap;
+    property <duration> period: pause-duration + distance / speed * 1s;
+    // It starts over with every text.
+    property <duration> started;
+    property <length> moved: !moves ? 0px : max(0px, distance - (1 - Keyframes.loop(period, -started)) * (period / 1s) * speed);
+
+    min-width: 0px;
+    preferred-width: whole.preferred-width;
+    height: whole.preferred-height;
+
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    init => { root.started = animation-tick(); }
+    changed text => { root.started = animation-tick(); }
+    changed moves => { root.started = animation-tick(); }
+
+    Rectangle {
+        clip: true;
+
+        // Only measured: how wide the text is does not depend on the room.
+        whole := Text {
+            visible: false;
+            text: root.text;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+            accessible-role: none;
+        }
+
+        if !root.moves: Text {
+            x: 0px;
+            width: root.width;
+            text: root.text;
+            color: root.text-color;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+            overflow: elide;
+            accessible-role: none;
+        }
+
+        for start in root.moves ? [0px, root.distance] : []: Text {
+            x: start - root.moved;
+            text: root.text;
+            color: root.text-color;
+            font-size: root.font-size;
+            font-weight: root.font-weight;
+            accessible-role: none;
+        }
+
+        if root.fade-edges: Rectangle {
+            x: 0px;
+            width: root.fade-width;
+            background: @linear-gradient(90deg, root.surface, root.surface.with-alpha(0%));
+        }
+
+        if root.fade-edges: Rectangle {
+            x: root.width - self.width;
+            width: root.fade-width;
+            background: @linear-gradient(90deg, root.surface.with-alpha(0%), root.surface);
+        }
+    }
+}

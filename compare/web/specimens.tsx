@@ -10,6 +10,13 @@ import {
   AlertTitle,
   Badge,
   BadgeDot,
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Card,
   CardContent,
   CardFooter,
@@ -18,13 +25,37 @@ import {
   EmptyState,
   floatingSurfaceVariants,
   GlassControlGroup,
+  HighlightText,
+  Item,
+  ItemAction,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemLeading,
+  ItemSection,
+  ItemSectionDescription,
+  ItemSectionHeader,
+  ItemSectionTitle,
+  ItemSplitSwitch,
+  ItemSwitch,
+  ItemTitle,
+  ItemValue,
   Kbd,
   LinearProgress,
+  MaterialShape,
   Separator,
   Skeleton,
   Slider,
+  StorageBar,
+  StorageBarLegend,
+  StorageBarLegendItem,
+  StorageBarLegendLabel,
+  StorageBarLegendValue,
+  StorageBarSegment,
+  StorageBarTrack,
   Switch,
   SwitchItem,
+  TextMarquee,
 } from '@nyanpasu/ui'
 
 const VARIANTS = [
@@ -34,6 +65,15 @@ const VARIANTS = [
   'tertiary',
   'error',
   'outline',
+] as const
+/** The second is too small for its share, and the last too small to show. */
+const SEGMENTS = [
+  { tone: 'series-1', value: 50 },
+  { tone: 'series-2', value: 0.1 },
+  { tone: 'series-3', value: 30 },
+  { tone: 'series-4', value: 10 },
+  { tone: 'neutral', value: 10 },
+  { tone: 'series-5', value: 0 },
 ] as const
 const TONES = ['neutral', 'info', 'warning', 'error', 'success'] as const
 
@@ -229,5 +269,130 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
     <EmptyState className="w-full" size="compact" message="No connections">
       <Block />
     </EmptyState>
+  ),
+  breadcrumb: () => (
+    <Breadcrumb className="w-full">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#">Settings</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbEllipsis />
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>System proxy</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  ),
+  'storage-bar': () => (
+    <StorageBar className="w-full">
+      <StorageBarTrack>
+        {SEGMENTS.map(({ tone, value }) => (
+          <StorageBarSegment key={tone} tone={tone} value={value} />
+        ))}
+      </StorageBarTrack>
+      <StorageBarLegend>
+        {SEGMENTS.map(({ tone }) => (
+          <StorageBarLegendItem key={tone} tone={tone}>
+            <StorageBarLegendLabel>Core</StorageBarLegendLabel>
+            <StorageBarLegendValue>Small</StorageBarLegendValue>
+          </StorageBarLegendItem>
+        ))}
+      </StorageBarLegend>
+    </StorageBar>
+  ),
+  'highlight-text': () => (
+    <HighlightText searchText="prox" className="text-on-surface">
+      Proxy groups
+    </HighlightText>
+  ),
+  'text-marquee-short': () => (
+    <TextMarquee className="text-on-surface w-full">System proxy</TextMarquee>
+  ),
+  'text-marquee': () => (
+    <TextMarquee className="text-on-surface w-full">System proxy</TextMarquee>
+  ),
+  'text-marquee-moved': () => (
+    <TextMarquee className="text-on-surface w-full">System proxy</TextMarquee>
+  ),
+  'text-marquee-fade': () => (
+    <TextMarquee className="text-on-surface w-full" fadeEdges>
+      System proxy
+    </TextMarquee>
+  ),
+  'material-shape': () => <MaterialShape className="bg-primary size-16" />,
+  'material-shape-soft': () => (
+    <MaterialShape active={false} className="bg-primary size-16" />
+  ),
+  'material-shape-square': () => (
+    <MaterialShape active={false} inactiveSquare className="bg-primary size-16" />
+  ),
+  'material-shape-petals': () => (
+    <MaterialShape petals={9} depth={5} className="bg-primary size-16" />
+  ),
+  'item-action': ({ disabled }) => (
+    <ItemAction
+      leading={<CheckRounded />}
+      title="System proxy"
+      description="The port is taken"
+      value="7890"
+      disabled={disabled}
+    />
+  ),
+  'item-action-selected': () => (
+    <ItemAction selected title="System proxy" showChevron={false} />
+  ),
+  'item-action-destructive': () => (
+    <ItemAction
+      destructive
+      leading={<CheckRounded />}
+      leadingVariant="tonal"
+      title="System proxy"
+      description="The port is taken"
+    />
+  ),
+  'item-switch': ({ disabled }) => (
+    <ItemSwitch
+      defaultChecked
+      leading={<CheckRounded />}
+      leadingVariant="tonal"
+      title="System proxy"
+      disabled={disabled}
+    />
+  ),
+  'item-split-switch': ({ disabled }) => (
+    <ItemSplitSwitch
+      defaultChecked
+      leading={<CheckRounded />}
+      title="System proxy"
+      value="7890"
+      disabled={disabled}
+    />
+  ),
+  'item-split-switch-off': () => <ItemSplitSwitch title="System proxy" />,
+  'item-group': () => (
+    <ItemSection id="section" className="w-full">
+      <ItemSectionHeader>
+        <ItemSectionTitle>System proxy</ItemSectionTitle>
+      </ItemSectionHeader>
+      <ItemSectionDescription>The port is taken</ItemSectionDescription>
+      <ItemGroup>
+        {[1, 2, 3].map((index) => (
+          <Item key={index}>
+            <ItemLeading>
+              <CheckRounded />
+            </ItemLeading>
+            <ItemContent>
+              <ItemTitle>System proxy</ItemTitle>
+              <ItemDescription>The port is taken</ItemDescription>
+            </ItemContent>
+            <ItemValue>7890</ItemValue>
+          </Item>
+        ))}
+      </ItemGroup>
+    </ItemSection>
   ),
 }

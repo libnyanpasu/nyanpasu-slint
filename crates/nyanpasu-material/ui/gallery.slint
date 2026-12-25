@@ -2,15 +2,20 @@ import { Theme } from "theme.slint";
 import { IconName, Icons } from "icon.slint";
 import {
     Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, EmptyStateSize,
-    GroupPosition, ProgressSize, ProgressThickness, ProgressVariant, SkeletonVariant, SliderSize, StatusKind, StepState
+    GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant, SeriesTone, SkeletonVariant,
+    SliderSize, StatusKind, StepState
 } from "types.slint";
 import { Alert } from "alert.slint";
 import { Badge, BadgeDot } from "badge.slint";
+import { Breadcrumb } from "breadcrumb.slint";
 import { Button, IconButton } from "button.slint";
 import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
 import { EmptyState } from "empty-state.slint";
 import { GlassControlGroup } from "glass-surface.slint";
+import { HighlightText } from "highlight-text.slint";
+import { ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 import { Kbd } from "kbd.slint";
+import { MaterialShape } from "material-shape.slint";
 import { CircularProgress, LinearProgress, Progress } from "progress.slint";
 import { Segmented } from "segmented.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
@@ -18,7 +23,9 @@ import { Skeleton } from "skeleton.slint";
 import { Slider } from "slider.slint";
 import { StatusShape } from "status-icon.slint";
 import { StepMark } from "step-mark.slint";
+import { StorageBar } from "storage-bar.slint";
 import { Switch, SwitchItem } from "switch.slint";
+import { TextMarquee } from "text-marquee.slint";
 import { ToggleTile } from "toggle-tile.slint";
 
 // Every component of the library in its states, for reviewing changes to it.
@@ -163,6 +170,41 @@ export component Gallery inherits Window {
                         position: GroupPosition.only;
                         EmptyState { size: EmptyStateSize.compact; message: "没有连接"; description: "The core is not running."; Button { text: "Start"; kind: ButtonKind.tonal; } }
                     }
+                }
+            }
+
+            Breadcrumb { items: [{ text: "设置" }, { text: "More", collapsed: true }, { text: "Network" }, { text: "System proxy" }]; }
+
+            HorizontalLayout {
+                spacing: 12px;
+                MaterialShape { width: 48px; height: 48px; }
+                MaterialShape { width: 48px; height: 48px; active: false; fill: Theme.colors.tertiary-container; }
+                MaterialShape { width: 48px; height: 48px; spinning: true; petals: 9; fill: Theme.colors.secondary-container; }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    HighlightText { text: "Proxy 代理节点 for the system proxy"; search-text: "proxy"; }
+                    TextMarquee { text: "日本 東京 — a node whose name is much too long for the room that it has here, so it moves"; fade-edges: true; surface: root.background; }
+                }
+            }
+
+            StorageBar {
+                label: "Logs 12 MB, cache 30 MB, free 58 MB";
+                segments: [
+                    { label: "日志", value: 12, value-text: "12 MB", tone: SeriesTone.series-1 },
+                    { label: "Cache", value: 30, value-text: "30 MB", tone: SeriesTone.series-2 },
+                    { label: "Free", value: 58, value-text: "58 MB", tone: SeriesTone.neutral },
+                ];
+            }
+
+            ItemSection {
+                title: "Network";
+                description: "これらの設定はすぐに反映されます。";
+                ItemGroup {
+                    ItemSwitch { position: GroupPosition.first; title: "TUN 模式"; description: "Takes the traffic of every program"; icon: Icons.settings-ethernet; leading-variant: ItemLeadingVariant.tonal; checked: true; }
+                    ItemSplitSwitch { position: GroupPosition.middle; title: "System proxy"; value: "7890"; icon: Icons.network-ping; checked: true; }
+                    ItemAction { position: GroupPosition.middle; title: "DNS"; value: "1.1.1.1"; icon: Icons.public; leading-variant: ItemLeadingVariant.tonal; }
+                    ItemAction { position: GroupPosition.last; title: "Reset"; destructive: true; show-chevron: false; surface: root.background; enabled: false; }
                 }
             }
         }

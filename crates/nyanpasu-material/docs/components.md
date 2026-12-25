@@ -12,11 +12,15 @@ together with the changes that bring it in line.
 | --- | --- | --- | --- |
 | `Alert` | `alert` | `alert` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
+| `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
 | `Button`, `IconButton` | `button` | `button` | *not compared* |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
+| `HighlightText` | `highlight-text` | `highlight-text` | yes |
+| `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
+| `MaterialShape` | `material-shape` | `material-shape` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `Progress` | `progress` | `progress` | no: `LinearProgress` replaces it |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
@@ -25,15 +29,20 @@ together with the changes that bring it in line.
 | `Slider` | `slider` | `slider` | yes |
 | `StatusShape` | `status-icon` | none | *not compared* |
 | `StepMark` | `step-mark` | none | none to compare with |
+| `StorageBar` | `storage-bar` | `storage-bar` | yes |
 | `Switch`, `SwitchItem` | `switch` | `switch` | yes |
+| `TextMarquee` | `text-marquee` | `text-marquee` | yes |
 | `ToggleTile` | `toggle-tile` | none | none to compare with |
 
 `Theme`, `Motion`, `Shape`, `Icon`, `Icons`, `FocusRing`, `StateLayer` and `Ripple` are always
 there, for components of your own.
 
-Two differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
-not have. And the web sets a line height, which Slint does not have. One line of text takes the
-height it has on the web, but where a text wraps, its lines stand closer.
+Four differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
+not have. The web sets a line height, which Slint does not have. One line of text takes the height
+it has on the web, but where a text wraps, its lines stand closer. Slint rounds the width of a text
+up to a whole pixel, so what stands after some texts in a row is up to a pixel further away for each
+of them. And figures differ in width, because Slint cannot ask a font for the ones that do not: the
+numbers of a `Badge` and a `StorageBar` move their neighbors as they change.
 
 ## Card
 
@@ -118,6 +127,102 @@ GlassControlGroup { IconButton { label: "Close"; } }
 They are for what floats inside an ordinary window: a transparent window of its own has no shadow,
 see [design.md](design.md). The renderers cannot blur what is behind, so `glass` is opaque, as the web
 shows it to those who ask for more contrast.
+
+## Items
+
+```slint
+import { GroupPosition, Icons, ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "@nyanpasu-material";
+
+ItemSection {
+    title: "Network";
+    ItemGroup {
+        ItemSwitch { position: GroupPosition.first; title: "TUN mode"; checked <=> root.tun; }
+        ItemSplitSwitch {
+            position: GroupPosition.middle;
+            title: "System proxy";
+            value: "7890";
+            checked <=> root.proxy;
+            action => { root.open-proxy(); }
+        }
+        ItemAction { position: GroupPosition.last; title: "DNS"; icon: Icons.public; clicked => { root.open-dns(); } }
+    }
+}
+```
+
+The rows of a settings page. Each says with its `position` where it stands in the group, because it
+cannot see its neighbors; `only` is the default. `Item` only shows something, and takes what is
+inside to its end.
+
+A click anywhere on an `ItemSwitch` toggles it. An `ItemSplitSwitch` toggles only at its switch, and
+the rest of the row calls `action`. That needs the switch to be on, unless
+`allow-action-when-unchecked` is set. While `loading`, neither toggles.
+
+Set `surface` to the color behind the rows if that is not `canvas`: a disabled row fades into it.
+
+Differences:
+
+- A disabled switch fades as much as its row. The web fades it twice, which leaves little of it.
+- The focus ring follows the corners of the row. The web cuts them off.
+- The web cuts a `value` off at 45% of the row. Here a long one gives way to the title.
+
+## Breadcrumb
+
+```slint
+import { Breadcrumb } from "@nyanpasu-material";
+
+Breadcrumb {
+    items: [{ text: "Settings" }, { text: "More", collapsed: true }, { text: "Proxy" }];
+    navigate(index) => { root.go-to(index); }
+}
+```
+
+The last of the `items` is the page itself. A `collapsed` one shows three dots, and a screen reader
+says its text. The steps wrap if they do not fit.
+
+## HighlightText and TextMarquee
+
+```slint
+import { HighlightText, TextMarquee } from "@nyanpasu-material";
+
+HighlightText { text: root.name; search-text: root.search; }
+TextMarquee { text: root.name; fade-edges: true; surface: Theme.colors.card; }
+```
+
+`HighlightText` marks every match, whatever its case. It wraps between words, and between letters of
+Chinese and Japanese. Unlike on the web, a line can also break where a match starts or ends, even
+inside a word.
+
+`TextMarquee` moves only if its text does not fit. It takes the color behind it as its `surface`
+where the web fades into whatever is there. Without animations the text ends in dots; the web lets it
+run on.
+
+## StorageBar
+
+```slint
+import { SeriesTone, StorageBar } from "@nyanpasu-material";
+
+StorageBar {
+    label: "Logs 12 MB, cache 30 MB";
+    segments: [
+        { label: "Logs", value: 12, value-text: "12 MB", tone: SeriesTone.series-1 },
+        { label: "Cache", value: 30, value-text: "30 MB", tone: SeriesTone.series-2 },
+    ];
+}
+```
+
+A segment without a value is only in the legend, and a small one is still 4px wide. `label` tells a
+screen reader what the bar shows. Set `busy` while the values are unknown.
+
+## MaterialShape
+
+```slint
+import { MaterialShape } from "@nyanpasu-material";
+
+MaterialShape { width: 48px; height: 48px; fill: Theme.colors.primary-container; spinning: root.busy; }
+```
+
+It stands behind what is inside it, and does not cut it off as on the web. It morphs between its
+forms, gains speed when it starts to spin, and coasts to where it looks as at rest.
 
 ## Switch
 

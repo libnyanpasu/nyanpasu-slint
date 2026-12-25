@@ -1,0 +1,554 @@
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+import { Ripple } from "ripple.slint";
+import { Switch } from "switch.slint";
+import { LineHeight, Motion, Shape, Theme } from "theme.slint";
+import { GroupPosition, ItemLeadingVariant } from "types.slint";
+
+// The rounded surface of a row.
+component Surface inherits Rectangle {
+    in property <GroupPosition> position;
+    property <length> top-radius: position == GroupPosition.only || position == GroupPosition.first ? Shape.extra-large : Shape.extra-small;
+    property <length> bottom-radius: position == GroupPosition.only || position == GroupPosition.last ? Shape.extra-large : Shape.extra-small;
+    animate top-radius, bottom-radius { duration: Motion.short; easing: Motion.standard; }
+
+    // The background, without its animation. What fades into it takes this:
+    // it would otherwise follow the animation with one of its own.
+    in property <color> fill;
+
+    vertical-stretch: 0;
+    border-top-left-radius: top-radius;
+    border-top-right-radius: top-radius;
+    border-bottom-left-radius: bottom-radius;
+    border-bottom-right-radius: bottom-radius;
+    background: fill;
+    animate background { duration: Motion.short; easing: Motion.standard; }
+}
+
+// What a row says: an icon, a title above a description, and a value.
+component Texts inherits HorizontalLayout {
+    in property <image> icon;
+    in property <ItemLeadingVariant> leading-variant;
+    in property <string> title;
+    in property <string> description;
+    in property <string> value;
+    in property <color> title-color;
+    in property <color> description-color;
+    in property <color> secondary-color;
+    in property <color> leading-color;
+
+    horizontal-stretch: 1;
+    spacing: 16px;
+    cross-axis-alignment: center;
+
+    if root.icon.width > 0: Rectangle {
+        width: root.leading-variant == ItemLeadingVariant.tonal ? 40px : 24px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.leading-variant == ItemLeadingVariant.tonal ? root.leading-color : transparent;
+
+        Image {
+            width: 20px;
+            height: 20px;
+            source: root.icon;
+            colorize: root.secondary-color;
+        }
+    }
+
+    if root.title != "" || root.description != "": VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 2px;
+
+        if root.title != "": HorizontalLayout {
+            LineHeight { line: 22px; }
+
+            Text {
+                text: root.title;
+                color: root.title-color;
+                font-size: 16px;
+                font-weight: 500;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.description != "": HorizontalLayout {
+            LineHeight { line: 19.25px; }
+
+            Text {
+                text: root.description;
+                color: root.description-color;
+                font-size: 14px;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    if root.value != "": Text {
+        text: root.value;
+        color: root.secondary-color;
+        font-size: 14px;
+        overflow: elide;
+    }
+}
+
+// Rows that belong together. Each says with its `position` where it stands,
+// for the corners.
+export component ItemGroup inherits VerticalLayout {
+    spacing: 2px;
+}
+
+// A heading above an `ItemGroup`.
+export component ItemSection inherits VerticalLayout {
+    in property <string> title;
+    in property <string> description;
+
+    if root.title != "": HorizontalLayout {
+        padding: 16px;
+        padding-top: 12px;
+        padding-bottom: 8px;
+
+        LineHeight { line: 20px; }
+
+        Text {
+            text: root.title;
+            color: Theme.colors.primary;
+            font-size: 14px;
+            font-weight: 500;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+
+    if root.description != "": HorizontalLayout {
+        padding: 16px;
+        padding-top: 0px;
+        padding-bottom: 8px;
+
+        LineHeight { line: 20px; }
+
+        Text {
+            text: root.description;
+            color: Theme.colors.on-surface-variant;
+            font-size: 14px;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+
+    @children
+}
+
+// A row that only shows something. What is inside stands at its end.
+export component Item inherits Surface {
+    in property <image> icon;
+    in property <ItemLeadingVariant> leading-variant;
+    in property <string> title;
+    in property <string> description;
+    in property <string> value;
+    in property <bool> selected;
+    in property <bool> destructive;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled row fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+
+    property <color> foreground: shown(destructive ? Theme.colors.error
+        : selected ? Theme.colors.on-secondary-container
+        : Theme.colors.on-surface);
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    fill: shown(selected ? Theme.colors.secondary-container : Theme.colors.card);
+
+    HorizontalLayout {
+        LineHeight { line: 72px; }
+
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 16px;
+            cross-axis-alignment: center;
+
+            Texts {
+                icon: root.icon;
+                leading-variant: root.leading-variant;
+                title: root.title;
+                description: root.description;
+                value: root.value;
+                title-color: root.foreground;
+                description-color: root.shown(Theme.colors.on-surface-variant);
+                secondary-color: root.shown(Theme.colors.on-surface-variant);
+                leading-color: root.shown(Theme.colors.surface-container-highest);
+            }
+
+            @children
+        }
+    }
+}
+
+// A row that does something, or leads somewhere, when it is clicked.
+export component ItemAction inherits Surface {
+    in property <image> icon;
+    in property <ItemLeadingVariant> leading-variant;
+    in property <string> title;
+    in property <string> description;
+    in property <string> value;
+    in property <bool> show-chevron: true;
+    in property <bool> selected;
+    in property <bool> destructive;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled row fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    out property <bool> has-focus: focus.has-focus;
+    callback clicked;
+
+    property <color> foreground: shown(destructive ? Theme.colors.error
+        : selected ? Theme.colors.on-secondary-container
+        : Theme.colors.on-surface);
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    forward-focus: focus;
+    fill: touch.pressed && enabled ? (Theme.is-dark ? Theme.colors.surface-container-highest : Theme.colors.surface-container)
+        : selected ? shown(touch.has-hover && enabled ? Theme.colors.secondary-container.with-alpha(90%) : Theme.colors.secondary-container)
+        : touch.has-hover && enabled ? (Theme.is-dark ? Theme.colors.surface-container-high : Theme.colors.surface-container-low)
+        : shown(Theme.colors.card);
+
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-description: root.description;
+    accessible-value: root.value;
+    accessible-enabled: root.enabled;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        tint: root.foreground;
+        top-left-radius: root.border-top-left-radius;
+        top-right-radius: root.border-top-right-radius;
+        bottom-right-radius: root.border-bottom-right-radius;
+        bottom-left-radius: root.border-bottom-left-radius;
+        held: touch.pressed;
+    }
+
+    HorizontalLayout {
+        LineHeight { line: 72px; }
+
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 16px;
+            cross-axis-alignment: center;
+
+            Texts {
+                icon: root.icon;
+                leading-variant: root.leading-variant;
+                title: root.title;
+                description: root.description;
+                value: root.value;
+                title-color: root.foreground;
+                description-color: root.shown(root.destructive ? Theme.colors.error.with-alpha(80%) : Theme.colors.on-surface-variant);
+                secondary-color: root.shown(Theme.colors.on-surface-variant);
+                leading-color: root.shown(Theme.colors.surface-container-highest);
+            }
+
+            if root.show-chevron: Image {
+                width: 20px;
+                height: 20px;
+                source: Icons.chevron-right;
+                colorize: root.shown(Theme.colors.on-surface-variant);
+            }
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        inset: true;
+        top-left-radius: root.border-top-left-radius;
+        top-right-radius: root.border-top-right-radius;
+        bottom-right-radius: root.border-bottom-right-radius;
+        bottom-left-radius: root.border-bottom-left-radius;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    wave.start(root.width / 2, root.height / 2);
+                    root.clicked();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+}
+
+// A setting that is on or off. A click anywhere on the row toggles it.
+export component ItemSwitch inherits Surface {
+    in property <image> icon;
+    in property <ItemLeadingVariant> leading-variant;
+    in property <string> title;
+    in property <string> description;
+    in-out property <bool> checked;
+    // Shows a ring in the switch while the change takes effect. Until then it
+    // does not toggle.
+    in property <bool> loading;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled row fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    out property <bool> has-focus: control.has-focus;
+    callback toggled;
+
+    property <bool> reacts: enabled && !loading;
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    forward-focus: control;
+    fill: !touch.has-hover || !reacts ? shown(Theme.colors.card)
+        : Theme.is-dark ? Theme.colors.surface-container-high
+        : Theme.colors.surface-container-low;
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        tint: Theme.colors.on-surface;
+        top-left-radius: root.border-top-left-radius;
+        top-right-radius: root.border-top-right-radius;
+        bottom-right-radius: root.border-bottom-right-radius;
+        bottom-left-radius: root.border-bottom-left-radius;
+        held: touch.pressed;
+    }
+
+    HorizontalLayout {
+        LineHeight { line: 72px; }
+
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 16px;
+            cross-axis-alignment: center;
+
+            Texts {
+                icon: root.icon;
+                leading-variant: root.leading-variant;
+                title: root.title;
+                description: root.description;
+                title-color: root.shown(Theme.colors.on-surface);
+                description-color: root.shown(Theme.colors.on-surface-variant);
+                secondary-color: root.shown(Theme.colors.on-surface-variant);
+                leading-color: root.shown(Theme.colors.surface-container-highest);
+            }
+
+            control := Switch {
+                label: root.title;
+                checked <=> root.checked;
+                loading: root.loading;
+                enabled: root.reacts;
+                surface: root.fill;
+                toggled => { root.toggled(); }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.reacts;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            control.focus();
+            root.checked = !root.checked;
+            root.toggled();
+        }
+    }
+}
+
+// A setting with more behind it: the switch toggles it, and the rest of the row
+// leads to its details.
+export component ItemSplitSwitch inherits Surface {
+    in property <image> icon;
+    in property <ItemLeadingVariant> leading-variant: ItemLeadingVariant.tonal;
+    in property <string> title;
+    in property <string> description;
+    in property <string> value;
+    in-out property <bool> checked;
+    // Shows a ring in the switch while the change takes effect. Until then it
+    // does not toggle.
+    in property <bool> loading;
+    in property <bool> enabled: true;
+    // Whether the details can be opened, and whether also while it is off.
+    in property <bool> action-enabled: true;
+    in property <bool> allow-action-when-unchecked;
+    // What is behind it. A disabled row fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    callback toggled;
+    // The user wants to see the details.
+    callback action;
+
+    property <bool> opens: enabled && action-enabled && (checked || allow-action-when-unchecked);
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    forward-focus: focus;
+    fill: !opens || !(touch.has-hover || control.has-hover) ? shown(Theme.colors.card)
+        : Theme.is-dark ? Theme.colors.surface-container-high
+        : Theme.colors.surface-container-low;
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        tint: Theme.colors.on-surface;
+        top-left-radius: root.border-top-left-radius;
+        top-right-radius: root.border-top-right-radius;
+        bottom-right-radius: root.border-bottom-right-radius;
+        bottom-left-radius: root.border-bottom-left-radius;
+        held: touch.pressed;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.opens ? pointer : not-allowed;
+        pointer-event(event) => {
+            if (root.opens && event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            if (root.opens) {
+                focus.focus();
+                root.action();
+            }
+        }
+    }
+
+    HorizontalLayout {
+        LineHeight { line: 72px; }
+
+        details := Rectangle {
+            horizontal-stretch: 1;
+
+            accessible-role: button;
+            accessible-label: root.title;
+            accessible-description: root.description;
+            accessible-value: root.value;
+            accessible-enabled: root.opens;
+            accessible-action-default => {
+                if (root.opens) {
+                    root.action();
+                }
+            }
+
+            HorizontalLayout {
+                padding: 20px;
+                padding-right: 16px;
+                spacing: 16px;
+                cross-axis-alignment: center;
+
+                Texts {
+                    icon: root.icon;
+                    leading-variant: root.leading-variant;
+                    title: root.title;
+                    description: root.description;
+                    value: root.value;
+                    title-color: root.shown(Theme.colors.on-surface);
+                    description-color: root.shown(Theme.colors.on-surface-variant);
+                    secondary-color: root.shown(Theme.colors.on-surface-variant);
+                    leading-color: root.shown(Theme.colors.surface-container-highest);
+                }
+
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    source: Icons.chevron-right;
+                    colorize: root.shown(Theme.colors.on-surface-variant);
+                    opacity: root.opens ? 1 : 0.38;
+                    animate opacity { duration: Motion.short; easing: Motion.standard; }
+                }
+            }
+
+            ring := FocusRing {
+                focused: focus.has-focus && root.opens;
+                inset: true;
+                top-left-radius: root.border-top-left-radius;
+                bottom-left-radius: root.border-bottom-left-radius;
+            }
+
+            focus := FocusScope {
+                enabled: root.opens;
+                // It lies above `touch`, and would keep the first click.
+                focus-on-click: false;
+                focus-gained(reason) => { ring.focus-gained(reason); }
+                key-pressed(event) => {
+                    if (!root.opens) {
+                        return reject;
+                    }
+                    if (event.text == " " || event.text == Key.Return) {
+                        if (!event.repeat) {
+                            wave.start(details.width / 2, details.height / 2);
+                            root.action();
+                        }
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-right: 20px;
+            spacing: 16px;
+            cross-axis-alignment: center;
+
+            Rectangle {
+                width: 1px;
+                height: 32px;
+                background: root.shown(Theme.colors.outline-variant);
+            }
+
+            control := Switch {
+                label: root.title;
+                checked <=> root.checked;
+                loading: root.loading;
+                enabled: root.enabled && !root.loading;
+                surface: root.fill;
+                toggled => { root.toggled(); }
+            }
+        }
+    }
+}

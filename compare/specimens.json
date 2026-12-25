@@ -411,5 +411,174 @@
     "size": [216, 130],
     "root": "[data-slot=empty-state]",
     "shapes": { "icon": [92, 20, 32, 32] }
+  },
+  {
+    "id": "breadcrumb",
+    "size": [316, 44],
+    "root": "[data-slot=breadcrumb]"
+  },
+  {
+    "id": "storage-bar",
+    "size": [316, 92],
+    "root": "[data-slot=storage-bar]"
+  },
+  {
+    "id": "highlight-text",
+    "size": [140, 40],
+    "root": "#canvas > span",
+    "loose": ["width", "height"]
+  },
+  {
+    "id": "text-marquee-short",
+    "size": [156, 40],
+    "root": "[data-slot=text-marquee]",
+    "loose": ["height"]
+  },
+  {
+    "id": "text-marquee",
+    "size": [76, 40],
+    "since-shown": 500,
+    "root": "[data-slot=text-marquee]",
+    "loose": ["height"]
+  },
+  {
+    "id": "text-marquee-moved",
+    "size": [76, 40],
+    "since-shown": 4000,
+    "root": "[data-slot=text-marquee]",
+    "loose": ["height"]
+  },
+  {
+    "id": "text-marquee-fade",
+    "size": [76, 40],
+    "since-shown": 3000,
+    "root": "[data-slot=text-marquee]",
+    "loose": ["height"]
+  },
+  {
+    "id": "material-shape",
+    "size": [80, 80],
+    "root": "[data-slot=material-shape]",
+    "shapes": { "shape": [8, 8, 64, 64] }
+  },
+  {
+    "id": "material-shape-soft",
+    "size": [80, 80],
+    "root": "[data-slot=material-shape]",
+    "shapes": { "shape": [8, 8, 64, 64] }
+  },
+  {
+    "id": "material-shape-square",
+    "size": [80, 80],
+    "root": "[data-slot=material-shape]",
+    "samples": { "corner": [10, 10] }
+  },
+  {
+    "id": "material-shape-petals",
+    "size": [80, 80],
+    "root": "[data-slot=material-shape]",
+    "shapes": { "shape": [8, 8, 64, 64] }
+  },
+  {
+    "id": "item-action",
+    "size": [316, 102],
+    "states": ["default", "hovered", "pressed", "focused", "disabled"],
+    "root": "[data-slot=item-action]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [288, 8, 20, 20], [8, 71.25, 20, 20], [288, 71.25, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "item-action-selected",
+    "size": [316, 88],
+    "states": ["default", "hovered"],
+    "root": "[data-slot=item-action]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [288, 8, 20, 20], [8, 60, 20, 20], [288, 60, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "item-action-destructive",
+    "size": [316, 102],
+    "root": "[data-slot=item-action]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [288, 8, 20, 20], [8, 71.25, 20, 20], [288, 71.25, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "item-switch",
+    "size": [316, 96],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=item-switch]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [288, 8, 20, 20], [8, 68, 20, 20], [288, 68, 20, 20]],
+        "share": 0.1
+      },
+      {
+        "reason": "A disabled switch fades as much as its row. The web fades it twice, which leaves little of it.",
+        "states": ["disabled"],
+        "areas": [[236, 32, 52, 32]],
+        "share": 0.95
+      }
+    ]
+  },
+  {
+    "id": "item-split-switch",
+    "size": [396, 96],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [120, 48],
+    "root": "[data-slot=item-split-switch]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [368, 8, 20, 20], [8, 68, 20, 20], [368, 68, 20, 20]],
+        "share": 0.1
+      },
+      {
+        "reason": "A disabled switch fades as much as its row. The web fades it twice, which leaves little of it.",
+        "states": ["disabled"],
+        "areas": [[316, 32, 52, 32]],
+        "share": 0.95
+      },
+      {
+        "reason": "The focus ring follows the corners of the row. The web cuts them off.",
+        "states": ["focused"],
+        "areas": [[8, 8, 28, 28], [8, 60, 28, 28]],
+        "share": 0.15
+      }
+    ]
+  },
+  {
+    "id": "item-split-switch-off",
+    "size": [396, 88],
+    "states": ["default", "hovered"],
+    "pointer": [120, 44],
+    "root": "[data-slot=item-split-switch]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [368, 8, 20, 20], [8, 60, 20, 20], [368, 60, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "item-group",
+    "size": [316, 346],
+    "root": "#section"
   }
 ]

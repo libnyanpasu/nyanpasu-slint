@@ -1,0 +1,81 @@
+import { Keyframes, LineHeight, Motion, Theme } from "theme.slint";
+import { SeriesTone, StorageSegment } from "types.slint";
+
+global Series {
+    public pure function color(tone: SeriesTone) -> color {
+        tone == SeriesTone.series-1 ? Theme.colors.series-1
+            : tone == SeriesTone.series-2 ? Theme.colors.series-2
+            : tone == SeriesTone.series-3 ? Theme.colors.series-3
+            : tone == SeriesTone.series-4 ? Theme.colors.series-4
+            : tone == SeriesTone.series-5 ? Theme.colors.series-5
+            : Theme.colors.outline-variant
+    }
+}
+
+// What takes how much of a whole: a bar above its legend.
+export component StorageBar inherits Rectangle {
+    in property <[StorageSegment]> segments;
+    // Names every segment and its value, for screen readers.
+    in property <string> label;
+    // While the values are not known yet.
+    in property <bool> busy;
+
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        spacing: 12px;
+
+        track := Rectangle {
+            // Left edge and width of each segment, one after the other.
+            property <[float]> shares: Theme.storage-shares(root.segments, self.width / 1px);
+            height: 8px;
+            border-radius: 4px;
+            clip: true;
+            opacity: root.busy ? Keyframes.pulse() : 1;
+
+            accessible-role: image;
+            accessible-label: root.label;
+
+            for segment[index] in root.segments: Rectangle {
+                x: track.shares[2 * index] * 1px;
+                width: track.shares[2 * index + 1] * 1px;
+                background: Series.color(segment.tone);
+            }
+        }
+
+        FlexboxLayout {
+            spacing-horizontal: 20px;
+            spacing-vertical: 8px;
+
+            for segment in root.segments: HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+
+                Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: Series.color(segment.tone);
+                }
+
+                HorizontalLayout {
+                    LineHeight { line: 20px; }
+
+                    Text {
+                        text: segment.label;
+                        color: Theme.colors.on-surface;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if segment.value-text != "": Text {
+                    text: segment.value-text;
+                    color: Theme.colors.on-surface-variant;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

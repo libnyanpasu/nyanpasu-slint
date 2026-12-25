@@ -1,0 +1,73 @@
+import { Keyframes, Motion, Theme } from "theme.slint";
+
+// A circle with petals, behind what is inside it. Set its size.
+export component MaterialShape inherits Rectangle {
+    in property <color> fill: Theme.colors.primary-container;
+    // Without it the petals are flat.
+    in property <bool> active: true;
+    // How deep the petals are, in hundredths of the size. Below 0 `active`
+    // decides.
+    in property <float> depth: -1;
+    // Makes it a square while it is not `active`.
+    in property <bool> inactive-square;
+    in property <int> petals: 6;
+    in property <bool> spinning;
+    // How long one turn takes.
+    in property <duration> spin-duration: 2.4s;
+
+    property <bool> is-square: depth < 0 && !active && inactive-square;
+    property <float> shown-depth: depth >= 0 ? depth : active ? 8 : 2;
+    property <float> squareness: is-square ? 1 : 0;
+    animate shown-depth, squareness { duration: Motion.unless-reduced(400ms); easing: cubic-bezier(0.22, 1, 0.36, 1); }
+
+    // A spin gains speed, and coasts to where the shape looks as at rest. All
+    // in turns.
+    property <float> speed: 1s / spin-duration;
+    property <float> symmetry: is-square ? 0.25 : 1 / petals;
+    property <bool> settling;
+    property <duration> since;
+    property <float> from;
+    property <float> to;
+    property <duration> settle-time: clamp((to - from) / speed * 1.84s, 0.28s, 0.85s);
+    property <float> turn: Theme.reduced-motion ? 0 : spinning ? spun() : settling ? coasted() : 0;
+
+    pure function spun() -> float {
+        from + (animation-tick() - since < 350ms
+            ? 0.24 * speed * Keyframes.ease((animation-tick() - since) / 350ms, 0.55, 0.085, 0.68, 0.53)
+            : 0.24 * speed + Keyframes.loop(spin-duration, -since - 350ms))
+    }
+
+    pure function coasted() -> float {
+        from + (to - from) * Keyframes.ease(min(1, (animation-tick() - since) / settle-time), 0.25, 0.46, 0.45, 0.94)
+    }
+
+    init => { root.since = animation-tick(); }
+    changed spinning => {
+        if (spinning) {
+            from = settling ? coasted() : 0;
+            settling = false;
+        } else {
+            from = spun();
+            to = Math.ceil((from + 15 / 360) / symmetry) * symmetry;
+            settling = true;
+        }
+        since = animation-tick();
+    }
+
+    Timer {
+        running: root.settling;
+        interval: root.settle-time;
+        triggered => { root.settling = false; root.from = 0; }
+    }
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        fill: root.fill;
+        commands: Theme.petals(root.petals, root.shown-depth, root.squareness, root.turn);
+    }
+
+    @children
+}

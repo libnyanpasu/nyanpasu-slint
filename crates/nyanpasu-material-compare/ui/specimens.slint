@@ -1,8 +1,10 @@
 import {
-    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Card, CardContent, CardFooter,
-    CardHeader, CardVariant, CircularProgress, EmptyState, EmptyStateSize, FloatingSurface, FloatingSurfaceVariant,
-    GlassControlGroup, Icons, Kbd, LinearProgress, ProgressSize, ProgressThickness, ProgressVariant,
-    Separator, Shape, Skeleton, SkeletonVariant, Slider, SliderSize, Switch, SwitchItem, Theme, VerticalSeparator
+    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Card,
+    CardContent, CardFooter, CardHeader, CardVariant, CircularProgress, EmptyState, EmptyStateSize,
+    FloatingSurface, FloatingSurfaceVariant, GlassControlGroup, GroupPosition, HighlightText, Icons, Item,
+    ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress,
+    MaterialShape, ProgressSize, ProgressThickness, ProgressVariant, Separator, SeriesTone, Shape, Skeleton,
+    SkeletonVariant, Slider, SliderSize, StorageBar, Switch, SwitchItem, TextMarquee, Theme, VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -95,6 +97,8 @@ export component Specimens inherits Window {
     callback changed(value: float);
     callback released(value: float);
     callback toggled;
+    callback opened;
+    in property <bool> spinning;
 
     background: canvas == "card" ? Theme.colors.card : Theme.colors.canvas;
     default-font-family: Theme.font-family;
@@ -254,6 +258,113 @@ export component Specimens inherits Window {
             Block { }
         }
 
+        if specimen == "breadcrumb": Breadcrumb {
+            y: 0px;
+            height: self.preferred-height;
+            items: [{ text: "Settings" }, { text: "More", collapsed: true }, { text: "System proxy" }];
+            navigate(index) => { root.changed(index); }
+        }
+        if specimen == "storage-bar": StorageBar {
+            y: 0px;
+            height: self.preferred-height;
+            label: "Storage";
+            segments: [
+                { label: "Core", value: 50, value-text: "Small", tone: SeriesTone.series-1 },
+                { label: "Core", value: 0.1, value-text: "Small", tone: SeriesTone.series-2 },
+                { label: "Core", value: 30, value-text: "Small", tone: SeriesTone.series-3 },
+                { label: "Core", value: 10, value-text: "Small", tone: SeriesTone.series-4 },
+                { label: "Core", value: 10, value-text: "Small", tone: SeriesTone.neutral },
+                { label: "Core", value: 0, value-text: "Small", tone: SeriesTone.series-5 },
+            ];
+        }
+        if specimen == "highlight-text": HighlightText {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: self.preferred-height;
+            text: "Proxy groups";
+            search-text: "prox";
+        }
+        if specimen == "text-marquee-short" || specimen == "text-marquee" || specimen == "text-marquee-moved": TextMarquee { y: 0px; text: "System proxy"; }
+        if specimen == "text-marquee-fade": TextMarquee { y: 0px; text: "System proxy"; fade-edges: true; }
+
+        if specimen == "material-shape": MaterialShape { fill: Theme.colors.primary; }
+        if specimen == "material-shape-soft": MaterialShape { fill: Theme.colors.primary; active: false; }
+        if specimen == "material-shape-square": MaterialShape { fill: Theme.colors.primary; active: false; inactive-square: true; }
+        if specimen == "material-shape-petals": MaterialShape { fill: Theme.colors.primary; petals: 9; depth: 5; }
+
+        if specimen == "item-action": ItemAction {
+            y: 0px;
+            height: self.preferred-height;
+            icon: Icons.check;
+            title: "System proxy";
+            description: "The port is taken";
+            value: "7890";
+            enabled: root.enabled;
+            clicked => { root.toggled(); }
+        }
+        if specimen == "item-action-selected": ItemAction {
+            y: 0px;
+            height: self.preferred-height;
+            title: "System proxy";
+            selected: true;
+            show-chevron: false;
+        }
+        if specimen == "item-action-destructive": ItemAction {
+            y: 0px;
+            height: self.preferred-height;
+            icon: Icons.check;
+            leading-variant: ItemLeadingVariant.tonal;
+            title: "System proxy";
+            description: "The port is taken";
+            destructive: true;
+        }
+        if specimen == "item-switch": ItemSwitch {
+            y: 0px;
+            height: self.preferred-height;
+            icon: Icons.check;
+            leading-variant: ItemLeadingVariant.tonal;
+            title: "System proxy";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "item-split-switch": ItemSplitSwitch {
+            y: 0px;
+            height: self.preferred-height;
+            icon: Icons.check;
+            title: "System proxy";
+            value: "7890";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+            action => { root.opened(); }
+        }
+        if specimen == "item-split-switch-off": ItemSplitSwitch {
+            y: 0px;
+            height: self.preferred-height;
+            title: "System proxy";
+        }
+        if specimen == "item-group": Rectangle {
+            y: 0px;
+            height: section.preferred-height;
+
+            section := ItemSection {
+                title: "System proxy";
+                description: "The port is taken";
+
+                ItemGroup {
+                    for position in [GroupPosition.first, GroupPosition.middle, GroupPosition.last]: Item {
+                        position: position;
+                        icon: Icons.check;
+                        title: "System proxy";
+                        description: "The port is taken";
+                        value: "7890";
+                    }
+                }
+            }
+        }
+
         // The rest is not on the web, but for other tests.
         if specimen == "wrapped": Plate {
             VerticalLayout {
@@ -279,5 +390,23 @@ export component Specimens inherits Window {
                 EmptyState { message: "Nothing"; }
             }
         }
+        if specimen == "item-switch-loading": ItemSwitch {
+            y: 0px;
+            height: self.preferred-height;
+            title: "System proxy";
+            loading: true;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "wrapped-items": Plate {
+            VerticalLayout {
+                alignment: start;
+
+                ItemAction { icon: Icons.check; title: root.text; description: root.text; value: "7890"; }
+                HighlightText { text: root.text; search-text: "proxy"; }
+                StorageBar { segments: [{ label: root.text, value: 1 }, { label: root.text, value: 1 }]; }
+                Breadcrumb { items: [{ text: root.text }, { text: "7890" }, { text: "System proxy" }]; }
+            }
+        }
+        if specimen == "spinning": MaterialShape { spinning: root.spinning; }
     }
 }
