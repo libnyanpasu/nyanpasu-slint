@@ -37,9 +37,9 @@ pub(crate) mod ui {
     slint::include_modules!();
 }
 
-#[doc(hidden)]
-pub use font::font_family;
 pub use font::{configure_fonts, set_font_language};
+#[doc(hidden)]
+pub use font::{font_family, mono_font_family};
 #[cfg(feature = "gallery")]
 pub use gallery::Gallery;
 #[cfg(any(feature = "menu", feature = "toast"))]
