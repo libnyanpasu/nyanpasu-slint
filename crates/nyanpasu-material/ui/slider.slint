@@ -1,0 +1,206 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { FocusRing } from "focus-ring.slint";
+import { SliderSize } from "types.slint";
+
+// Picks a number from a range. It answers to the pointer and the keys like the
+// range input of a web page.
+export component Slider inherits Rectangle {
+    in property <string> label;
+    in-out property <float> value;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    // The distance between two values, counted from `minimum`; 0 for any.
+    in property <float> step: 1;
+    in property <SliderSize> size;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled slider fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    out property <bool> has-focus: focus.has-focus;
+    // The value moves, and does so many times during a drag.
+    callback changed(value: float);
+    // The user let go of the pointer or the key, after the value moved.
+    callback released(value: float);
+
+    // The handle takes this much of the width for itself, so its center stays
+    // half of it away from the ends.
+    property <length> target: 48px;
+    property <length> gap: 6px;
+    property <float> position: maximum > minimum ? (clamp(value, minimum, maximum) - minimum) / (maximum - minimum) : 0;
+    property <length> center: target / 2 + (root.width - target) * position;
+    property <length> track-height: size == SliderSize.medium ? 24px : 16px;
+    property <length> outer-radius: size == SliderSize.medium ? Shape.small : track-height / 2;
+    // Whether `released` is due.
+    property <bool> moved;
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    function move-to(wanted: float) {
+        // The last step may end before `maximum`.
+        let last = step > 0 ? minimum + Math.floor((maximum - minimum) / step + 0.0001) * step : maximum;
+        let stepped = step > 0 ? minimum + Math.round((wanted - minimum) / step) * step : wanted;
+        let next = max(minimum, min(last, stepped));
+        if (next != value) {
+            value = next;
+            moved = true;
+            changed(next);
+        }
+    }
+
+    function release() {
+        if (moved) {
+            moved = false;
+            released(value);
+        }
+    }
+
+    height: 48px;
+    min-width: 96px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    forward-focus: focus;
+
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+    accessible-action-set-value(value) => {
+        if (root.enabled && value.is-float()) {
+            root.move-to(value.to-float());
+            root.release();
+        }
+    }
+    accessible-action-increment => {
+        if (root.enabled) {
+            root.move-to(root.value + root.step);
+            root.release();
+        }
+    }
+    accessible-action-decrement => {
+        if (root.enabled) {
+            root.move-to(root.value - root.step);
+            root.release();
+        }
+    }
+
+    range := Rectangle {
+        x: 0px;
+        width: root.center - root.gap;
+        height: root.track-height;
+        border-top-left-radius: root.outer-radius;
+        border-bottom-left-radius: root.outer-radius;
+        border-top-right-radius: Shape.extra-small;
+        border-bottom-right-radius: Shape.extra-small;
+        background: root.shown(Theme.colors.primary);
+    }
+
+    track := Rectangle {
+        x: root.center + root.gap;
+        width: root.width - self.x;
+        height: root.track-height;
+        border-top-left-radius: Shape.extra-small;
+        border-bottom-left-radius: Shape.extra-small;
+        border-top-right-radius: root.outer-radius;
+        border-bottom-right-radius: root.outer-radius;
+        background: root.shown(Theme.colors.surface-container-highest);
+
+        // Marks the end of the range, until the handle comes close to it.
+        if root.position < 0.96: stop := Rectangle {
+            x: parent.width - 10px;
+            width: 4px;
+            height: 4px;
+            border-radius: 2px;
+            background: root.shown(Theme.colors.primary);
+        }
+    }
+
+    handle := Rectangle {
+        x: root.center - self.width / 2;
+        width: touch.dragging ? 2px : 4px;
+        height: root.size == SliderSize.medium ? 40px : 32px;
+        border-radius: self.width / 2;
+        background: root.shown(Theme.colors.primary);
+        animate width { duration: Motion.short; easing: Motion.standard; }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        corner-radius: Shape.full;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            ring.focus-gained(reason);
+        }
+        focus-lost => {
+            root.release();
+        }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            // The page keys move a tenth of the range, or a step if that is more.
+            let small = root.step > 0 ? root.step : (root.maximum - root.minimum) / 100;
+            let large = max((root.maximum - root.minimum) / 10, small);
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                root.move-to(root.value + small);
+            } else if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                root.move-to(root.value - small);
+            } else if (event.text == Key.PageUp) {
+                root.move-to(root.value + large);
+            } else if (event.text == Key.PageDown) {
+                root.move-to(root.value - large);
+            } else if (event.text == Key.Home) {
+                root.move-to(root.minimum);
+            } else if (event.text == Key.End) {
+                root.move-to(root.maximum);
+            } else {
+                return reject;
+            }
+            accept
+        }
+        key-released(event) => {
+            root.release();
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        in-out property <bool> dragging;
+        // Where on the handle the pointer took hold of it.
+        property <length> hold;
+
+        function follow() {
+            root.move-to(root.minimum + (root.maximum - root.minimum) * (self.mouse-x - hold - root.target / 2) / max(root.width - root.target, 1px));
+        }
+
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.button != PointerEventButton.left) {
+                return;
+            }
+            if (event.kind == PointerEventKind.down) {
+                focus.focus();
+                let distance = self.mouse-x - root.center;
+                hold = abs(distance) <= root.target / 2 ? distance : 0px;
+                dragging = true;
+                follow();
+            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                dragging = false;
+                root.release();
+            }
+        }
+        moved => {
+            if (dragging) {
+                follow();
+            }
+        }
+    }
+}

@@ -1,9 +1,10 @@
 import { Theme } from "theme.slint";
 import { IconName } from "icon.slint";
-import { Accent, ButtonKind, StatusKind, StepState } from "types.slint";
+import { Accent, ButtonKind, SliderSize, StatusKind, StepState } from "types.slint";
 import { Button, IconButton } from "button.slint";
 import { Progress } from "progress.slint";
 import { Segmented } from "segmented.slint";
+import { Slider } from "slider.slint";
 import { StatusShape } from "status-icon.slint";
 import { StepMark } from "step-mark.slint";
 import { Switch, SwitchItem } from "switch.slint";
@@ -74,6 +75,13 @@ export component Gallery inherits Window {
                     Switch { label: "Disabled and off"; enabled: false; surface: root.background; }
                 }
             }
+        }
+
+        HorizontalLayout {
+            spacing: 16px;
+            Slider { label: "Medium"; value: 40; surface: root.background; }
+            Slider { label: "Small"; size: SliderSize.small; value: 70; surface: root.background; }
+            Slider { label: "Disabled"; value: 30; enabled: false; surface: root.background; }
         }
     }
 }
