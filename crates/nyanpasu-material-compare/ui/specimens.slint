@@ -1,15 +1,15 @@
 import {
     ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge, BadgeDot, BadgeShape,
-    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonShape, ButtonSize, ButtonTone, Card,
-    CardContent, CardFooter, CardHeader, CardVariant, ChipGroup, ChipVariant, CircularProgress, CodeBlock,
-    CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, FilterChip,
-    FloatingSurface, FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup,
-    GroupPosition, HighlightText, IconButton, Icons, InlineCode, InputChip, Item, ItemAction, ItemGroup,
-    ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress, MaterialShape,
-    NoticeActions, NoticeCard, NoticeStack, ProgressSize, ProgressThickness, ProgressVariant, SegmentedButton,
-    SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton, SkeletonVariant, Slider, SliderSize,
-    StandardButtonGroup, StorageBar, SuggestionChip, Switch, SwitchItem, TextMarquee, Theme, ToolbarVariant,
-    VerticalSeparator
+    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape, ButtonSize,
+    ButtonTone, Card, CardContent, CardFooter, CardHeader, CardVariant, ChipGroup, ChipVariant,
+    CircularProgress, CodeBlock, CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState,
+    EmptyStateSize, FilterChip, FloatingSurface, FloatingSurfaceVariant, FloatingToolbar,
+    FloatingToolbarContainer, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons, InlineCode,
+    InputChip, Item, ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd,
+    LinearProgress, MaterialShape, NoticeActions, NoticeCard, NoticeStack, ProgressSize, ProgressThickness,
+    ProgressVariant, SegmentedButton, SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton,
+    SkeletonVariant, Slider, SliderSize, StandardButtonGroup, StorageBar, SuggestionChip, Switch, SwitchItem,
+    TextMarquee, Theme, ToolbarVariant, VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -111,6 +111,8 @@ export component Specimens inherits Window {
     callback toggled;
     callback opened;
     in property <bool> spinning;
+    // Turns on something that was off when it appeared.
+    in property <bool> late;
     // Whether copying works.
     in property <bool> copies: true;
 
@@ -749,6 +751,14 @@ export component Specimens inherits Window {
             removable: true;
             clicked => { root.toggled(); }
             removed => { root.opened(); }
+        }
+        if specimen == "late-groups": VerticalLayout {
+            property <[ButtonOption]> options: [{ text: "Apply", disabled: true }, { text: "Run" }];
+
+            alignment: start;
+
+            ConnectedButtonGroup { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
+            SegmentedButton { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
         }
         if specimen == "spinning": MaterialShape { spinning: root.spinning; }
     }

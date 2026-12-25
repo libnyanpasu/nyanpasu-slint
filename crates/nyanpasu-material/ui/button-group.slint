@@ -47,7 +47,7 @@ component GroupItem inherits Rectangle {
     animate left-radius, right-radius { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
 
     function pass() {
-        if (is-current && look.enabled) {
+        if (is-current) {
             if (option.disabled) {
                 skip();
             } else if (look.moves) {

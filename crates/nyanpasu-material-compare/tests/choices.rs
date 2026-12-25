@@ -102,6 +102,19 @@ fn tab_goes_to_the_choice_that_is_on_and_the_arrows_pass_disabled_ones() {
 }
 
 #[test]
+fn tab_finds_the_first_usable_option_of_a_group_that_was_disabled() {
+    let stage = stage("late-groups", (320.0, 260.0));
+    let events = events(&stage);
+    stage.window.set_late(true);
+    stage.settle();
+    for _ in 0..2 {
+        stage.tab();
+        stage.key(" ");
+        assert_eq!(events.take(), ["1"]);
+    }
+}
+
+#[test]
 fn several_choices_can_be_on() {
     let stage = stage("button-group-square", (200.0, 48.0));
     let events = events(&stage);
