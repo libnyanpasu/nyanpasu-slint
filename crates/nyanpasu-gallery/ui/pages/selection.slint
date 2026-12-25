@@ -1,4 +1,4 @@
-import { Accent, IconName, Segmented, ToggleTile } from "@nyanpasu-material";
+import { Accent, Icons, Segmented, ToggleTile } from "@nyanpasu-material";
 import { Grid, Page, Specimen } from "../parts.slint";
 
 export component SelectionPage inherits Page {
@@ -34,7 +34,7 @@ export component SelectionPage inherits Page {
     Specimen {
         title: "ToggleTile";
         note: "A switch as a tile, filled with its accent while on.";
-        code: "ToggleTile { text: \"TUN mode\"; detail: \"On\"; icon: IconName.settings-ethernet; accent: Accent.tertiary; checked: root.tun; toggled => { root.tun = !root.tun; } }";
+        code: "ToggleTile { text: \"TUN mode\"; detail: \"On\"; icon: Icons.settings-ethernet; accent: Accent.tertiary; checked: root.tun; toggled => { root.tun = !root.tun; } }";
 
         FlexboxLayout {
             spacing: 8px;
@@ -43,7 +43,7 @@ export component SelectionPage inherits Page {
                 width: root.tile-width;
                 text: "System proxy";
                 detail: self.checked ? "On" : "Off";
-                icon: IconName.network-ping;
+                icon: Icons.network-ping;
                 checked: root.system-proxy;
                 toggled => { root.system-proxy = !root.system-proxy; }
             }
@@ -52,7 +52,7 @@ export component SelectionPage inherits Page {
                 width: root.tile-width;
                 text: "TUN mode";
                 detail: self.checked ? "On" : "Off";
-                icon: IconName.settings-ethernet;
+                icon: Icons.settings-ethernet;
                 accent: Accent.tertiary;
                 checked: root.tun;
                 toggled => { root.tun = !root.tun; }
@@ -61,7 +61,7 @@ export component SelectionPage inherits Page {
             ToggleTile {
                 width: root.tile-width;
                 text: "Firewall";
-                icon: IconName.shield;
+                icon: Icons.shield;
                 checked: root.firewall;
                 toggled => { root.firewall = !root.firewall; }
             }
@@ -72,8 +72,8 @@ export component SelectionPage inherits Page {
         title: "ToggleTile, disabled";
         FlexboxLayout {
             spacing: 8px;
-            ToggleTile { width: root.tile-width; text: "On"; icon: IconName.bolt; checked: true; enabled: false; }
-            ToggleTile { width: root.tile-width; text: "Off"; icon: IconName.bolt; enabled: false; }
+            ToggleTile { width: root.tile-width; text: "On"; icon: Icons.bolt; checked: true; enabled: false; }
+            ToggleTile { width: root.tile-width; text: "Off"; icon: Icons.bolt; enabled: false; }
         }
     }
 }

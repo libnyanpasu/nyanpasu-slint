@@ -1,13 +1,12 @@
 import { Motion, Theme } from "theme.slint";
 import { Accent } from "types.slint";
-import { Icon, IconName } from "icon.slint";
 import { StateLayer } from "state-layer.slint";
 
 // A switch as a tile: filled with its accent while on.
 export component ToggleTile inherits Rectangle {
     in property <string> text;
     in property <string> detail;
-    in property <IconName> icon;
+    in property <image> icon;
     in property <bool> checked;
     in property <bool> enabled: true;
     in property <bool> focused;
@@ -53,9 +52,11 @@ export component ToggleTile inherits Rectangle {
 
         VerticalLayout {
             alignment: center;
-            Icon {
-                name: root.icon;
-                color: root.foreground;
+            Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: root.foreground;
             }
         }
 

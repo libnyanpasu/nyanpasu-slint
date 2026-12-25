@@ -1,40 +1,40 @@
-import { Icon, IconName, Theme } from "@nyanpasu-material";
+import { Icons, Theme } from "@nyanpasu-material";
 import { Grid, Label, Page, Specimen } from "../parts.slint";
 
 export component IconsPage inherits Page {
     title: "Icons";
     summary: "Google's Material Symbols, rounded. They take the color you give them and stay sharp at any scale.";
-    property <[{ name: string, icon: IconName }]> icons: [
-        { name: "alt-route", icon: IconName.alt-route },
-        { name: "bolt", icon: IconName.bolt },
-        { name: "bug-report", icon: IconName.bug-report },
-        { name: "check", icon: IconName.check },
-        { name: "chevron-right", icon: IconName.chevron-right },
-        { name: "close", icon: IconName.close },
-        { name: "close-fullscreen", icon: IconName.close-fullscreen },
-        { name: "content-copy", icon: IconName.content-copy },
-        { name: "dashboard", icon: IconName.dashboard },
-        { name: "drive-file-move", icon: IconName.drive-file-move },
-        { name: "exit-to-app", icon: IconName.exit-to-app },
-        { name: "folder-code", icon: IconName.folder-code },
-        { name: "folder-open", icon: IconName.folder-open },
-        { name: "keep", icon: IconName.keep },
-        { name: "keep-off", icon: IconName.keep-off },
-        { name: "network-ping", icon: IconName.network-ping },
-        { name: "open-in-full", icon: IconName.open-in-full },
-        { name: "priority-high", icon: IconName.priority-high },
-        { name: "public", icon: IconName.public },
-        { name: "restart-alt", icon: IconName.restart-alt },
-        { name: "settings-ethernet", icon: IconName.settings-ethernet },
-        { name: "shield", icon: IconName.shield },
-        { name: "terminal", icon: IconName.terminal },
-        { name: "tune", icon: IconName.tune },
-        { name: "warning", icon: IconName.warning },
+    property <[{ name: string, icon: image }]> icons: [
+        { name: "alt-route", icon: Icons.alt-route },
+        { name: "bolt", icon: Icons.bolt },
+        { name: "bug-report", icon: Icons.bug-report },
+        { name: "check", icon: Icons.check },
+        { name: "chevron-right", icon: Icons.chevron-right },
+        { name: "close", icon: Icons.close },
+        { name: "close-fullscreen", icon: Icons.close-fullscreen },
+        { name: "content-copy", icon: Icons.content-copy },
+        { name: "dashboard", icon: Icons.dashboard },
+        { name: "drive-file-move", icon: Icons.drive-file-move },
+        { name: "exit-to-app", icon: Icons.exit-to-app },
+        { name: "folder-code", icon: Icons.folder-code },
+        { name: "folder-open", icon: Icons.folder-open },
+        { name: "keep", icon: Icons.keep },
+        { name: "keep-off", icon: Icons.keep-off },
+        { name: "network-ping", icon: Icons.network-ping },
+        { name: "open-in-full", icon: Icons.open-in-full },
+        { name: "priority-high", icon: Icons.priority-high },
+        { name: "public", icon: Icons.public },
+        { name: "restart-alt", icon: Icons.restart-alt },
+        { name: "settings-ethernet", icon: Icons.settings-ethernet },
+        { name: "shield", icon: Icons.shield },
+        { name: "terminal", icon: Icons.terminal },
+        { name: "tune", icon: Icons.tune },
+        { name: "warning", icon: Icons.warning },
     ];
 
     Specimen {
         title: "Icon";
-        code: "Icon { name: IconName.bolt; color: Theme.colors.on-surface; }";
+        code: "Image { source: Icons.bolt; width: 24px; height: 24px; colorize: Theme.colors.on-surface; }";
 
         FlexboxLayout {
             spacing: 8px;
@@ -52,7 +52,7 @@ export component IconsPage inherits Page {
 
                     HorizontalLayout {
                         alignment: center;
-                        Icon { name: entry.icon; width: 24px; color: Theme.colors.on-surface; }
+                        Image { source: entry.icon; width: 24px; height: 24px; colorize: Theme.colors.on-surface; }
                     }
 
                     Label { text: entry.name; font-size: 11px; horizontal-alignment: center; }

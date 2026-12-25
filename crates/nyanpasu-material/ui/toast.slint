@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Icon, IconName } from "icon.slint";
+import { IconName, NamedIcons } from "icon.slint";
 
 // A short message in a pill at the bottom of the screen. Rust sizes the
 // window to `toast-width` and `toast-height`.
@@ -40,9 +40,11 @@ export component ToastWindow inherits Window {
 
             VerticalLayout {
                 alignment: center;
-                Icon {
-                    name: root.symbol;
-                    color: root.foreground;
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    source: NamedIcons.of(root.symbol);
+                    colorize: root.foreground;
                 }
             }
 

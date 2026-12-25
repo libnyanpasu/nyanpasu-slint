@@ -1,5 +1,5 @@
 import { Palette } from "std-widgets.slint";
-import { IconButton, IconName, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
+import { IconButton, Icons, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 import { Catalog, PageEntry } from "catalog.slint";
 import { Host, Look } from "look.slint";
 import { Navigation } from "navigation.slint";
@@ -60,7 +60,7 @@ export component App inherits Window {
 
                 IconButton {
                     label: root.navigating ? "Close the list of pages" : "Pages";
-                    icon: root.navigating ? IconName.close : IconName.dashboard;
+                    icon: root.navigating ? Icons.close : Icons.dashboard;
                     clicked => { root.navigating = !root.navigating; }
                 }
 

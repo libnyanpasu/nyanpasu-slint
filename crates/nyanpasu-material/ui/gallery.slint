@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { IconName, Icons } from "icon.slint";
+import { Icons } from "icon.slint";
 import {
     Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, EmptyStateSize,
     GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant, SeriesTone, SkeletonVariant,
@@ -51,7 +51,7 @@ export component Gallery inherits Window {
                 spacing: 8px;
                 alignment: start;
                 Button { text: "Filled"; }
-                Button { text: "Tonal"; kind: ButtonKind.tonal; icon: IconName.content-copy; }
+                Button { text: "Tonal"; kind: ButtonKind.tonal; icon: Icons.content-copy; }
                 Button { text: "Text"; kind: ButtonKind.text; }
                 Button { text: "Danger"; kind: ButtonKind.danger; }
                 Button { text: "Disabled"; enabled: false; }
@@ -59,9 +59,9 @@ export component Gallery inherits Window {
 
             HorizontalLayout {
                 spacing: 8px;
-                ToggleTile { text: "System proxy"; icon: IconName.network-ping; checked: true; horizontal-stretch: 1; }
-                ToggleTile { text: "TUN mode"; detail: "系统代理 · 日本語"; icon: IconName.settings-ethernet; checked: true; accent: Accent.tertiary; horizontal-stretch: 1; }
-                ToggleTile { text: "Off"; icon: IconName.shield; focused: true; horizontal-stretch: 1; }
+                ToggleTile { text: "System proxy"; icon: Icons.network-ping; checked: true; horizontal-stretch: 1; }
+                ToggleTile { text: "TUN mode"; detail: "系统代理 · 日本語"; icon: Icons.settings-ethernet; checked: true; accent: Accent.tertiary; horizontal-stretch: 1; }
+                ToggleTile { text: "Off"; icon: Icons.shield; focused: true; horizontal-stretch: 1; }
             }
 
             Segmented { options: ["规则", "全局", "直连"]; selected: 0; }
@@ -69,9 +69,9 @@ export component Gallery inherits Window {
             HorizontalLayout {
                 spacing: 12px;
                 alignment: start;
-                StatusShape { kind: StatusKind.info; icon: IconName.drive-file-move; }
-                StatusShape { kind: StatusKind.warning; icon: IconName.warning; }
-                StatusShape { kind: StatusKind.error; icon: IconName.bug-report; }
+                StatusShape { kind: StatusKind.info; icon: Icons.drive-file-move; }
+                StatusShape { kind: StatusKind.warning; icon: Icons.warning; }
+                StatusShape { kind: StatusKind.error; icon: Icons.bug-report; }
                 VerticalLayout {
                     alignment: center;
                     HorizontalLayout {
@@ -80,7 +80,7 @@ export component Gallery inherits Window {
                         StepMark { state: StepState.running; }
                         StepMark { state: StepState.waiting; }
                         StepMark { state: StepState.failed; }
-                        IconButton { label: "Close"; icon: IconName.close; }
+                        IconButton { label: "Close"; icon: Icons.close; }
                     }
                 }
             }
@@ -137,8 +137,8 @@ export component Gallery inherits Window {
                 Kbd { text: "Ctrl"; }
                 Kbd { text: "C"; }
                 GlassControlGroup {
-                    IconButton { label: "Close"; icon: IconName.close; }
-                    IconButton { label: "Copy"; icon: IconName.content-copy; }
+                    IconButton { label: "Close"; icon: Icons.close; }
+                    IconButton { label: "Copy"; icon: Icons.content-copy; }
                 }
             }
 
@@ -156,7 +156,7 @@ export component Gallery inherits Window {
                 spacing: 12px;
                 Card {
                     horizontal-stretch: 1;
-                    CardHeader { text: "Core"; divider: true; IconButton { label: "Settings"; icon: IconName.tune; } }
+                    CardHeader { text: "Core"; divider: true; IconButton { label: "Settings"; icon: Icons.tune; } }
                     CardContent {
                         Skeleton { variant: SkeletonVariant.text; }
                         Skeleton { variant: SkeletonVariant.circular; }

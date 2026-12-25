@@ -34,7 +34,7 @@ together with the changes that bring it in line.
 | `TextMarquee` | `text-marquee` | `text-marquee` | yes |
 | `ToggleTile` | `toggle-tile` | none | none to compare with |
 
-`Theme`, `Motion`, `Shape`, `Icon`, `Icons`, `FocusRing`, `StateLayer` and `Ripple` are always
+`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer` and `Ripple` are always
 there, for components of your own.
 
 Four differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does

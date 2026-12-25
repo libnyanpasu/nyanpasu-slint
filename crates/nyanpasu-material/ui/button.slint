@@ -1,12 +1,11 @@
 import { Motion, Theme } from "theme.slint";
 import { ButtonKind } from "types.slint";
-import { Icon, IconName } from "icon.slint";
 import { StateLayer } from "state-layer.slint";
 
 export component Button {
     in property <string> text;
     in property <ButtonKind> kind;
-    in property <IconName> icon;
+    in property <image> icon;
     in property <bool> enabled: true;
     out property <bool> has-focus: focus.has-focus;
     callback clicked;
@@ -51,17 +50,18 @@ export component Button {
     }
 
     HorizontalLayout {
-        padding-left: kind == ButtonKind.text ? 12px : icon == IconName.none ? 24px : 16px;
+        padding-left: kind == ButtonKind.text ? 12px : icon.width == 0 ? 24px : 16px;
         padding-right: kind == ButtonKind.text ? 12px : 24px;
         spacing: 8px;
         alignment: center;
 
-        if root.icon != IconName.none: VerticalLayout {
+        if root.icon.width > 0: VerticalLayout {
             alignment: center;
-            Icon {
-                name: root.icon;
-                color: root.foreground;
+            Image {
                 width: 18px;
+                height: 18px;
+                source: root.icon;
+                colorize: root.foreground;
             }
         }
 
@@ -100,7 +100,7 @@ export component Button {
 
 export component IconButton {
     in property <string> label;
-    in property <IconName> icon;
+    in property <image> icon;
     callback clicked;
 
     width: 36px;
@@ -121,9 +121,11 @@ export component IconButton {
         focused: focus.has-focus;
     }
 
-    Icon {
-        name: root.icon;
-        color: Theme.colors.on-surface-variant;
+    Image {
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: Theme.colors.on-surface-variant;
     }
 
     focus := FocusScope {
