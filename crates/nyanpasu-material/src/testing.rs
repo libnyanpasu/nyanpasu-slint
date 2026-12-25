@@ -1,6 +1,11 @@
 //! Render tests without an OS window.
 
-use std::{cell::Cell, path::Path, rc::Rc, time::Duration};
+use std::{
+    cell::{Cell, OnceCell},
+    path::Path,
+    rc::Rc,
+    time::Duration,
+};
 
 pub use nyanpasu_slint::testing::HeadlessPlatform;
 
@@ -11,19 +16,29 @@ use slint::{LogicalSize, Rgba8Pixel, SharedPixelBuffer, Window, platform::Window
 /// the tests render.
 const SNAPSHOT_DIR: &str = "NYANPASU_MATERIAL_SNAPSHOT_DIR";
 
-/// Makes the software renderer the platform of this test process, with the
+thread_local! {
+    static CLOCK: OnceCell<Rc<Cell<Duration>>> = const { OnceCell::new() };
+}
+
+/// Makes the software renderer the platform of this test's thread, with the
 /// application's fonts, and returns its clock, which drives timers and
-/// animations and stands still on its own. Call it once per process.
+/// animations and stands still on its own.
 ///
 /// # Panics
 ///
-/// If the process has a platform already.
+/// If the thread has a platform already that did not come from here.
 pub fn install_headless_platform() -> Rc<Cell<Duration>> {
-    let platform = HeadlessPlatform::default();
-    let clock = platform.clock();
-    slint::platform::set_platform(Box::new(platform)).expect("no platform is set yet");
-    crate::configure_fonts("zh-cn");
-    clock
+    CLOCK.with(|clock| {
+        clock
+            .get_or_init(|| {
+                let platform = HeadlessPlatform::default();
+                let clock = platform.clock();
+                slint::platform::set_platform(Box::new(platform)).expect("no platform is set yet");
+                crate::configure_fonts("zh-cn");
+                clock
+            })
+            .clone()
+    })
 }
 
 /// What a window looks like.

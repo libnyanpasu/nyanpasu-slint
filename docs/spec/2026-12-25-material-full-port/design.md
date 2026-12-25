@@ -253,16 +253,16 @@ feature 名从批次 0 起就固定，组件改名（§4.6）不影响 feature �
 
 要注意的四点：
 
-- 显式输出 `rerun-if-changed`：`ui`、`assets`、`build.rs`。`slint-build` 只会登记 `OUT_DIR` 里的副本，不写的话改源文件不会重新生成。
+- 显式输出 `rerun-if-changed`：`ui`、`assets`、`build`、`build.rs`。`slint-build` 只会登记 `OUT_DIR` 里的副本，不写的话改源文件不会重新生成。
 - 内容没变就不重写文件，避免下游无谓地重编；多出来的旧文件要删掉。
 - 写进 `.slint` 的路径一律用 `/` 和相对路径，Windows 的 `\` 会被当成转义。
-- 仓库里的 `ui/lib.slint` 保留为导出全部组件的完整版，供编辑器和 Slint LSP 使用。生成的 `lib.slint` 取自 `ui/components.json`（名字、种类、文件、feature），用测试保证两者一致。
+- 仓库里的 `ui/lib.slint` 就是清单：每行导出一个文件，标记行之后的每个文件对应同名的 feature。`build.rs` 直接读它生成过滤后的版本，编辑器和 Slint LSP 也用它，不需要另外维护一份 `components.json`。
 
 没启用的组件导出一个占位名。逐种实测报错：
 
 | 种类 | 占位 | 使用时的报错 |
 | ---- | ---- | ------------ |
-| 组件 | 同名 `struct` | `'switch-needs-the-cargo-feature-switch-of-nyanpasu-material' cannot be used as an element` |
+| 组件 | 同名 `struct` | `'needs-the-cargo-feature-switch-of-nyanpasu-material' cannot be used as an element` |
 | 单例 | 空的 `global` | `'<同上格式的提示>' does not have a property 'bottom'` |
 | `Dialog`、`Tooltip`、`RadioGroup` | 不导出 | `No exported type called 'Tooltip' found in "@nyanpasu-material"` |
 | 枚举、结构体 | 不占位，始终导出 | — |
@@ -355,7 +355,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 - `cargo test`（三个平台的 CI）：Slint 渲染结果对照已提交的网页截图和数值。不需要浏览器。
 - 本机 `pnpm compare`：重新生成网页截图，输出并排的 HTML 报告（网页、Slint、差异图）到 `target/compare/`。
 - 升级 `rev` 时重新生成。生成的图片依赖浏览器和字体版本，CI 不要求逐字节可重现。
-- 清单检查分两处：CI 没有网页源码，只检查 `components.json`、`ui/lib.slint`、`specimens.json` 和已提交的截图互相对得上；与网页 87 个模块的比对在本机 `pnpm compare` 里做。
+- 清单检查分两处：CI 没有网页源码，只检查 `ui/lib.slint`、`specimens.json` 和已提交的截图互相对得上；与网页 87 个模块的比对在本机 `pnpm compare` 里做。
 
 ## 6. 组件清单
 
@@ -531,7 +531,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 - §5.2 全部通过，或差异有原因。
 - 键盘操作、焦点环、`accessible-*` 齐全；1×、1.5×、2× 缩放和中日韩文字有渲染测试。
 - 出现在 gallery 示例和 `docs/components.md`（用法、feature、网页对应、差异）。
-- 有对应 feature，能单独编译。CI 用一个 Linux 任务逐个跑 `cargo check --lib --no-default-features --features <它>`，再加一次什么都不开；另有测试以使用方的身份逐个导入组件。Windows 和 macOS 只跑最小、默认、全开三种。
+- 有对应 feature，能单独编译。`tests/library.rs` 按每个 feature 的依赖闭包组装一份库，以使用方的身份逐个编译组件，所有平台都跑，几秒钟完成。会影响 Rust 代码的组合（什么都不开、`menu`、`toast`、`inter`、默认、全开）另由 CI 编译。
 
 每个 PR 提交前本地跑 `cargo fmt --check`、`clippy -D warnings`（全开，以及该批新增的单独组合）和 `cargo test`。
 

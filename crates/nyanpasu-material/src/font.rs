@@ -1,12 +1,57 @@
-use slint::fontique_012::fontique::{Blob, Collection, FallbackKey, Script};
+use slint::fontique_012::fontique::{Collection, FallbackKey, Script};
 
-/// Inter 4 at its 18pt optical size, whose family name `Theme.font-family`
-/// names. SemiBold covers Latin and Cyrillic; other scripts take a system font either
-/// way.
-const INTER: [&[u8]; 2] = [
-    include_bytes!("../assets/Inter-Regular.ttf"),
-    include_bytes!("../assets/Inter-SemiBold.ttf"),
-];
+#[cfg(feature = "inter")]
+mod inter {
+    use std::cell::OnceCell;
+
+    use slint::fontique_012::fontique::Blob;
+
+    /// Inter 4 at its 18pt optical size. SemiBold covers Latin and Cyrillic;
+    /// other scripts take a system font either way.
+    const FILES: [&[u8]; 2] = [
+        include_bytes!("../assets/Inter-Regular.ttf"),
+        include_bytes!("../assets/Inter-SemiBold.ttf"),
+    ];
+    /// The family name inside the files, the 18pt optical size. Slint matches
+    /// it exactly and falls back to a system font without a word when it does
+    /// not match.
+    const FAMILY: &str = "Inter 18pt";
+
+    thread_local! {
+        /// Slint keeps a font collection for each thread with a platform.
+        static REGISTERED: OnceCell<()> = const { OnceCell::new() };
+    }
+
+    pub(super) fn register() {
+        REGISTERED.with(|registered| {
+            registered.get_or_init(|| {
+                let mut collection = slint::fontique_012::shared_collection();
+                for font in FILES {
+                    collection.register_fonts(Blob::from(font.to_vec()), None);
+                }
+            });
+        });
+    }
+
+    pub(super) fn family() -> &'static str {
+        if REGISTERED.with(|registered| registered.get().is_some()) {
+            FAMILY
+        } else {
+            ""
+        }
+    }
+}
+
+/// The family for `Theme.font-family`: the bundled one once it is registered,
+/// or the system's.
+#[doc(hidden)]
+#[must_use]
+pub fn font_family() -> &'static str {
+    #[cfg(feature = "inter")]
+    return inter::family();
+    #[cfg(not(feature = "inter"))]
+    ""
+}
 
 /// UI families for one form of the Han script and what is written with it.
 struct CjkFamilies {
@@ -56,14 +101,14 @@ const CJK_FAMILIES: [CjkFamilies; 4] = [
     },
 ];
 
-/// Registers the bundled Inter and sets the CJK fallbacks of the process's font
-/// collection for `language`, the application's language tag. Call it once the
-/// Slint platform is set and before any text is shaped.
+/// Registers the bundled Inter, if the `inter` feature is on, and sets the CJK
+/// fallbacks of the thread's font collection for `language`, the application's
+/// language tag. Call it on the thread of the event loop once the Slint platform is
+/// set, before
+/// [`apply_theme!`](crate::apply_theme) and before any text is shaped.
 pub fn configure_fonts(language: &str) {
-    let mut collection = slint::fontique_012::shared_collection();
-    for font in INTER {
-        collection.register_fonts(Blob::from(font.to_vec()), None);
-    }
+    #[cfg(feature = "inter")]
+    inter::register();
     set_font_language(language);
 }
 

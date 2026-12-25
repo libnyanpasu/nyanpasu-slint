@@ -6,10 +6,16 @@
 //! script exports, and its `.slint` files import
 //! `{ Button } from "@nyanpasu-material"`. Every dependent compiles its own copy of
 //! the components and so of the `Theme` global; [`apply_theme!`] fills it.
+//!
+//! Each component is a Cargo feature. One that is off is still in the library
+//! by name, but using it is an error that names the feature.
 
 mod font;
-#[cfg(feature = "testing")]
+#[cfg(feature = "gallery")]
 mod gallery;
+#[cfg(any(feature = "menu", feature = "toast"))]
+mod icon;
+#[cfg(feature = "menu")]
 pub mod menu;
 pub mod placement;
 pub mod platform;
@@ -19,14 +25,21 @@ pub mod ripple;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod theme;
+#[cfg(feature = "toast")]
 pub mod toast;
 
+/// The windows of the enabled features; without one, nothing is compiled.
+#[cfg(any(feature = "gallery", feature = "menu", feature = "toast"))]
 pub(crate) mod ui {
     slint::include_modules!();
 }
 
+#[doc(hidden)]
+pub use font::font_family;
 pub use font::{configure_fonts, set_font_language};
-#[cfg(feature = "testing")]
+#[cfg(feature = "gallery")]
 pub use gallery::Gallery;
+#[cfg(any(feature = "menu", feature = "toast"))]
+pub use icon::MenuIcon;
 pub use nyanpasu_theme::{Appearance, AppearanceMode};
 pub use theme::{ThemeTokens, WindowTheme};

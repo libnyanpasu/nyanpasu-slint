@@ -9,8 +9,7 @@ mod render_tests;
 mod session;
 mod window;
 
-pub use model::{
-    ChoiceDetail, DetailTone, EntryId, MenuIcon, MenuItem, MenuPage, Segment, Tile, TileAccent,
-};
+pub use crate::icon::MenuIcon;
+pub use model::{ChoiceDetail, DetailTone, EntryId, MenuItem, MenuPage, Segment, Tile, TileAccent};
 pub use session::MenuAnchor;
 pub use window::{Menu, MenuEvent};

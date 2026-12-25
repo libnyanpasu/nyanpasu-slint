@@ -292,8 +292,9 @@ fn initial_scroll(page: &MenuPage, rect: Rect, scale: f32) -> f32 {
 mod tests {
     use super::*;
     use crate::menu::{
+        MenuIcon,
         cascade::Key,
-        model::{ChoiceDetail, MenuIcon, MenuItem},
+        model::{ChoiceDetail, MenuItem},
     };
 
     const SCREEN: Rect = Rect {
