@@ -202,9 +202,12 @@ const server = await createServer({
   server: { port: 0 },
 })
 await server.listen()
-const browser = await chromium.launch().catch(() => {
+// Without this the width of every letter is rounded to a whole pixel, which no
+// browser with a window does.
+const options = { args: ['--font-render-hinting=none'] }
+const browser = await chromium.launch(options).catch(() => {
   run('pnpm', 'exec', 'playwright', 'install', 'chromium')
-  return chromium.launch()
+  return chromium.launch(options)
 })
 
 try {
