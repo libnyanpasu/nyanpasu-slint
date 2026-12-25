@@ -51,18 +51,29 @@ pub fn with_window_role<T>(role: WindowRole, create: impl FnOnce() -> T) -> T {
     created
 }
 
+/// What the windows of the process need that costs resources.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct BackendOptions {
+    /// Text to write, also in languages that take an IME.
+    pub text_input: bool,
+}
+
 /// Makes winit the process's Slint platform for transparent, frameless windows
 /// that stay out of the task bar. On Windows it also disables the IME for the
-/// whole process, which only works before the first window exists. Call it
-/// once, on the main thread, before the first window is created.
+/// whole process, which only works before the first window exists: with an
+/// `Input` or another field, call [`select_overlay_backend_with`] instead. Call
+/// it once, on the main thread, before the first window is created.
 pub fn select_overlay_backend() -> Result<(), PlatformError> {
+    select_overlay_backend_with(BackendOptions::default())
+}
+
+/// [`select_overlay_backend`] for windows that need more.
+pub fn select_overlay_backend_with(options: BackendOptions) -> Result<(), PlatformError> {
+    #[cfg(not(windows))]
+    let _ = options;
     #[cfg(windows)]
-    // SAFETY: no precondition. Disabling IME for every thread of the process
-    // (`u32::MAX`) keeps the text services framework, its threads and its
-    // memory out of windows without text input. The result is ignored: if it
-    // fails, the windows only cost those resources and still work.
-    unsafe {
-        windows_sys::Win32::UI::Input::Ime::ImmDisableIME(u32::MAX);
+    if !options.text_input {
+        disable_ime();
     }
 
     let builder = Backend::builder()
@@ -72,6 +83,17 @@ pub fn select_overlay_backend() -> Result<(), PlatformError> {
     let builder = builder.with_event_loop_builder(accessory_event_loop());
     slint::platform::set_platform(Box::new(builder.build()?))
         .map_err(|error| PlatformError::from(error.to_string()))
+}
+
+#[cfg(windows)]
+fn disable_ime() {
+    // SAFETY: no precondition. Disabling IME for every thread of the process
+    // (`u32::MAX`) keeps the text services framework, its threads and its
+    // memory out of windows without text input. The result is ignored: if it
+    // fails, the windows only cost those resources and still work.
+    unsafe {
+        windows_sys::Win32::UI::Input::Ime::ImmDisableIME(u32::MAX);
+    }
 }
 
 /// The renderer `SLINT_BACKEND=winit-<renderer>` names, read the way Slint's

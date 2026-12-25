@@ -86,6 +86,9 @@ at `extra-large`.
   a key.
 - Set `accessible-role`, `accessible-label`, the state and the actions. A control whose name is
   beside it repeats the name in `label`.
+- A field shows that it has the focus after a click too, since that is where the keys go.
+- A window with a field needs `select_overlay_backend_with` and `text_input`, or the IME is off on
+  Windows.
 
 ## Windows
 

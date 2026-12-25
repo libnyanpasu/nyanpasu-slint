@@ -10,7 +10,7 @@ native windows, and `nyanpasu-material-compare` holds the components against the
 | `WindowTheme`, `apply_theme!` | The colors of an `Appearance`, and what puts them into a component's `Theme`. |
 | `menu::Menu` | A menu whose submenus open as windows beside their row, driven like a system menu. |
 | `toast::Toast` | A short message at the bottom of the screen that never takes the focus. |
-| `platform::select_overlay_backend()` | winit as the Slint platform of transparent, frameless windows. |
+| `platform::select_overlay_backend()` | winit as the Slint platform of transparent, frameless windows. `select_overlay_backend_with()` is for windows with text to write. |
 | `configure_fonts()` | The CJK fallbacks of a language, and the bundled Inter with the feature `inter`. |
 | `Ripple` | Feature `ripple`: the patterned Material 3 Expressive ripple on every pressable surface. |
 | `testing` | Feature `testing`: snapshots of windows without an OS window. |
@@ -95,6 +95,14 @@ nyanpasu_material::apply_theme!(&window, ui, &WindowTheme::new(&appearance));
 window
     .global::<ui::Theme>()
     .set_reduced_motion(nyanpasu_material::platform::prefers_reduced_motion());
+```
+
+On Windows `select_overlay_backend()` turns the IME off for the whole process, which saves memory and
+threads. In a window with an `Input` or another field nobody could write Chinese or Japanese then, so
+call this instead:
+
+```rust
+nyanpasu_material::platform::select_overlay_backend_with(BackendOptions { text_input: true })?;
 ```
 
 The `ripple` feature turns the ripple on for every component; without it a press tints the surface.
