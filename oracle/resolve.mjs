@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    const isShort = specifier.startsWith('.') && !specifier.endsWith('.js')
+    const isShort = specifier.startsWith('.') && !/\.m?js$/.test(specifier)
 
     return nextResolve(isShort ? `${specifier}.js` : specifier, context)
   },
