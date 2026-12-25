@@ -11,7 +11,7 @@ export component StepMark inherits Rectangle {
     background: state == StepState.done ? Theme.colors.primary
         : state == StepState.failed ? Theme.colors.error
         : state == StepState.running ? Theme.colors.primary-container
-        : Theme.colors.surface-highest;
+        : Theme.colors.surface-container-highest;
 
     if root.state == StepState.done || root.state == StepState.failed: Icon {
         width: 16px;

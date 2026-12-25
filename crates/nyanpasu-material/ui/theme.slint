@@ -2,31 +2,113 @@ import { Palette } from "std-widgets.slint";
 
 export enum ThemeMode { system, light, dark }
 
-// The Material 3 roles the native windows use, plus `card`, the surface of a
-// card that lies on the desktop. Rust computes them, see `apply_theme!`.
+// The colors of one mode. Rust computes them, see `apply_theme!`; the names
+// are the web's.
 export struct Tokens {
-    surface: color,
-    surface-low: color,
-    surface-highest: color,
-    card: color,
-    on-surface: color,
-    on-surface-variant: color,
-    outline: color,
-    outline-variant: color,
+    // The Material 3 roles. The role `surface` is missing: it is the same as
+    // `background`, and the name is taken below.
     primary: color,
     on-primary: color,
     primary-container: color,
     on-primary-container: color,
+    secondary: color,
+    on-secondary: color,
     secondary-container: color,
     on-secondary-container: color,
     tertiary: color,
     on-tertiary: color,
+    tertiary-container: color,
+    on-tertiary-container: color,
     error: color,
     on-error: color,
     error-container: color,
     on-error-container: color,
+    background: color,
+    on-background: color,
+    on-surface: color,
+    surface-dim: color,
+    surface-bright: color,
+    surface-container-lowest: color,
+    surface-container-low: color,
+    surface-container: color,
+    surface-container-high: color,
+    surface-container-highest: color,
+    surface-variant: color,
+    on-surface-variant: color,
+    surface-tint: color,
+    outline: color,
+    outline-variant: color,
+    shadow: color,
+    scrim: color,
     inverse-surface: color,
     inverse-on-surface: color,
+    inverse-primary: color,
+    primary-fixed: color,
+    primary-fixed-dim: color,
+    on-primary-fixed: color,
+    on-primary-fixed-variant: color,
+    secondary-fixed: color,
+    secondary-fixed-dim: color,
+    on-secondary-fixed: color,
+    on-secondary-fixed-variant: color,
+    tertiary-fixed: color,
+    tertiary-fixed-dim: color,
+    on-tertiary-fixed: color,
+    on-tertiary-fixed-variant: color,
+
+    // The background of an ordinary window, one level below its cards.
+    canvas: color,
+    // The surface of a card on the canvas or the desktop.
+    card: color,
+
+    // Hues that do not follow the theme, for telling items apart.
+    red-container: color,
+    on-red-container: color,
+    orange-container: color,
+    on-orange-container: color,
+    yellow-container: color,
+    on-yellow-container: color,
+    green-container: color,
+    on-green-container: color,
+    cyan-container: color,
+    on-cyan-container: color,
+    blue-container: color,
+    on-blue-container: color,
+    purple-container: color,
+    on-purple-container: color,
+    pink-container: color,
+    on-pink-container: color,
+    // Status text: a neutral, a good and a warning one.
+    tc: color,
+    ok: color,
+    warn: color,
+    // The categories of a chart.
+    series-1: color,
+    series-2: color,
+    series-3: color,
+    series-4: color,
+    series-5: color,
+
+    // Code.
+    syntax-foreground: color,
+    syntax-comment: color,
+    syntax-keyword: color,
+    syntax-function: color,
+    syntax-constant: color,
+    syntax-string: color,
+    syntax-string-expression: color,
+    syntax-parameter: color,
+    syntax-punctuation: color,
+    syntax-link: color,
+    syntax-inserted: color,
+    syntax-deleted: color,
+    syntax-changed: color,
+
+    // Older names of `surface-container-high`, `surface-container-low` and
+    // `surface-container-highest`, for the windows that already use them.
+    surface: color,
+    surface-low: color,
+    surface-highest: color,
 }
 
 // One press on a `Ripple`.

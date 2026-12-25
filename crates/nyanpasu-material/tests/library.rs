@@ -192,3 +192,22 @@ fn the_full_feature_has_every_component() {
         );
     }
 }
+
+/// `surface` means another color here than on the web, so the components stay
+/// away from it and its siblings.
+#[test]
+fn the_components_use_the_names_of_the_web_for_colors() {
+    for file in fs::read_dir(source().join("ui")).unwrap() {
+        let path = file.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        for word in text.split(|c: char| !(c.is_alphanumeric() || "-_.".contains(c))) {
+            assert!(
+                !["surface", "surface-low", "surface-highest"]
+                    .iter()
+                    .any(|old| word.ends_with(&format!("colors.{old}"))),
+                "{word} in {}",
+                path.display()
+            );
+        }
+    }
+}

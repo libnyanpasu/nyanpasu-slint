@@ -20,7 +20,7 @@ export component ToggleTile inherits Rectangle {
 
     height: 52px;
     border-radius: touch.pressed ? 12px : 16px;
-    background: !checked ? Theme.colors.surface-highest
+    background: !checked ? Theme.colors.surface-container-highest
         : accent == Accent.tertiary ? Theme.colors.tertiary : Theme.colors.primary;
     opacity: enabled ? 1 : 0.5;
     animate background { duration: Motion.medium; easing: Motion.emphasized; }
