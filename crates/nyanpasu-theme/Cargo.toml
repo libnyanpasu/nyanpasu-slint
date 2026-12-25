@@ -1,0 +1,28 @@
+[package]
+name = 'nyanpasu-theme'
+version = '0.1.0'
+description = 'A theme from a source color: Material color schemes and syntax colors'
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Source colors from an encoded image.
+image = ['dep:image', 'dep:snafu']
+specta = ['dep:specta', 'nyanpasu-color/specta']
+
+[dependencies]
+image = { version = '0.25.5', default-features = false, features = [
+  'bmp',
+  'jpeg',
+  'png',
+  'webp',
+], optional = true }
+nyanpasu-color = { workspace = true, features = ['serde'] }
+serde = { version = '1', features = ['derive'] }
+snafu = { version = '0.9', optional = true }
+specta = { version = '^2.0.0-rc.28', features = ['derive'], optional = true }
+
+[dev-dependencies]
+serde_json = '1'

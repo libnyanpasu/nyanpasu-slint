@@ -1,0 +1,64 @@
+[package]
+name = 'nyanpasu-material'
+version = '0.1.0'
+description = 'Material 3 Expressive Slint components, menus and platform setup of the native windows'
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+# Hands the `.slint` library's project file to dependents' build scripts as
+# `DEP_NYANPASU_MATERIAL_PROJECT`.
+links = 'nyanpasu_material'
+
+[features]
+default = []
+# The Material 3 Expressive ripple on pressed surfaces. Without it a press only
+# tints the surface.
+ripple = []
+# A headless platform and image assertions for render tests.
+testing = ['dep:nyanpasu-slint', 'dep:png', 'slint/compat-1-2']
+
+[dependencies]
+nyanpasu-color = { workspace = true }
+nyanpasu-theme = { workspace = true }
+serde = { version = '1', features = ['derive'] }
+slint = { workspace = true, features = [
+  'compat-1-2',
+  'renderer-software',
+  'unstable-fontique-012',
+] }
+i-slint-backend-winit = { workspace = true }
+nyanpasu-slint = { workspace = true, features = ['testing'], optional = true }
+png = { version = '0.18', optional = true }
+
+# softbuffer keeps per-pixel alpha on Windows and, with the softbuffer patch
+# of the workspace, on macOS; Linux renders through OpenGL. The other platforms
+# do not link it at all: a GL driver costs a small window about 45 MB of
+# working set on Windows and about 54 MiB on macOS.
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+i-slint-backend-winit = { workspace = true, features = [
+  'renderer-femtovg',
+  'x11',
+  'wayland',
+] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+  'Win32_Foundation',
+  'Win32_Graphics_Gdi',
+  'Win32_UI_Input_Ime',
+  'Win32_UI_WindowsAndMessaging',
+] }
+
+[dev-dependencies]
+nyanpasu-material = { path = '.', features = ['testing'] }
+
+[build-dependencies]
+slint-build = { workspace = true }
+
+[[example]]
+name = 'gallery'
+required-features = ['testing']
+
+[[test]]
+name = 'ripple'
+required-features = ['ripple']

@@ -1,19 +1,13 @@
-[package]
-name = 'nyanpasu-slint'
-version = '0.1.0'
-description = 'Slint components and platform helpers shared by Clash Nyanpasu and its installer'
+[workspace]
+resolver = '3'
+members = ['crates/*']
+
+[workspace.package]
 repository = 'https://github.com/libnyanpasu/nyanpasu-slint'
 edition = '2024'
 license = 'GPL-3.0'
-# Hands the `.slint` library's project file to dependents' build scripts as
-# `DEP_NYANPASU_SLINT_PROJECT`.
-links = 'nyanpasu_slint'
 
-[features]
-# A headless software-rendered platform for render tests.
-testing = ['slint/renderer-software', 'slint/compat-1-2', 'dep:slint-build']
-
-[dependencies]
+[workspace.dependencies]
 # Slint's internal crates only stay compatible within a release, so every
 # Slint crate here and in the applications is pinned to the same version.
 slint = { version = '=1.19.0', default-features = false, features = ['std'] }
@@ -24,20 +18,18 @@ slint = { version = '=1.19.0', default-features = false, features = ['std'] }
 i-slint-backend-winit = { version = '=1.19.0', default-features = false, features = [
   'renderer-software',
 ] }
-# The version Slint resolves system fonts with.
-fontique = '0.12'
-
-# Both of the applications' Linux windows run on X11 and Wayland.
-[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-i-slint-backend-winit = { version = '=1.19.0', default-features = false, features = [
-  'x11',
-  'wayland',
-] }
-
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = '0.61', features = ['Win32_UI_WindowsAndMessaging'] }
-
-[build-dependencies]
 slint-build = { version = '=1.19.0', default-features = false, features = [
   'compat-1-18',
-], optional = true }
+] }
+windows-sys = '0.61'
+nyanpasu-color = { path = 'crates/nyanpasu-color' }
+nyanpasu-slint = { path = 'crates/nyanpasu-slint' }
+nyanpasu-theme = { path = 'crates/nyanpasu-theme' }
+
+[patch.crates-io]
+# softbuffer 0.4.8 with its CoreGraphics backend reading the top byte as
+# premultiplied alpha, so windows drawn by the software renderer keep per-pixel
+# transparency on macOS. Cargo ignores this patch in dependents: an application
+# with transparent windows repeats it. Drop it once Slint moves to a softbuffer
+# release with the `AlphaMode` API.
+softbuffer = { git = 'https://github.com/libnyanpasu/softbuffer', rev = '6aec276d8b3a60eba555d620ac8e90df53a4f3ad' }

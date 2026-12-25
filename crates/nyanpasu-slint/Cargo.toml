@@ -1,0 +1,30 @@
+[package]
+name = 'nyanpasu-slint'
+version = '0.1.0'
+description = 'Slint components and platform helpers shared by Clash Nyanpasu and its installer'
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+# Hands the `.slint` library's project file to dependents' build scripts as
+# `DEP_NYANPASU_SLINT_PROJECT`.
+links = 'nyanpasu_slint'
+
+[features]
+# A headless software-rendered platform for render tests.
+testing = ['slint/renderer-software', 'slint/compat-1-2', 'dep:slint-build']
+
+[dependencies]
+slint = { workspace = true }
+i-slint-backend-winit = { workspace = true }
+# The version Slint resolves system fonts with.
+fontique = '0.12'
+
+# Both of the applications' Linux windows run on X11 and Wayland.
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+i-slint-backend-winit = { workspace = true, features = ['x11', 'wayland'] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ['Win32_UI_WindowsAndMessaging'] }
+
+[build-dependencies]
+slint-build = { workspace = true, optional = true }

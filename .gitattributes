@@ -1,0 +1,2 @@
+# CI compares the generated vectors byte for byte.
+crates/*/tests/fixtures/*.txt text eol=lf

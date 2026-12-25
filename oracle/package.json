@@ -1,0 +1,12 @@
+{
+  "name": "color-oracle",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "generate": "node --import ./resolve.mjs vectors.mjs"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "0.4.0"
+  }
+}
