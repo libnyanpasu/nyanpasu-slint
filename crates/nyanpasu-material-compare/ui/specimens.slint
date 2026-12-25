@@ -1,17 +1,18 @@
 import {
-    ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge, BadgeDot, BadgeShape,
-    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone, Card,
-    CardContent, CardFooter, CardHeader, CardVariant, Checkbox, ChipGroup, ChipVariant, CircularProgress,
-    CodeBlock, CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, Field,
-    FieldControl, FilterChip, FloatingSurface, FloatingSurfaceVariant, FloatingToolbar,
-    FloatingToolbarContainer, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons,
-    InlineCode, Input, InputChip, InputVariant, Item, ItemAction, ItemGroup, ItemLeadingVariant,
-    ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, Label, LinearProgress, MaterialShape, NoticeActions,
-    NoticeCard, NoticeStack, NumberStepper, NumericInput, PasswordInput, ProgressSize, ProgressThickness,
-    ProgressVariant, RadioCard, RadioGroup, RadioOption, SearchField, SegmentedButton,
-    SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton, SkeletonVariant, Slider, SliderSize,
-    StandardButtonGroup, StepperVariant, StorageBar, SuggestionChip, Switch, SwitchItem, TextMarquee,
-    Textarea, Theme, ToolbarVariant, VerticalSeparator
+    Accordion, AccordionItem, ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge,
+    BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape,
+    ButtonSize, ButtonTone, Card, CardContent, CardFooter, CardHeader, CardVariant, Checkbox, Chevron,
+    ChipGroup, ChipVariant, CircularProgress, CodeBlock, CodeBlockVariant, Collapsible, CollapsibleContent,
+    ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, Field, FieldControl, FilterChip,
+    FloatingSurface, FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup,
+    GroupPosition, HighlightText, IconButton, Icons, InlineCode, Input, InputChip, InputVariant, Item,
+    ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, Label,
+    LinearProgress, MaterialShape, NoticeActions, NoticeCard, NoticeStack, NumberStepper, NumericInput,
+    PasswordInput, Pressable, ProgressSize, ProgressThickness, ProgressVariant, RadioCard, RadioGroup,
+    RadioOption, ScrollArea, ScrollDirections, ScrollFade, SearchField, SegmentedButton,
+    SegmentedButtonVariant, Separator, SeriesTone, Shape, Sidebar, Skeleton, SkeletonVariant, Slider,
+    SliderSize, StandardButtonGroup, StepperVariant, StorageBar, SuggestionChip, Switch, SwitchItem,
+    TextMarquee, Textarea, Theme, ToolbarVariant, VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -26,6 +27,12 @@ component Words inherits Text {
 // Stands for whatever goes into a component.
 component Block inherits Rectangle {
     width: 40px;
+    height: 36px;
+    background: Theme.colors.primary;
+}
+
+// The same, but as wide as there is room.
+component Bar inherits Rectangle {
     height: 36px;
     background: Theme.colors.primary;
 }
@@ -110,6 +117,7 @@ export component Specimens inherits Window {
     in property <string> text;
     in-out property <string> long: "The quick brown fox jumps over the lazy dog";
     out property <[RadioOption]> radio-options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+    in-out property <int> section: 1;
     callback changed(value: float);
     callback written(text: string);
     callback released(value: float);
@@ -1003,8 +1011,93 @@ export component Specimens inherits Window {
                 changed(value) => { root.changed(value); }
             }
         }
+        if specimen == "accordion": VerticalLayout {
+            alignment: start;
+
+            Accordion {
+                AccordionItem {
+                    index: 0;
+                    current <=> root.section;
+                    title: "Core";
+                    enabled: root.enabled;
+                    toggled => { root.toggled(); }
+                    Bar { }
+                }
+                AccordionItem {
+                    index: 1;
+                    current <=> root.section;
+                    title: "Pause";
+                    enabled: root.enabled;
+                    toggled => { root.toggled(); }
+                    Bar { }
+                    Bar { }
+                }
+            }
+        }
+        if specimen == "collapsible": VerticalLayout {
+            alignment: start;
+
+            Collapsible {
+                text: "Apply";
+                open: true;
+                enabled: root.enabled;
+                toggled => { root.toggled(); }
+                Bar { }
+            }
+        }
+        if specimen == "collapsible-content": VerticalLayout {
+            alignment: start;
+
+            HorizontalLayout {
+                alignment: start;
+
+                Chevron { open: true; color: Theme.colors.on-surface-variant; }
+            }
+            CollapsibleContent { open: true; Bar { } }
+        }
+        if specimen == "scroll-area-fade": ScrollArea {
+            fade: ScrollFade.vertical;
+            Rectangle {
+                height: 300px;
+                background: Theme.colors.primary;
+            }
+        }
+        if specimen == "sidebar": HorizontalLayout {
+            Sidebar {
+                window-width: 1000px;
+                Bar { }
+            }
+            Rectangle {
+                background: Theme.colors.secondary;
+            }
+        }
 
         // The rest is not on the web, but for other tests.
+        if specimen == "fold": VerticalLayout {
+            alignment: start;
+
+            Collapsible {
+                text: "Fold";
+                toggled => { root.toggled(); }
+
+                inside := Text { text: root.long; font-size: 16px; wrap: word-wrap; }
+                Button { text: "Inside"; clicked => { root.changed(1); } }
+            }
+            Button { text: "After"; clicked => { root.changed(2); } }
+        }
+        if specimen == "scroll-area": ScrollArea {
+            Rectangle { height: 20px; }
+            for index in 10: Pressable {
+                height: 40px;
+                clicked => { root.changed(index); }
+                accessible-role: button;
+                accessible-label: "Row " + index;
+            }
+        }
+        if specimen == "sidebar-width": HorizontalLayout {
+            Sidebar { window-width: root.width; wide-width: 300px; }
+            beside := Rectangle { background: Theme.colors.secondary; }
+        }
         if specimen == "wrapped": Plate {
             VerticalLayout {
                 alignment: start;

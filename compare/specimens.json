@@ -1303,5 +1303,56 @@
         "share": 0.2
       }
     ]
+  },
+  {
+    "id": "accordion",
+    "size": [296, 252],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [140, 36],
+    "root": "[data-slot=accordion]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused heading. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[8, 8, 280, 56]],
+        "share": 0.1
+      },
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "modes": ["dark"],
+        "areas": [[8, 8, 28, 28], [260, 8, 28, 28], [8, 36, 28, 28], [260, 36, 28, 28], [8, 72, 28, 28], [260, 72, 28, 28], [8, 216, 28, 28], [260, 216, 28, 28]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "collapsible",
+    "size": [216, 88],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [40, 26],
+    "root": "[data-slot=collapsible]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused line. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[8, 8, 200, 36]],
+        "share": 0.15
+      }
+    ]
+  },
+  {
+    "id": "collapsible-content",
+    "size": [216, 76],
+    "root": "[data-slot=collapsible]"
+  },
+  {
+    "id": "scroll-area-fade",
+    "size": [216, 116],
+    "root": "[data-slot=scroll-area]"
+  },
+  {
+    "id": "sidebar",
+    "size": [416, 116],
+    "root": "[data-slot=sidebar-container]"
   }
 ]

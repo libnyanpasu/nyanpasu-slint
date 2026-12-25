@@ -2,7 +2,12 @@
 // `crates/nyanpasu-material-compare/ui/specimens.slint`.
 import type { ComponentProps, CSSProperties, FC, ReactNode } from 'react'
 import CheckRounded from '~icons/material-symbols/check-rounded'
+import ExpandMoreRounded from '~icons/material-symbols/expand-more-rounded'
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   ActionSwap,
   ActionSwapText,
   Alert,
@@ -29,6 +34,9 @@ import {
   ChipGroup,
   CircularProgress,
   CodeBlock,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   ConnectedButtonGroup,
   ConnectedButtonGroupItem,
   CopyButton,
@@ -75,10 +83,13 @@ import {
   RadioCard,
   RadioGroup,
   RadioGroupItem,
+  ScrollArea,
   SearchField,
   SegmentedButton,
   SegmentedButtonItem,
   Separator,
+  Sidebar,
+  SidebarContent,
   Skeleton,
   Slider,
   StandardButtonGroup,
@@ -1041,5 +1052,52 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         {...props}
       />
     </div>
+  ),
+  accordion: ({ disabled }) => (
+    <Accordion defaultValue="run" className="w-full">
+      <AccordionItem value="apply">
+        <AccordionTrigger disabled={disabled}>Core</AccordionTrigger>
+        <AccordionContent>Sort</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="run">
+        <AccordionTrigger disabled={disabled}>Pause</AccordionTrigger>
+        <AccordionContent>
+          <div className="bg-primary h-9 w-full" />
+          <div className="bg-primary h-9 w-full" />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+  collapsible: ({ disabled }) => (
+    <Collapsible className="w-full" defaultOpen disabled={disabled}>
+      <CollapsibleTrigger>
+        <span className="text-sm font-medium">Apply</span>
+        <ExpandMoreRounded className="text-on-surface-variant size-5 rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="bg-primary h-9 w-full" />
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  'collapsible-content': () => (
+    <Collapsible className="w-full" defaultOpen>
+      <ExpandMoreRounded className="text-on-surface-variant size-6 rotate-180" />
+      <CollapsibleContent>
+        <div className="bg-primary h-9 w-full" />
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  'scroll-area-fade': () => (
+    <ScrollArea fade="vertical" className="h-[100px] w-full">
+      <div className="bg-primary h-[300px] w-full" />
+    </ScrollArea>
+  ),
+  sidebar: () => (
+    <Sidebar className="h-[100px] w-full">
+      <SidebarContent>
+        <div className="bg-primary h-9 w-full" />
+      </SidebarContent>
+      <div className="bg-secondary h-full flex-1" />
+    </Sidebar>
   ),
 }

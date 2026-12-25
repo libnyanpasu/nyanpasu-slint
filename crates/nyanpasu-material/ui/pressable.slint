@@ -1,0 +1,106 @@
+import { Theme } from "theme.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Ripple } from "ripple.slint";
+
+// A surface of your own that can be pressed, with the pointer or with Space and
+// Return. It has the ripple and the focus ring; the background is up to you, as
+// are the role, the label and the default action for screen readers. A
+// `TouchArea` in it gets its events first.
+export component Pressable inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <length> corner-radius;
+    in property <length> top-left-radius: corner-radius;
+    in property <length> top-right-radius: corner-radius;
+    in property <length> bottom-right-radius: corner-radius;
+    in property <length> bottom-left-radius: corner-radius;
+    // The color of the ripple.
+    in property <color> tint: Theme.colors.on-surface;
+    // Whether Tab stops here.
+    in property <bool> tab-stop: true;
+    // Whether the ring lies inside.
+    in property <bool> ring-inset: true;
+    out property <bool> has-focus: focus.has-focus;
+    // Whether a key has moved the focus here, which the ring shows.
+    out property <bool> focus-visible: ring.shown;
+    out property <bool> hovered: enabled && touch.has-hover;
+    // Whether the pointer or a key holds it down.
+    out property <bool> held: enabled && (touch.pressed || key-held);
+    property <bool> key-held;
+    callback clicked;
+    // The other keys.
+    callback key-pressed(event: KeyEvent) -> EventResult;
+
+    // As if a key had moved the focus here.
+    public function take-focus() {
+        focus.focus();
+        ring.focus-gained(FocusReason.tab-navigation);
+    }
+
+    border-top-left-radius: top-left-radius;
+    border-top-right-radius: top-right-radius;
+    border-bottom-right-radius: bottom-right-radius;
+    border-bottom-left-radius: bottom-left-radius;
+    forward-focus: focus;
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        top-left-radius: root.top-left-radius;
+        top-right-radius: root.top-right-radius;
+        bottom-right-radius: root.bottom-right-radius;
+        bottom-left-radius: root.bottom-left-radius;
+        tint: root.tint;
+        held: root.held;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        focus-lost => { root.key-held = false; }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    root.key-held = true;
+                    wave.start(root.width / 2, root.height / 2);
+                    root.clicked();
+                }
+                return accept;
+            }
+            root.key-pressed(event)
+        }
+        key-released => {
+            root.key-held = false;
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+
+    @children
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        inset: root.ring-inset;
+        top-left-radius: root.top-left-radius;
+        top-right-radius: root.top-right-radius;
+        bottom-right-radius: root.bottom-right-radius;
+        bottom-left-radius: root.bottom-left-radius;
+    }
+}

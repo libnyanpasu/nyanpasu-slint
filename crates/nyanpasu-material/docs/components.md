@@ -10,6 +10,7 @@ together with the changes that bring it in line.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
+| `Accordion`, `AccordionItem` | `accordion` | `accordion` | yes |
 | `ActionSwapText`, `ActionSwap` | `action-swap-text` | `action-swap-text` | yes |
 | `Alert` | `alert` | `alert` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
@@ -20,6 +21,7 @@ together with the changes that bring it in line.
 | `Checkbox` | `checkbox` | `checkbox` | yes |
 | `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
 | `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
+| `Collapsible`, `CollapsibleContent`, `Chevron` | `collapsible` | `collapsible` | yes |
 | `CopyButton` | `copy-button` | `copy-button` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
 | `Field`, `FieldControl`, `Label` | `field` | `field` | yes |
@@ -34,10 +36,12 @@ together with the changes that bring it in line.
 | `NumberStepper` | `number-stepper` | `number-stepper` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `RadioGroup`, `RadioCard` | `radio-group` | `radio-group` | yes |
+| `ScrollArea` | `scroll-area` | `scroll-area` | yes |
 | `SearchField` | `search-field` | `search-field` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
+| `Sidebar` | `sidebar` | `sidebar` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
 | `StatusIcon` | `status-icon` | none | *not compared* |
@@ -47,9 +51,10 @@ together with the changes that bring it in line.
 | `TextMarquee` | `text-marquee` | `text-marquee` | yes |
 | `ToggleTile` | `toggle-tile` | none | none to compare with |
 
-`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer`, `TextLine` and `Ripple`
-are always there, for components of your own. `TextLine` is a line of text to write with nothing
-around it.
+`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer`, `TextLine`, `Pressable` and
+`Ripple` are always there, for components of your own. `TextLine` is a line of text to write with
+nothing around it. A `Pressable` is a surface that the pointer, Space and Return press, with the
+ripple and the focus ring; its background, its corners and what a screen reader says are up to you.
 
 Four differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
 not have. The web sets a line height, which Slint does not have. One line of text takes the height
@@ -375,6 +380,63 @@ Breadcrumb {
 
 The last of the `items` is the page itself. A `collapsed` one shows three dots, and a screen reader
 says its text. The steps wrap if they do not fit.
+
+## Sidebar
+
+```slint
+import { Sidebar } from "@nyanpasu-material";
+
+HorizontalLayout {
+    pane := Sidebar { window-width: root.width; /* … */ }
+    /* the page; without the pane if `pane.collapsed` */
+}
+```
+
+A `Sidebar` is a pane that scrolls on its own. It takes 36% of a window below 900px, within 232px and
+288px, and `wide-width` above. Below 600px it is `collapsed`: show either the pane or its page.
+
+## ScrollArea
+
+```slint
+import { ScrollArea, ScrollFade } from "@nyanpasu-material";
+
+ScrollArea { fade: ScrollFade.vertical; surface: Theme.colors.card; /* … */ }
+```
+
+A column that scrolls, with bars that show only while it does. `directions` lets it scroll to the
+side as well. The wheel and a finger move it, and so do the arrow keys, Page Up, Page Down, Home and
+End as long as nothing inside uses them. Tab brings what it goes to into sight.
+
+`fade` hides what leaves the view behind the `surface`, the color behind the area; the web makes the
+content itself transparent. `fade-top-offset` and `fade-bottom-offset` keep free what a bar covers
+that lies above the content. `at-top`, `at-bottom` and `past-header` tell where it is. `at-bottom` is
+true from 50px before the end.
+
+The web's `AppContentScrollArea` only differs in how it fills its parent, so it is this as well.
+Everything inside exists all the time: use a `ListView` for thousands of rows.
+
+## Accordion and Collapsible
+
+```slint
+import { Accordion, AccordionItem, Collapsible, CollapsibleContent } from "@nyanpasu-material";
+
+Accordion {
+    AccordionItem { index: 0; current <=> root.section; title: "Network"; /* … */ }
+    AccordionItem { index: 1; current <=> root.section; title: "Advanced"; /* … */ }
+}
+Collapsible { text: "Details"; open <=> root.details; /* … */ }
+```
+
+At most one section of an `Accordion` is open: the one whose `index` is `current`, or none for -1.
+A `Collapsible` stands alone. For a line of your own, put a `CollapsibleContent` below it, and a
+`Chevron` on it. What is folded away stays as it was, and neither Tab nor a screen reader finds it.
+
+Differences:
+
+- The keyboard shows a ring around the focused heading. The web means to, but its `outline-none`
+  hides it.
+- The keyboard shows a ring around the focused line. The web means to, but its `outline-none` hides
+  it.
 
 ## HighlightText and TextMarquee
 

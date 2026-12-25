@@ -1,0 +1,100 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { Chevron, CollapsibleContent } from "collapsible.slint";
+import { Pressable } from "pressable.slint";
+
+// Sections of which at most one is open.
+export component Accordion inherits VerticalLayout {
+    spacing: 8px;
+}
+
+// One of them. It is open while `current` is its `index`: give all of them the
+// same `current`.
+export component AccordionItem inherits Rectangle {
+    in property <string> title;
+    in property <int> index;
+    in-out property <int> current: -1;
+    in property <bool> enabled: true;
+    out property <bool> open: current == index;
+    // The user has opened or closed it.
+    callback toggled;
+
+    function toggle() {
+        current = open ? -1 : index;
+        toggled();
+    }
+
+    vertical-stretch: 0;
+    border-radius: Shape.extra-large;
+    background: open ? Theme.colors.surface-container-high : Theme.colors.surface-container-low;
+    clip: true;
+    animate background { duration: Motion.short; easing: Motion.standard; }
+
+    VerticalLayout {
+        trigger := Pressable {
+            enabled: root.enabled;
+            min-height: 56px;
+            corner-radius: Shape.extra-large;
+            bottom-left-radius: content.height > 0px ? 0px : Shape.extra-large;
+            bottom-right-radius: self.bottom-left-radius;
+            background: self.hovered ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+            animate background { duration: Motion.short; easing: Motion.standard; }
+            clicked => { root.toggle(); }
+
+            accessible-role: button;
+            accessible-label: root.title;
+            accessible-enabled: root.enabled;
+            accessible-expandable: true;
+            accessible-expanded: root.open;
+            accessible-action-default => {
+                if (root.enabled) {
+                    root.toggle();
+                }
+            }
+            accessible-action-expand => {
+                if (root.enabled) {
+                    root.toggle();
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                spacing: 12px;
+                cross-axis-alignment: center;
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.title;
+                    color: root.enabled ? Theme.colors.on-surface : Theme.colors.on-surface.with-alpha(38%);
+                    font-size: 16px;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                    accessible-role: none;
+                }
+
+                Chevron {
+                    open: root.open;
+                    color: Theme.colors.on-surface-variant.with-alpha(root.enabled ? 1 : 0.38);
+                }
+            }
+        }
+
+        content := CollapsibleContent {
+            open: root.open;
+            duration: Motion.medium;
+            easing: Motion.emphasized;
+
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 12px;
+                padding-bottom: 16px;
+                spacing: 16px;
+
+                @children
+            }
+        }
+    }
+}

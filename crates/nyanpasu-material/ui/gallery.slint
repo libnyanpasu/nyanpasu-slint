@@ -1,12 +1,13 @@
 import { Theme } from "theme.slint";
 import { Icons } from "icon.slint";
 import {
-    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonSize, CardVariant, ChipVariant,
-    EmptyStateSize, GroupPosition, InputVariant, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant,
-    SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepperVariant,
-    StepState
+    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonSize, CardVariant,
+    ChipVariant, EmptyStateSize, GroupPosition, InputVariant, ItemLeadingVariant, ProgressSize, ProgressThickness,
+    ProgressVariant, ScrollFade, SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize,
+    StatusIconKind, StepperVariant, StepState
 } from "types.slint";
 import { ActionSwap, ActionSwapText } from "action-swap-text.slint";
+import { Accordion, AccordionItem } from "accordion.slint";
 import { Alert } from "alert.slint";
 import { Badge, BadgeDot } from "badge.slint";
 import { Breadcrumb } from "breadcrumb.slint";
@@ -16,6 +17,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
 import { Checkbox } from "checkbox.slint";
 import { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
 import { CodeBlock, InlineCode } from "code-block.slint";
+import { Collapsible } from "collapsible.slint";
 import { CopyButton } from "copy-button.slint";
 import { EmptyState } from "empty-state.slint";
 import { Field, FieldControl, Label } from "field.slint";
@@ -30,10 +32,12 @@ import { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
 import { NumberStepper } from "number-stepper.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
 import { RadioGroup } from "radio-group.slint";
+import { ScrollArea } from "scroll-area.slint";
 import { SearchField } from "search-field.slint";
 import { Segmented } from "segmented.slint";
 import { SegmentedButton } from "segmented-button.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
+import { Sidebar } from "sidebar.slint";
 import { Skeleton } from "skeleton.slint";
 import { Slider } from "slider.slint";
 import { StatusIcon } from "status-icon.slint";
@@ -50,6 +54,9 @@ export component Gallery inherits Window {
     preferred-height: 800px;
     background: Theme.colors.surface-container-high;
     default-font-family: Theme.font-family;
+
+    property <string> lines: "1\n2\n3\n4\n5\n6\n7\n8\n9";
+    property <int> section: 0;
 
     Flickable {
         // The wheel scrolls it. A drag would also hold every press back.
@@ -354,6 +361,24 @@ export component Gallery inherits Window {
                     { text: "System proxy", description: "For programs that ask the system.", icon: Icons.network-ping },
                 ];
                 selected: 1;
+            }
+
+            HorizontalLayout {
+                height: 120px;
+                Sidebar { window-width: 700px; surface: root.background; EmptyState { message: "Sidebar"; size: EmptyStateSize.compact; } }
+                ScrollArea { fade: ScrollFade.vertical; surface: root.background; Label { text: root.lines; } }
+            }
+
+            Accordion {
+                AccordionItem { index: 0; current <=> root.section; title: "Advanced"; Label { text: "What is open closes when another section opens."; } }
+                AccordionItem { index: 1; current <=> root.section; title: "高级设置"; Label { text: "同时只展开一个。"; } }
+                AccordionItem { index: 2; title: "Disabled"; enabled: false; }
+            }
+
+            Collapsible {
+                text: "Details";
+                open: true;
+                Label { text: "Whatever goes here."; }
             }
         }
     }

@@ -38,6 +38,7 @@ full = [
 
 # Components. Each is named like its file in `ui/`, and enables the ones its
 # file imports.
+accordion = ['collapsible']
 action-swap-text = []
 alert = []
 badge = []
@@ -48,6 +49,7 @@ card = []
 checkbox = []
 chip = []
 code-block = ['copy-button']
+collapsible = ['slint/software-renderer-path']
 copy-button = ['button']
 empty-state = []
 field = []
@@ -62,10 +64,12 @@ notice-card = ['badge', 'button']
 number-stepper = ['button']
 progress = ['slint/software-renderer-path']
 radio-group = []
+scroll-area = []
 search-field = ['glass-surface']
 segmented = []
 segmented-button = []
 separator = []
+sidebar = ['scroll-area']
 skeleton = []
 slider = []
 status-icon = []
@@ -99,7 +103,14 @@ inputs = [
   'slider',
   'switch',
 ]
-navigation = ['breadcrumb', 'separator']
+navigation = [
+  'accordion',
+  'breadcrumb',
+  'collapsible',
+  'scroll-area',
+  'separator',
+  'sidebar',
+]
 overlays = ['alert', 'notice-card']
 surfaces = [
   'badge',
