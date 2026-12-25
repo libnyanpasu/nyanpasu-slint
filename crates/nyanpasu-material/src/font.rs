@@ -6,10 +6,11 @@ mod inter {
 
     use slint::fontique_012::fontique::Blob;
 
-    /// Inter 4 at its 18pt optical size. SemiBold covers Latin and Cyrillic;
-    /// other scripts take a system font either way.
-    const FILES: [&[u8]; 2] = [
+    /// Inter 4 at its 18pt optical size. Medium and SemiBold cover Latin and
+    /// Cyrillic; other scripts take a system font either way.
+    const FILES: [&[u8]; 3] = [
         include_bytes!("../assets/Inter-Regular.ttf"),
+        include_bytes!("../assets/Inter-Medium.ttf"),
         include_bytes!("../assets/Inter-SemiBold.ttf"),
     ];
     /// The family name inside the files, the 18pt optical size. Slint matches
