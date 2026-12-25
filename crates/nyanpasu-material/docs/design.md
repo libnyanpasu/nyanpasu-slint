@@ -43,6 +43,9 @@ The web gives a disabled control an opacity. Slint paints each element on its ow
 opacity the parts that lie on each other show through. A control here mixes its colors with
 `surface`, the color behind it, instead. Set `surface` when a control is on anything but `canvas`.
 
+Where nothing lies on anything else, as in a `Button`, the text and the icon are `on-surface` at 38%
+and the background is `on-surface` at 12%, on whatever is behind.
+
 ## Shape
 
 `Shape` has the [10 steps][m3e-10-step-shape-scale-and-tailwind-radius-utilities] of the web by

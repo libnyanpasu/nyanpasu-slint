@@ -14,14 +14,16 @@ export component ToggleTile inherits Rectangle {
     callback toggled;
     callback hovered;
 
-    property <color> foreground: !checked ? Theme.colors.on-surface
+    // A disabled tile has no opacity: it would show through its own text.
+    property <color> foreground: !enabled ? Theme.colors.on-surface.with-alpha(38%)
+        : !checked ? Theme.colors.on-surface
         : accent == Accent.tertiary ? Theme.colors.on-tertiary : Theme.colors.on-primary;
 
     height: 52px;
     border-radius: touch.pressed ? 12px : 16px;
-    background: !checked ? Theme.colors.surface-container-highest
+    background: !enabled ? Theme.colors.on-surface.with-alpha(12%)
+        : !checked ? Theme.colors.surface-container-highest
         : accent == Accent.tertiary ? Theme.colors.tertiary : Theme.colors.primary;
-    opacity: enabled ? 1 : 0.5;
     animate background { duration: Motion.medium; easing: Motion.emphasized; }
     animate border-radius { duration: Motion.short; easing: Motion.emphasized; }
 
