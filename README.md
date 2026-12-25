@@ -8,8 +8,10 @@ installer and other projects: colors, themes and Slint components.
 | [`nyanpasu-color`](crates/nyanpasu-color) | Port of Material Color Utilities: HCT, dynamic color schemes, source colors | Apache-2.0 |
 | [`nyanpasu-theme`](crates/nyanpasu-theme) | A theme from a source color: the Material schemes of both modes and syntax colors | GPL-3.0 |
 | [`nyanpasu-slint`](crates/nyanpasu-slint) | **Fluent** Slint components, `LogView`, window helpers and the headless test platform | GPL-3.0 |
+| [`nyanpasu-material`](crates/nyanpasu-material) | **Material 3 Expressive** Slint components, cascading menus, toasts and overlay windows | GPL-3.0 |
 
-`nyanpasu-color` and `nyanpasu-theme` do not depend on Slint.
+`nyanpasu-color` and `nyanpasu-theme` do not depend on Slint. The two component crates do not need
+each other: `nyanpasu-material` uses `nyanpasu-slint` only for its render tests.
 
 ## Use
 
@@ -20,7 +22,7 @@ Name the crate; Cargo finds it in the workspace. Take every crate from the same 
 nyanpasu-theme = { git = 'https://github.com/libnyanpasu/nyanpasu-slint', rev = '…' }
 ```
 
-`nyanpasu-slint` has more to set up; see its README.
+The component crates have more to set up; see their READMEs.
 
 Slint's internal crates only stay compatible within a release, so this workspace and its dependents
 pin `slint`, `i-slint-backend-winit` and `slint-build` to the same exact version, currently
@@ -32,6 +34,10 @@ pin `slint`, `i-slint-backend-winit` and `slint-build` to the same exact version
 cargo test --workspace --all-features
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
+
+`NYANPASU_MATERIAL_SNAPSHOT_DIR=<directory>` keeps what the render tests of `nyanpasu-material` draw, and
+`cargo run -p nyanpasu-material --example gallery --features testing` opens its components in a
+window.
 
 The color tests compare with vectors from the official `@material/material-color-utilities`.
 [`oracle/`](oracle) writes them, and CI checks that they are current:

@@ -23,3 +23,13 @@ slint-build = { version = '=1.19.0', default-features = false, features = [
 ] }
 windows-sys = '0.61'
 nyanpasu-color = { path = 'crates/nyanpasu-color' }
+nyanpasu-slint = { path = 'crates/nyanpasu-slint' }
+nyanpasu-theme = { path = 'crates/nyanpasu-theme' }
+
+[patch.crates-io]
+# softbuffer 0.4.8 with its CoreGraphics backend reading the top byte as
+# premultiplied alpha, so windows drawn by the software renderer keep per-pixel
+# transparency on macOS. Cargo ignores this patch in dependents: an application
+# with transparent windows repeats it. Drop it once Slint moves to a softbuffer
+# release with the `AlphaMode` API.
+softbuffer = { git = 'https://github.com/libnyanpasu/softbuffer', rev = '6aec276d8b3a60eba555d620ac8e90df53a4f3ad' }
