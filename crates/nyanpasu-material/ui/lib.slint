@@ -1,13 +1,14 @@
 // What `import { … } from "@nyanpasu-material"` offers. The build script reads
 // this file: see `build.rs` before changing its form.
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "theme.slint";
-export { Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, BreadcrumbItem, ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone, CardVariant, ChipVariant, EmptyStateSize, FloatingSurfaceVariant, GroupAction, GroupPosition, HighlightPiece, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant, SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepState, StorageSegment } from "types.slint";
+export { Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, BreadcrumbItem, ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone, CardVariant, ChipVariant, CodeBlockVariant, EmptyStateSize, FloatingSurfaceVariant, GroupAction, GroupPosition, HighlightPiece, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant, SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepState, StorageSegment, ToolbarItem, ToolbarVariant } from "types.slint";
 export { FocusRing } from "focus-ring.slint";
 export { Icons } from "icon.slint";
 export { Ripple } from "ripple.slint";
 export { StateLayer } from "state-layer.slint";
 
 // Each file below is a Cargo feature of the same name.
+export { ActionSwap, ActionSwapText } from "action-swap-text.slint";
 export { Alert } from "alert.slint";
 export { Badge, BadgeDot } from "badge.slint";
 export { Breadcrumb } from "breadcrumb.slint";
@@ -15,12 +16,16 @@ export { Button, IconButton } from "button.slint";
 export { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
 export { Card, CardContent, CardFooter, CardHeader } from "card.slint";
 export { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
+export { CodeBlock, InlineCode } from "code-block.slint";
+export { CopyButton } from "copy-button.slint";
 export { EmptyState } from "empty-state.slint";
+export { FloatingToolbar, FloatingToolbarContainer } from "floating-toolbar.slint";
 export { FloatingSurface, GlassControlGroup } from "glass-surface.slint";
 export { HighlightText } from "highlight-text.slint";
 export { Item, ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 export { Kbd } from "kbd.slint";
 export { MaterialShape } from "material-shape.slint";
+export { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
 export { CircularProgress, LinearProgress } from "progress.slint";
 export { Segmented } from "segmented.slint";
 export { SegmentedButton } from "segmented-button.slint";

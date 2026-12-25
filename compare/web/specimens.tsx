@@ -1,8 +1,10 @@
 // The web side of `../specimens.json`. The Slint side is
 // `crates/nyanpasu-material-compare/ui/specimens.slint`.
-import type { ComponentProps, FC, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, FC, ReactNode } from 'react'
 import CheckRounded from '~icons/material-symbols/check-rounded'
 import {
+  ActionSwap,
+  ActionSwapText,
   Alert,
   AlertAction,
   AlertContent,
@@ -25,13 +27,20 @@ import {
   CardHeader,
   ChipGroup,
   CircularProgress,
+  CodeBlock,
   ConnectedButtonGroup,
   ConnectedButtonGroupItem,
+  CopyButton,
   EmptyState,
   FilterChip,
   floatingSurfaceVariants,
+  FloatingToolbar,
+  FloatingToolbarButton,
+  FloatingToolbarContainer,
+  FloatingToolbarSeparator,
   GlassControlGroup,
   HighlightText,
+  InlineCode,
   InputChip,
   Item,
   ItemAction,
@@ -50,6 +59,8 @@ import {
   Kbd,
   LinearProgress,
   MaterialShape,
+  NoticeCard,
+  NoticeStack,
   SegmentedButton,
   SegmentedButtonItem,
   Separator,
@@ -87,6 +98,8 @@ const SEGMENTS = [
   { tone: 'neutral', value: 10 },
   { tone: 'series-5', value: 0 },
 ] as const
+/** The fonts for code differ by system. */
+const SANS = { '--font-mono': 'var(--font-sans)' } as CSSProperties
 const TONES = ['neutral', 'info', 'warning', 'error', 'success'] as const
 
 /** What several small components stand on, to be compared as one. */
@@ -656,11 +669,132 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
       Apply
     </InputChip>
   ),
+  'floating-toolbar': ({ disabled }) => (
+    <FloatingToolbar>
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'floating-toolbar-vibrant': ({ disabled }) => (
+    <FloatingToolbar variant="vibrant">
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'floating-toolbar-vertical': ({ disabled }) => (
+    <FloatingToolbar orientation="vertical">
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'copy-button': (props) => <CopyButton value="Apply" {...props} />,
+  'copy-button-text': () => (
+    <CopyButton value="Apply" variant="tonal" size="xs">
+      Filter
+    </CopyButton>
+  ),
+  'action-swap-text': () => (
+    <ActionSwapText value="Apply" className="text-on-surface text-sm" />
+  ),
+  'notice-card': () => (
+    <div className="w-[360px]">
+      <NoticeCard
+        tone="error"
+        icon={<CheckRounded className="size-5" />}
+        title="Update failed"
+        meta="Update"
+        body="The network did not answer."
+        count={3}
+        closeLabel="Close"
+        onClose={() => {}}
+        secondaryAction={
+          <Button size="xs" variant="basic">
+            Filter
+          </Button>
+        }
+        primaryAction={
+          <Button size="xs" variant="flat">
+            Sort
+          </Button>
+        }
+      />
+    </div>
+  ),
+  'notice-stack': () => (
+    <div className="w-[360px]">
+      <NoticeStack>
+        {(['warning', 'info', 'success'] as const).map((tone) => (
+          <NoticeCard
+            key={tone}
+            tone={tone}
+            icon={<CheckRounded className="size-5" />}
+            title="Update"
+            closeLabel="Close"
+            onClose={() => {}}
+          />
+        ))}
+      </NoticeStack>
+    </div>
+  ),
+  'code-block': () => (
+    <CodeBlock
+      header="config.yaml"
+      code={'port: 7890\n  mode: rule'}
+      style={SANS}
+      className="w-full"
+    />
+  ),
+  'code-block-outlined': () => (
+    <CodeBlock
+      variant="outlined"
+      code={'port: 7890\n  mode: rule'}
+      style={SANS}
+      className="w-full"
+    />
+  ),
+  'inline-code': () => (
+    <span className="text-base" style={SANS}>
+      <InlineCode>Apply</InlineCode>
+    </span>
+  ),
+  'action-swap': () => (
+    <ActionSwap contentKey="a" className="w-10">
+      <div className="bg-primary h-9" />
+    </ActionSwap>
+  ),
   'chip-group': () => (
     <ChipGroup className="w-40">
       <FilterChip>Apply</FilterChip>
       <FilterChip>Run</FilterChip>
       <FilterChip>Sort</FilterChip>
     </ChipGroup>
+  ),
+  'floating-toolbar-container': () => (
+    <FloatingToolbarContainer>
+      <FloatingToolbar>
+        <FloatingToolbarButton>Sort</FloatingToolbarButton>
+      </FloatingToolbar>
+      <Button variant="fab" icon>
+        <CheckRounded className="size-6" />
+      </Button>
+    </FloatingToolbarContainer>
   ),
 }

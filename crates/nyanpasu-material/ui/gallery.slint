@@ -1,10 +1,11 @@
 import { Theme } from "theme.slint";
 import { Icons } from "icon.slint";
 import {
-    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, ChipVariant,
+    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonSize, CardVariant, ChipVariant,
     EmptyStateSize, GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant,
     SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepState
 } from "types.slint";
+import { ActionSwap, ActionSwapText } from "action-swap-text.slint";
 import { Alert } from "alert.slint";
 import { Badge, BadgeDot } from "badge.slint";
 import { Breadcrumb } from "breadcrumb.slint";
@@ -12,12 +13,16 @@ import { Button, IconButton } from "button.slint";
 import { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
 import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
 import { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
+import { CodeBlock, InlineCode } from "code-block.slint";
+import { CopyButton } from "copy-button.slint";
 import { EmptyState } from "empty-state.slint";
+import { FloatingToolbar, FloatingToolbarContainer } from "floating-toolbar.slint";
 import { GlassControlGroup } from "glass-surface.slint";
 import { HighlightText } from "highlight-text.slint";
 import { ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
+import { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
 import { Segmented } from "segmented.slint";
 import { SegmentedButton } from "segmented-button.slint";
@@ -237,6 +242,48 @@ export component Gallery inherits Window {
                 SuggestionChip { text: "日本語"; surface: root.background; }
                 InputChip { text: "example.com"; clickable: false; removable: true; surface: root.background; }
                 InputChip { text: "Disabled"; enabled: false; surface: root.background; }
+            }
+
+            FloatingToolbarContainer {
+                FloatingToolbar {
+                    label: "Tools";
+                    items: [
+                        { icon: Icons.check, label: "Follow", checkable: true, checked: true },
+                        { separator: true },
+                        { icon: Icons.tune, label: "Settings" },
+                        { text: "Clear" },
+                    ];
+                }
+                IconButton { label: "Add"; icon: Icons.check; kind: ButtonKind.fab; size: ButtonSize.small; }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                cross-axis-alignment: center;
+                InlineCode { text: "mixed-port"; }
+                CopyButton { copy => { true } }
+                swap := Button { text: "Swap"; kind: ButtonKind.tonal; checkable: true; }
+                ActionSwapText { text: swap.checked ? "Saved" : "Save"; }
+                ActionSwap { key: swap.checked ? "a" : "b"; Kbd { text: swap.checked ? "A" : "B"; } }
+            }
+
+            CodeBlock { header: "config.yaml"; code: "mixed-port: 7890\nmode: rule\n# 注释 · コメント"; copy => { true } }
+
+            NoticeStack {
+                NoticeCard {
+                    tone: AlertTone.error;
+                    icon: Icons.warning;
+                    title: "更新失败";
+                    meta: "Core · 12:30";
+                    body: "The network did not answer.";
+                    count: 3;
+                    NoticeActions {
+                        Button { text: "Details"; kind: ButtonKind.basic; size: ButtonSize.extra-small; }
+                        Button { text: "Retry"; size: ButtonSize.extra-small; }
+                    }
+                }
+                NoticeCard { tone: AlertTone.success; icon: Icons.check; title: "Saved"; LinearProgress { value: 0.6; label: "Progress"; } }
             }
         }
     }

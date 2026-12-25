@@ -190,3 +190,122 @@ fn an_input_chip_is_removed_by_its_button_or_a_key() {
     stage.key(Key::Backspace);
     assert_eq!(events.take(), [""; 0], "it cannot be removed");
 }
+
+#[test]
+fn the_arrows_pass_the_line_of_a_toolbar() {
+    for (specimen, size, next, before) in [
+        (
+            "floating-toolbar",
+            (216.0, 104.0),
+            Key::RightArrow,
+            Key::LeftArrow,
+        ),
+        (
+            "floating-toolbar-vertical",
+            (112.0, 208.0),
+            Key::DownArrow,
+            Key::UpArrow,
+        ),
+    ] {
+        let stage = stage(specimen, size);
+        let events = events(&stage);
+        stage.tab();
+        stage.key(" ");
+        assert_eq!(labelled(&stage, "Apply").accessible_checked(), Some(false));
+        stage.key(next);
+        stage.settle();
+        stage.key(" ");
+        stage.key(before);
+        stage.settle();
+        stage.key(" ");
+        click(&stage, &labelled(&stage, "Sort"));
+        assert_eq!(events.take(), ["0", "2", "0", "3"], "{specimen}");
+        // With every tool disabled there is nowhere to go.
+        stage.window.set_enabled(false);
+        stage.key(next);
+        stage.key(" ");
+        click(&stage, &labelled(&stage, "Sort"));
+        stage.settle();
+        assert_eq!(events.take(), [""; 0], "{specimen} is disabled");
+    }
+}
+
+#[test]
+fn a_copy_button_tells_for_a_moment_that_it_copied() {
+    let stage = stage("copy-button", (56.0, 56.0));
+    let events = events(&stage);
+    let label = || stage.component().accessible_label().unwrap();
+    stage.window.set_copies(false);
+    click(&stage, &stage.component());
+    assert_eq!(label(), "Copy to clipboard", "it did not work");
+    stage.window.set_copies(true);
+    click(&stage, &stage.component());
+    assert_eq!(label(), "Copied");
+    stage.advance(1000);
+    stage.key(" ");
+    stage.advance(1000);
+    assert_eq!(label(), "Copied", "it starts again");
+    stage.advance(600);
+    assert_eq!(label(), "Copy to clipboard");
+    assert_eq!(events.take(), ["opened"; 3]);
+}
+
+#[test]
+fn a_notice_closes_with_its_button_or_escape() {
+    let stage = stage("notice-card", (376.0, 180.0));
+    let events = events(&stage);
+    let notice = labelled(&stage, "Update failed");
+    click(&stage, &labelled(&stage, "Close"));
+    stage.key(Key::Escape);
+    click(&stage, &labelled(&stage, "Sort"));
+    stage.key(Key::Escape);
+    assert_eq!(events.take(), ["opened", "opened", "toggled", "opened"]);
+    // Text that does not fit wraps and makes it higher.
+    let height = notice.size().height;
+    stage
+        .window
+        .set_text("The network did not answer. ".repeat(4).into());
+    stage.settle();
+    assert!(notice.size().height > height);
+}
+
+#[test]
+fn code_keeps_its_lines_and_scrolls_sideways() {
+    let stage = stage("code-block", (316.0, 132.0));
+    let events = events(&stage);
+    click(&stage, &labelled(&stage, "Copy to clipboard"));
+    assert_eq!(events.take(), ["opened"]);
+    let block = stage.component();
+    let height = block.size().height;
+    stage.window.set_text("mode: rule ".repeat(9).into());
+    stage.settle();
+    assert_eq!(block.size().height, height - 20.0, "one line, however long");
+    assert_eq!(block.size().width, 300.0);
+    let before = stage.shot(1.0);
+    stage.wheel(100.0, 70.0, -80.0);
+    stage.settle();
+    assert!(stage.shot(1.0) != before, "the wheel moves it");
+}
+
+#[test]
+fn a_text_that_changes_rolls_in() {
+    let stage = stage("action-swap-text", (96.0, 40.0));
+    let text = stage.component();
+    let rest = stage.shot(1.0);
+    stage.window.set_text("Sort".into());
+    let middle = {
+        stage.shot(1.0);
+        stage.advance(60);
+        stage.shot(1.0)
+    };
+    assert_eq!(text.accessible_label().as_deref(), Some("Sort"));
+    stage.settle();
+    assert!(stage.shot(1.0) != middle && middle != rest);
+
+    let window = stage.window.global::<ui::Theme>();
+    window.set_reduced_motion(true);
+    stage.window.set_text("Apply".into());
+    stage.shot(1.0);
+    stage.advance(1);
+    assert!(stage.shot(1.0) == rest, "it is there at once");
+}

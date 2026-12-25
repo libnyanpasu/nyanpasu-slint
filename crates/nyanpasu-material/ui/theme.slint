@@ -173,11 +173,12 @@ export global Theme {
     // The commands of a `Path` in a view box of 100: a ring with ten waves,
     // from `start` to `end` in turns. `apply_theme!` sets it for the progress.
     pure callback wavy-ring(radius: float, amplitude: float, start: float, end: float, phase: float) -> string;
-    // What else takes a loop, for `HighlightText`, `MaterialShape` and
-    // `StorageBar`.
+    // What else takes a loop, for `HighlightText`, `MaterialShape`,
+    // `StorageBar` and `CodeBlock`.
     pure callback highlight(text: string, search: string) -> [HighlightPiece];
     pure callback petals(petals: int, depth: float, squareness: float, turn: float) -> string;
     pure callback storage-shares(segments: [StorageSegment], width: float) -> [float];
+    pure callback code-lines(code: string) -> [string];
 }
 
 // How things move. Kept apart from `Theme`, which the windows export to Rust:

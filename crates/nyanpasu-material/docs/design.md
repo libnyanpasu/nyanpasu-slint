@@ -139,6 +139,8 @@ Use `released` of a slider to save its value and `changed` to preview it.
 - `toast::Toast` is a window at the bottom of the screen. It is for what happens while no window of
   the application is open, such as a hotkey that turned the proxy on. In a window the message
   belongs inside it.
+- What failed, or waits for an answer, is a `NoticeCard` that stays until it is closed. The button
+  that did something tells of it itself where it can: a `CopyButton` needs no message.
 
 ## Layers and scrolling
 

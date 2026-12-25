@@ -10,6 +10,9 @@
 //! Each component is a Cargo feature. One that is off is still in the library
 //! by name, but using it is an error that names the feature.
 
+#[cfg(feature = "code-block")]
+#[doc(hidden)]
+pub mod code_block;
 mod font;
 #[cfg(feature = "gallery")]
 mod gallery;

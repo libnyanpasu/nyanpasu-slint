@@ -10,6 +10,7 @@ together with the changes that bring it in line.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
+| `ActionSwapText`, `ActionSwap` | `action-swap-text` | `action-swap-text` | yes |
 | `Alert` | `alert` | `alert` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
@@ -17,12 +18,16 @@ together with the changes that bring it in line.
 | `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
 | `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
+| `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
+| `CopyButton` | `copy-button` | `copy-button` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
+| `FloatingToolbar`, `FloatingToolbarContainer` | `floating-toolbar` | `floating-toolbar` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
 | `HighlightText` | `highlight-text` | `highlight-text` | yes |
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
+| `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
@@ -146,6 +151,88 @@ an `InputChip`, where that is up to `clicked`.
 
 The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides
 it. The ring is around the whole `InputChip`, also where the web has it around its text.
+
+## FloatingToolbar
+
+```slint
+import { ButtonKind, FloatingToolbar, FloatingToolbarContainer, IconButton, Icons } from "@nyanpasu-material";
+
+FloatingToolbarContainer {
+    FloatingToolbar {
+        label: "Log";
+        items: [
+            { icon: Icons.check, label: "Follow", checkable: true, checked: true },
+            { separator: true },
+            { text: "Clear" },
+        ];
+        clicked(index) => { root.run(index); }
+    }
+    IconButton { label: "Save"; icon: Icons.check; kind: ButtonKind.fab; }
+}
+```
+
+It lies above the content of an ordinary window: put it last, and leave room for its shadow. The
+arrow keys along it move between the tools, and Tab leaves it. `vertical` stands it up, and `vibrant`
+gives it the color `primary-container`. The renderers cannot blur what is behind, so the web's glass
+surface is missing.
+
+## CopyButton
+
+```slint
+import { CopyButton } from "@nyanpasu-material";
+
+CopyButton { copy => { root.copy-address() } }
+```
+
+Slint has no clipboard for components, so `copy` puts the text there and returns whether that worked.
+If so, a check mark takes the place of the icon for `copied-duration`. `text` gives it a label.
+
+## ActionSwapText
+
+```slint
+import { ActionSwapText } from "@nyanpasu-material";
+
+ActionSwapText { text: root.done ? "Saved" : "Save"; }
+```
+
+When `text` changes, the new one rolls in from below while the old one rolls out. `ActionSwap` does
+the same for whatever is inside when its `key` changes, but Slint has only one copy of that: the old
+content is gone at once. The web also blurs both, which Slint cannot.
+
+## NoticeCard
+
+```slint
+import { AlertTone, Button, ButtonSize, Icons, NoticeActions, NoticeCard } from "@nyanpasu-material";
+
+NoticeCard {
+    tone: AlertTone.error;
+    icon: Icons.warning;
+    title: "Update failed";
+    body: "The network did not answer.";
+    closed => { root.dismiss(); }
+    NoticeActions { Button { text: "Retry"; size: ButtonSize.extra-small; } }
+}
+```
+
+It tells of something that happened while a window is open. For a message outside of any window use
+a toast, see [design.md](design.md). What is inside comes below the text: `NoticeActions` for the
+buttons, or a `LinearProgress`. From 2 on, `count` shows how often it happened. Escape closes it while
+the focus is inside. An `error` interrupts a screen reader.
+
+`NoticeStack` puts notices below each other. It neither animates them nor takes them away: that is up
+to the list behind it. The web's glass surface is missing here too.
+
+## CodeBlock
+
+```slint
+import { CodeBlock, InlineCode } from "@nyanpasu-material";
+
+CodeBlock { header: "config.yaml"; code: root.config; copy => { root.copy-config() } }
+InlineCode { text: "mixed-port"; }
+```
+
+A line that does not fit scrolls sideways. The code has no colors yet, and it cannot be selected:
+`copy` is for that, as in `CopyButton`. It is in `Theme.mono-font-family`.
 
 ## Card
 

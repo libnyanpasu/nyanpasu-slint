@@ -38,6 +38,7 @@ full = [
 
 # Components. Each is named like its file in `ui/`, and enables the ones its
 # file imports.
+action-swap-text = []
 alert = []
 badge = []
 breadcrumb = []
@@ -45,12 +46,16 @@ button = ['progress']
 button-group = ['button']
 card = []
 chip = []
+code-block = ['copy-button']
+copy-button = ['button']
 empty-state = []
+floating-toolbar = []
 glass-surface = []
 highlight-text = []
 item-group = ['switch']
 kbd = []
 material-shape = ['slint/software-renderer-path']
+notice-card = ['badge', 'button']
 progress = ['slint/software-renderer-path']
 segmented = []
 segmented-button = []
@@ -66,8 +71,11 @@ toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
 actions = [
+  'action-swap-text',
   'button',
   'button-group',
+  'copy-button',
+  'floating-toolbar',
   'glass-surface',
   'segmented',
   'segmented-button',
@@ -76,10 +84,11 @@ actions = [
 expressive = ['material-shape', 'progress']
 inputs = ['chip', 'slider', 'switch']
 navigation = ['breadcrumb', 'separator']
-overlays = ['alert']
+overlays = ['alert', 'notice-card']
 surfaces = [
   'badge',
   'card',
+  'code-block',
   'empty-state',
   'highlight-text',
   'item-group',

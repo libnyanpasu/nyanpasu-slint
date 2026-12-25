@@ -864,8 +864,82 @@
     "root": "[data-slot=input-chip]"
   },
   {
+    "id": "floating-toolbar",
+    "size": [216, 104],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [94, 36],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "floating-toolbar-vibrant",
+    "size": [216, 104],
+    "states": ["default", "hovered"],
+    "pointer": [94, 36],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "floating-toolbar-vertical",
+    "size": [112, 208],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "copy-button",
+    "size": [56, 56],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=copy-button]"
+  },
+  {
+    "id": "copy-button-text",
+    "size": [120, 56],
+    "root": "[data-slot=copy-button]"
+  },
+  {
+    "id": "action-swap-text",
+    "size": [96, 40],
+    "loose": ["width", "height"],
+    "root": "[data-slot=action-swap-text]"
+  },
+  {
+    "id": "notice-card",
+    "size": [376, 180],
+    "root": "[data-slot=notice-card]",
+    "differences": [{"reason": "The corners are arcs. The web's are superellipses, which Slint does not have.", "modes": ["dark"], "areas": [[8, 8, 28, 28], [8, 107, 28, 28], [340, 8, 28, 28], [340, 107, 28, 28]], "share": 0.1}]
+  },
+  {
+    "id": "notice-stack",
+    "size": [376, 232],
+    "root": "[data-slot=notice-stack]",
+    "differences": [{"reason": "The corners are arcs. The web's are superellipses, which Slint does not have.", "modes": ["dark"], "areas": [[8, 8, 28, 28], [8, 44, 28, 28], [340, 8, 28, 28], [340, 44, 28, 28], [8, 80, 28, 28], [8, 116, 28, 28], [340, 80, 28, 28], [340, 116, 28, 28], [8, 152, 28, 28], [8, 188, 28, 28], [340, 152, 28, 28], [340, 188, 28, 28]], "share": 0.1}]
+  },
+  {
+    "id": "code-block",
+    "size": [316, 132],
+    "root": "[data-slot=code-block]"
+  },
+  {
+    "id": "code-block-outlined",
+    "size": [316, 92],
+    "root": "[data-slot=code-block]"
+  },
+  {
+    "id": "inline-code",
+    "size": [96, 40],
+    "loose": ["height"],
+    "root": "[data-slot=inline-code]"
+  },
+  {
+    "id": "action-swap",
+    "size": [72, 52],
+    "root": "[data-slot=action-swap]"
+  },
+  {
     "id": "chip-group",
     "size": [200, 96],
     "root": "[data-slot=chip-group]"
+  },
+  {
+    "id": "floating-toolbar-container",
+    "size": [200, 104],
+    "root": "[data-slot=floating-toolbar-container]"
   }
 ]

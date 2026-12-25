@@ -1,0 +1,88 @@
+import { Motion, Theme } from "theme.slint";
+import { ButtonKind, ButtonSize } from "types.slint";
+import { ButtonBase } from "button.slint";
+import { Icons } from "icon.slint";
+
+// Copies something, and shows for a moment that it did. Without a `text` it is
+// as wide as it is high.
+export component CopyButton inherits ButtonBase {
+    in property <string> text;
+    in property <duration> copied-duration: 1.5s;
+    // For screen readers.
+    in property <string> copy-label: "Copy to clipboard";
+    in property <string> copied-label: "Copied";
+    out property <bool> copied;
+    // Puts it on the clipboard, and returns whether that worked.
+    callback copy() -> bool;
+
+    property <bool> icon-only: text == "";
+    property <float> marked: copied ? 1 : 0;
+    animate marked { duration: Motion.expressive-fast-spatial; easing: Motion.expressive-fast-spatial-easing; }
+
+    kind: ButtonKind.basic;
+    min-width: icon-only ? root.height : 64px;
+    max-width: icon-only ? root.height : 9999px;
+    accessible-label: !icon-only ? text : copied ? copied-label : copy-label;
+    clicked => {
+        if (root.copy()) {
+            root.copied = true;
+            // From the start again if it still runs.
+            timer.restart();
+        }
+    }
+
+    timer := Timer {
+        interval: root.copied-duration;
+        running: root.copied;
+        triggered => { root.copied = false; }
+    }
+
+    HorizontalLayout {
+        padding-left: root.icon-only ? 0px : root.size == ButtonSize.extra-small || root.size == ButtonSize.compact ? 12px : root.size == ButtonSize.small ? 16px : 24px;
+        padding-right: self.padding-left;
+        spacing: 8px;
+        alignment: center;
+        cross-axis-alignment: center;
+        visible: !root.loading;
+
+        Rectangle {
+            width: 16px;
+            height: 16px;
+
+            Image {
+                width: 16px * (1 - 0.4 * root.marked);
+                height: self.width;
+                source: Icons.content-copy;
+                colorize: root.content-color;
+                opacity: clamp(1 - 2 * root.marked, 0, 1);
+                accessible-role: none;
+            }
+
+            Image {
+                width: 16px * (0.6 + 0.4 * root.marked);
+                height: self.width;
+                source: Icons.check;
+                colorize: root.content-color;
+                opacity: clamp(2 * root.marked - 1, 0, 1);
+                accessible-role: none;
+            }
+        }
+
+        if !root.icon-only: Text {
+            text: root.text;
+            color: root.content-color;
+            font-size: root.size == ButtonSize.extra-small ? 12px : root.size == ButtonSize.medium ? 16px : 14px;
+            font-weight: 500;
+            accessible-role: none;
+        }
+    }
+
+    // With a text the label stays, so this tells a screen reader.
+    if !root.icon-only: Rectangle {
+        width: 0px;
+        height: 0px;
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.copied ? root.copied-label : "";
+        accessible-live-region: polite;
+    }
+}

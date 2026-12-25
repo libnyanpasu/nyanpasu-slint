@@ -43,6 +43,23 @@ export enum SegmentedButtonSize { medium, small, large }
 
 export enum ChipVariant { outlined, elevated }
 
+export enum ToolbarVariant { standard, vibrant }
+
+// A tool of a `FloatingToolbar`, or a line between two of them.
+export struct ToolbarItem {
+    text: string,
+    icon: image,
+    // For screen readers, if there is no text.
+    label: string,
+    separator: bool,
+    disabled: bool,
+    // Whether a click toggles `checked`.
+    checkable: bool,
+    checked: bool,
+}
+
+export enum CodeBlockVariant { tonal, surface, outlined }
+
 export enum Accent { primary, tertiary }
 
 export enum ProgressSize { small, medium, large }

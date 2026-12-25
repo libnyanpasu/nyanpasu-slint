@@ -127,6 +127,15 @@ impl Stage {
         });
     }
 
+    /// Turns the wheel sideways above a point.
+    pub fn wheel(&self, x: f32, y: f32, delta_x: f32) {
+        self.send(WindowEvent::PointerScrolled {
+            position: LogicalPosition::new(x, y),
+            delta_x,
+            delta_y: 0.0,
+        });
+    }
+
     pub fn key_down(&self, key: impl Into<SharedString>) {
         self.send(WindowEvent::KeyPressed { text: key.into() });
     }

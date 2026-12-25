@@ -32,7 +32,7 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 | Feature | What it adds |
 | --- | --- |
-| `alert`, `badge`, `breadcrumb`, `button-group`, `button`, `card`, `chip`, `empty-state`, `glass-surface`, `highlight-text`, `item-group`, `kbd`, `material-shape`, `progress`, `segmented-button`, `segmented`, `separator`, `skeleton`, `slider`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
+| `action-swap-text`, `alert`, `badge`, `breadcrumb`, `button-group`, `button`, `card`, `chip`, `code-block`, `copy-button`, `empty-state`, `floating-toolbar`, `glass-surface`, `highlight-text`, `item-group`, `kbd`, `material-shape`, `notice-card`, `progress`, `segmented-button`, `segmented`, `separator`, `skeleton`, `slider`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
 | `actions`, `expressive`, `inputs`, `navigation`, `overlays`, `surfaces` | The components of one group. |
 | `menu`, `toast` | The module of that name and its windows. |
 | `inter` | The bundled Inter. Without it text is in the system's font. |

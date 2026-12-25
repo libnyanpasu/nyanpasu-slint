@@ -47,6 +47,13 @@ pub struct Snapshot {
     scale: f32,
 }
 
+impl PartialEq for Snapshot {
+    fn eq(&self, other: &Self) -> bool {
+        self.pixels.size() == other.pixels.size()
+            && self.pixels.as_bytes() == other.pixels.as_bytes()
+    }
+}
+
 impl Snapshot {
     /// Renders `window` with the logical size `(width, height)`.
     ///

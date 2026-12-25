@@ -1,0 +1,280 @@
+import { Brightness, Motion, Shape, Theme } from "theme.slint";
+import { ToolbarItem, ToolbarVariant } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Ripple } from "ripple.slint";
+
+component Tool inherits Rectangle {
+    in property <ToolbarItem> tool;
+    in property <bool> vibrant;
+    in property <bool> vertical;
+    in property <bool> is-current;
+    // Whether the current one still has to take the focus.
+    in property <bool> moves;
+    // To the next one or the one before.
+    callback move(by: int);
+    // On from this one, which is disabled.
+    callback skip;
+    callback arrived;
+    callback click;
+
+    property <bool> usable: !tool.disabled;
+    property <bool> on: tool.checkable && tool.checked;
+    property <bool> hovered: usable && touch.has-hover;
+    property <color> foreground: vibrant ? (on ? Theme.colors.on-primary : Theme.colors.on-primary-container)
+        : on ? Theme.colors.on-secondary-container
+        : hovered ? Theme.colors.on-surface
+        : Theme.colors.on-surface-variant;
+    property <color> shown-foreground: tool.disabled ? foreground.with-alpha(38%) : Brightness.under(foreground, hovered && on);
+    property <color> fill: on ? Brightness.under(vibrant ? Theme.colors.primary : Theme.colors.secondary-container, hovered)
+        : !hovered ? transparent
+        : vibrant ? Theme.colors.on-primary-container.with-alpha(10%)
+        : Theme.colors.on-surface.with-alpha(8%);
+    property <length> radius: usable && touch.pressed ? Shape.small : self.height / 2;
+    animate radius { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+
+    function pass() {
+        if (is-current) {
+            if (tool.disabled) {
+                skip();
+            } else if (moves) {
+                arrived();
+                focus.focus();
+                ring.focus-gained(FocusReason.tab-navigation);
+            }
+        }
+    }
+
+    init => { self.pass(); }
+    changed is-current => { self.pass(); }
+
+    width: tool.text == "" ? 40px : max(40px, content.preferred-width);
+    height: 40px;
+    border-radius: radius;
+    background: tool.disabled ? fill.transparentize(62%) : fill;
+    animate background { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+
+    accessible-role: button;
+    accessible-label: tool.text == "" ? tool.label : tool.text;
+    accessible-enabled: root.usable;
+    accessible-checkable: tool.checkable;
+    accessible-checked: root.on;
+    accessible-action-default => {
+        if (root.usable) {
+            root.click();
+        }
+    }
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        corner-radius: root.radius;
+        tint: root.foreground;
+        held: touch.pressed;
+    }
+
+    content := HorizontalLayout {
+        width: 100%;
+        padding-left: root.tool.text == "" ? 0px : 14px;
+        padding-right: self.padding-left;
+        spacing: 8px;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        if root.tool.icon.width > 0: Image {
+            width: root.tool.text == "" ? 20px : 16px;
+            height: self.width;
+            source: root.tool.icon;
+            colorize: root.shown-foreground;
+            accessible-role: none;
+        }
+
+        if root.tool.text != "": Text {
+            text: root.tool.text;
+            color: root.shown-foreground;
+            font-size: 14px;
+            font-weight: 500;
+            accessible-role: none;
+            animate color { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.usable;
+        corner-radius: root.radius;
+        tint: root.foreground;
+    }
+
+    focus := FocusScope {
+        enabled: root.usable;
+        focus-on-tab-navigation: root.is-current;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.usable) {
+                return reject;
+            }
+            if (event.text == (root.vertical ? Key.UpArrow : Key.LeftArrow)) {
+                root.move(-1);
+                return accept;
+            }
+            if (event.text == (root.vertical ? Key.DownArrow : Key.RightArrow)) {
+                root.move(1);
+                return accept;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    wave.start(root.width / 2, root.height / 2);
+                    root.click();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.usable;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            focus.focus();
+            root.click();
+        }
+    }
+}
+
+// Tools for what is below it, in a pill above the content of an ordinary
+// window. The arrow keys move between the tools.
+export component FloatingToolbar {
+    in-out property <[ToolbarItem]> items;
+    in property <ToolbarVariant> variant;
+    in property <bool> vertical;
+    // For screen readers.
+    in property <string> label;
+    // Also after `checked` of the item has changed.
+    callback clicked(index: int);
+
+    property <bool> vibrant: variant == ToolbarVariant.vibrant;
+    property <color> background: vibrant ? Theme.colors.primary-container : Theme.colors.surface-container-high;
+    property <int> current;
+    property <int> step: 1;
+    property <bool> moves;
+    // How many it has passed by since then.
+    property <int> passed;
+
+    function move(from: int, by: int) {
+        step = by;
+        moves = true;
+        passed = 0;
+        current = mod(from + by, items.length);
+    }
+
+    // Goes on from one that is disabled, unless they all are.
+    function skip(from: int) {
+        passed += 1;
+        if (passed < items.length) {
+            current = mod(from + step, items.length);
+        } else {
+            moves = false;
+        }
+    }
+
+    function click(index: int) {
+        if (items[index].checkable) {
+            items[index].checked = !items[index].checked;
+        }
+        current = index;
+        clicked(index);
+    }
+
+    min-height: vertical ? 0px : 56px;
+    min-width: vertical ? 56px : 0px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+
+    // The web's shadow has two layers.
+    Rectangle {
+        border-radius: face.border-radius;
+        background: root.background;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-blur: 6px;
+        drop-shadow-spread: -4px;
+        drop-shadow-color: Theme.colors.shadow.with-alpha(15%);
+    }
+
+    face := Rectangle {
+        border-radius: min(self.width, self.height) / 2;
+        border-width: 1px;
+        border-color: Theme.colors.outline-variant.with-alpha(40%);
+        background: root.background;
+        drop-shadow-offset-y: 10px;
+        drop-shadow-blur: 15px;
+        drop-shadow-spread: -3px;
+        drop-shadow-color: Theme.colors.shadow.with-alpha(15%);
+    }
+
+    FlexboxLayout {
+        flex-direction: root.vertical ? column : row;
+        flex-wrap: no-wrap;
+        // With the border.
+        padding-left: root.vertical ? 7px : 9px;
+        padding-right: self.padding-left;
+        padding-top: root.vertical ? 9px : 7px;
+        padding-bottom: self.padding-top;
+        spacing: 4px;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        for tool[index] in root.items: HorizontalLayout {
+            property <bool> passed-by: tool.separator && root.current == index;
+            init => {
+                if (self.passed-by) {
+                    root.skip(index);
+                }
+            }
+            changed passed-by => {
+                if (self.passed-by) {
+                    root.skip(index);
+                }
+            }
+
+            if tool.separator: Rectangle {
+                width: root.vertical ? 24px : 5px;
+                height: root.vertical ? 5px : 24px;
+
+                Rectangle {
+                    width: root.vertical ? 24px : 1px;
+                    height: root.vertical ? 1px : 24px;
+                    background: Theme.colors.outline-variant.with-alpha(60%);
+                }
+            }
+
+            if !tool.separator: Tool {
+                tool: tool;
+                vibrant: root.vibrant;
+                vertical: root.vertical;
+                is-current: root.current == index;
+                moves: root.moves;
+                move(by) => { root.move(index, by); }
+                skip => { root.skip(index); }
+                arrived => { root.moves = false; }
+                click => { root.click(index); }
+            }
+        }
+    }
+}
+
+// Puts a floating action button beside a `FloatingToolbar`.
+export component FloatingToolbarContainer inherits FlexboxLayout {
+    in property <bool> vertical;
+    flex-direction: vertical ? column : row;
+    flex-wrap: no-wrap;
+    spacing: 8px;
+    cross-axis-alignment: center;
+}
