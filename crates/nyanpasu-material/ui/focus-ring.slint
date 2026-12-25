@@ -1,0 +1,23 @@
+import { Theme } from "theme.slint";
+
+// The ring around the element that has the keyboard focus. It fills the
+// control and draws outside of it, so nothing around may clip. Show it only
+// after a key moved the focus there: `FocusReason.tab-navigation` tells.
+export component FocusRing {
+    in property <bool> shown;
+    // The corner radius of what it surrounds.
+    in property <length> corner-radius;
+    property <length> width-of-line: 2px;
+    // The line and a gap of the same width.
+    property <length> outset: 2 * width-of-line;
+
+    if root.shown: Rectangle {
+        x: -root.outset;
+        y: -root.outset;
+        width: root.width + 2 * root.outset;
+        height: root.height + 2 * root.outset;
+        border-width: root.width-of-line;
+        border-color: Theme.colors.primary;
+        border-radius: min(root.corner-radius, min(root.width, root.height) / 2) + root.outset;
+    }
+}

@@ -25,7 +25,7 @@ export component Ripple {
     property <int> last-id;
 
     public function start(x: length, y: length) {
-        if (Theme.ripple) {
+        if (Theme.ripple && !Theme.reduced-motion) {
             last-id += 1;
             waves = Theme.ripple-added(waves, {
                 id: last-id,
