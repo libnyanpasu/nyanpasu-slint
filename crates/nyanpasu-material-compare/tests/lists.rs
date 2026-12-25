@@ -6,10 +6,9 @@ use nyanpasu_material_compare::compare_file;
 use serde_json::Value;
 
 /// These are older than the comparison. Take them out as they get specimens.
-const NOT_COMPARED: [&str; 7] = [
+const NOT_COMPARED: [&str; 6] = [
     "Button",
     "IconButton",
-    "Progress",
     "Segmented",
     "StatusIcon",
     "StepMark",

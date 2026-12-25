@@ -16,7 +16,7 @@ import { HighlightText } from "highlight-text.slint";
 import { ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
-import { CircularProgress, LinearProgress, Progress } from "progress.slint";
+import { CircularProgress, LinearProgress } from "progress.slint";
 import { Segmented } from "segmented.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
 import { Skeleton } from "skeleton.slint";
@@ -85,7 +85,7 @@ export component Gallery inherits Window {
                 }
             }
 
-            Progress { value: 0.6; label: "Progress"; }
+            LinearProgress { value: 0.6; label: "Progress"; }
 
             HorizontalLayout {
                 spacing: 16px;

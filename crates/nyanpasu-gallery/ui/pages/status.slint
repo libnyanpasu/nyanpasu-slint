@@ -1,4 +1,4 @@
-import { Button, ButtonKind, Icons, Progress, StatusIconKind, StatusIcon, StepMark, StepState } from "@nyanpasu-material";
+import { Button, ButtonKind, Icons, LinearProgress, StatusIconKind, StatusIcon, StepMark, StepState } from "@nyanpasu-material";
 import { Label, Page, Specimen } from "../parts.slint";
 
 component Step inherits HorizontalLayout {
@@ -26,10 +26,10 @@ export component StatusPage inherits Page {
     property <float> done: 0.6;
 
     Specimen {
-        title: "Progress";
-        code: "Progress { value: 0.6; label: \"Download\"; }";
+        title: "LinearProgress";
+        code: "LinearProgress { value: 0.6; label: \"Download\"; }";
 
-        Progress { value: root.done; label: "Download"; }
+        LinearProgress { value: root.done; label: "Download"; }
 
         FlexboxLayout {
             spacing: 8px;
@@ -49,10 +49,10 @@ export component StatusPage inherits Page {
     }
 
     Specimen {
-        title: "Progress, indeterminate";
+        title: "LinearProgress, indeterminate";
         note: "For work whose length is unknown.";
-        code: "Progress { indeterminate: true; label: \"Connecting\"; }";
-        Progress { indeterminate: true; label: "Connecting"; }
+        code: "LinearProgress { indeterminate: true; label: \"Connecting\"; }";
+        LinearProgress { indeterminate: true; label: "Connecting"; }
     }
 
     Specimen {

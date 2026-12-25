@@ -22,7 +22,6 @@ together with the changes that bring it in line.
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
-| `Progress` | `progress` | `progress` | no: `LinearProgress` replaces it |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
