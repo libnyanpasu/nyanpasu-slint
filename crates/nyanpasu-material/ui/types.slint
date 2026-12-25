@@ -1,0 +1,10 @@
+// The enums and structs of the components. They are here rather than in the
+// component files because they are always there: a type without its component
+// would otherwise fail with an error that does not name the missing feature.
+export enum ButtonKind { filled, tonal, text, danger }
+
+export enum Accent { primary, tertiary }
+
+export enum StepState { waiting, running, done, failed }
+
+export enum StatusKind { info, warning, error }

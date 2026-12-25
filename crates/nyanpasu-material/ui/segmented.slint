@@ -1,0 +1,86 @@
+import { Motion, Theme } from "theme.slint";
+import { StateLayer } from "state-layer.slint";
+
+// One of a few choices on a shared track. `focused` is the option the keyboard
+// is on; the owner of the keyboard focus sets it, unless the control
+// `takes-focus` itself, and then the left and right keys pick.
+export component Segmented inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected: -1;
+    in property <int> focused: -1;
+    in property <bool> takes-focus;
+    callback picked(index: int);
+    callback hovered(index: int);
+
+    height: 36px;
+    border-radius: self.height / 2;
+    background: Theme.colors.surface-highest;
+
+    keys := FocusScope {
+        enabled: root.takes-focus;
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow && root.selected > 0) {
+                root.picked(root.selected - 1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow && root.selected < root.options.length - 1) {
+                root.picked(root.selected + 1);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+
+        for option[index] in root.options: Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            border-radius: self.height / 2;
+            background: index == root.selected ? Theme.colors.primary-container : transparent;
+            animate background { duration: Motion.short; }
+
+            accessible-role: radio-button;
+            accessible-label: option;
+            accessible-checkable: true;
+            accessible-checked: index == root.selected;
+            accessible-action-default => {
+                root.picked(index);
+            }
+
+            layer := StateLayer {
+                border-radius: parent.border-radius;
+                tint: Theme.colors.on-surface;
+                hovered: segment.has-hover;
+                pressed: segment.pressed;
+                focused: index == (keys.has-focus ? root.selected : root.focused);
+            }
+
+            Text {
+                width: parent.width - 8px;
+                text: option;
+                color: index == root.selected ? Theme.colors.on-primary-container : Theme.colors.on-surface-variant;
+                font-size: 12px;
+                font-weight: index == root.selected ? 600 : 400;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+
+            segment := TouchArea {
+                pointer-event(event) => {
+                    layer.pointer-event(event, self.mouse-x, self.mouse-y);
+                }
+                changed has-hover => {
+                    if (self.has-hover) {
+                        root.hovered(index);
+                    }
+                }
+                clicked => {
+                    root.picked(index);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+import { Theme } from "theme.slint";
+import { StatusKind } from "types.slint";
+import { Icon, IconName } from "icon.slint";
+
+// The large icon at the head of a window or dialog.
+export component StatusShape inherits Rectangle {
+    in property <StatusKind> kind;
+    in property <IconName> icon;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: kind == StatusKind.info ? Theme.colors.primary-container
+        : kind == StatusKind.warning ? Theme.colors.secondary-container
+        : Theme.colors.error-container;
+
+    Icon {
+        width: 26px;
+        name: root.icon;
+        color: root.kind == StatusKind.info ? Theme.colors.on-primary-container
+            : root.kind == StatusKind.warning ? Theme.colors.on-secondary-container
+            : Theme.colors.on-error-container;
+    }
+}

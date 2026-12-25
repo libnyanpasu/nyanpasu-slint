@@ -1,0 +1,149 @@
+import { Motion, Theme } from "theme.slint";
+import { ButtonKind } from "types.slint";
+import { Icon, IconName } from "icon.slint";
+import { StateLayer } from "state-layer.slint";
+
+export component Button {
+    in property <string> text;
+    in property <ButtonKind> kind;
+    in property <IconName> icon;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: focus.has-focus;
+    callback clicked;
+
+    property <color> foreground: !enabled ? Theme.colors.on-surface.with-alpha(0.38)
+        : kind == ButtonKind.filled ? Theme.colors.on-primary
+        : kind == ButtonKind.tonal ? Theme.colors.on-secondary-container
+        : kind == ButtonKind.danger ? Theme.colors.on-error
+        : Theme.colors.primary;
+
+    height: 40px;
+    min-width: 64px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    forward-focus: focus;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    container := Rectangle {
+        border-radius: touch.pressed ? 12px : self.height / 2;
+        background: kind == ButtonKind.text ? transparent
+            : !enabled ? Theme.colors.on-surface.with-alpha(0.12)
+            : kind == ButtonKind.filled ? Theme.colors.primary
+            : kind == ButtonKind.tonal ? Theme.colors.secondary-container
+            : Theme.colors.error;
+        animate border-radius { duration: Motion.short; easing: Motion.emphasized; }
+
+        layer := StateLayer {
+            border-radius: container.border-radius;
+            tint: root.foreground;
+            hovered: touch.has-hover;
+            pressed: touch.pressed;
+            focused: focus.has-focus;
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: kind == ButtonKind.text ? 12px : icon == IconName.none ? 24px : 16px;
+        padding-right: kind == ButtonKind.text ? 12px : 24px;
+        spacing: 8px;
+        alignment: center;
+
+        if root.icon != IconName.none: VerticalLayout {
+            alignment: center;
+            Icon {
+                name: root.icon;
+                color: root.foreground;
+                width: 18px;
+            }
+        }
+
+        Text {
+            text: root.text;
+            color: root.foreground;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                layer.press();
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            layer.pointer-event(event, self.mouse-x, self.mouse-y);
+        }
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component IconButton {
+    in property <string> label;
+    in property <IconName> icon;
+    callback clicked;
+
+    width: 36px;
+    height: 36px;
+    forward-focus: focus;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => {
+        root.clicked();
+    }
+
+    layer := StateLayer {
+        border-radius: self.height / 2;
+        tint: Theme.colors.on-surface-variant;
+        hovered: touch.has-hover;
+        pressed: touch.pressed;
+        focused: focus.has-focus;
+    }
+
+    Icon {
+        name: root.icon;
+        color: Theme.colors.on-surface-variant;
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                layer.press();
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            layer.pointer-event(event, self.mouse-x, self.mouse-y);
+        }
+        clicked => {
+            root.clicked();
+        }
+    }
+}

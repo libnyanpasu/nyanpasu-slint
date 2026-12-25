@@ -1,6 +1,15 @@
-// What `import { … } from "@nyanpasu-material"` offers.
+// What `import { … } from "@nyanpasu-material"` offers. The build script reads
+// this file: see `build.rs` before changing its form.
 export { Motion, Theme, Tokens, ThemeMode } from "theme.slint";
-export { Ripple } from "ripple.slint";
+export { Accent, ButtonKind, StatusKind, StepState } from "types.slint";
 export { Icon, IconName } from "icon.slint";
-export { Button, ButtonKind, IconButton, StateLayer, Segmented, ToggleTile, Accent } from "controls.slint";
-export { Progress, StepMark, StepState, StatusShape, StatusKind } from "status.slint";
+export { Ripple } from "ripple.slint";
+export { StateLayer } from "state-layer.slint";
+
+// Each file below is a Cargo feature of the same name.
+export { Button, IconButton } from "button.slint";
+export { Progress } from "progress.slint";
+export { Segmented } from "segmented.slint";
+export { StatusShape } from "status-icon.slint";
+export { StepMark } from "step-mark.slint";
+export { ToggleTile } from "toggle-tile.slint";
