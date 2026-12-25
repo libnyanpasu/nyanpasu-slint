@@ -11,6 +11,9 @@ links = 'nyanpasu_material'
 
 [features]
 default = []
+# The Material 3 Expressive ripple on pressed surfaces. Without it a press only
+# tints the surface.
+ripple = []
 # A headless platform and image assertions for render tests.
 testing = ['dep:nyanpasu-slint', 'dep:png', 'slint/compat-1-2']
 
@@ -55,3 +58,7 @@ slint-build = { workspace = true }
 [[example]]
 name = 'gallery'
 required-features = ['testing']
+
+[[test]]
+name = 'ripple'
+required-features = ['ripple']

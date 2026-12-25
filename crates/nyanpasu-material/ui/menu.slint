@@ -122,7 +122,7 @@ component MenuRowItem inherits Rectangle {
             }
         }
 
-        StateLayer {
+        layer := StateLayer {
             border-radius: 14px;
             tint: Theme.colors.on-surface;
             hovered: root.highlighted >= 0;
@@ -198,6 +198,9 @@ component MenuRowItem inherits Rectangle {
 
         touch := TouchArea {
             enabled: entry.enabled;
+            pointer-event(event) => {
+                layer.pointer-event(event, self.mouse-x, self.mouse-y);
+            }
             changed has-hover => {
                 if (self.has-hover) {
                     root.hovered(0);

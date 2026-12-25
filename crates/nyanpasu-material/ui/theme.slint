@@ -29,6 +29,19 @@ export struct Tokens {
     inverse-on-surface: color,
 }
 
+// One frame of a `Ripple`, in physical pixels; see `src/ripple.rs`.
+export struct RippleFrame {
+    width: float,
+    height: float,
+    corner-radius: float,
+    touch-x: float,
+    touch-y: float,
+    entered: float,
+    exited: float,
+    seed: float,
+    tint: color,
+}
+
 export global Theme {
     in property <ThemeMode> mode;
     in property <Tokens> light;
@@ -43,7 +56,12 @@ export global Theme {
     out property <string> font-family: "Inter 18pt";
 
     out property <float> hover-opacity: 0.08;
-    out property <float> pressed-opacity: 0.12;
+    // With a ripple, the wave marks the press instead of the state layer.
+    out property <float> pressed-opacity: ripple ? hover-opacity : 0.12;
+
+    // Set by `apply_theme!` when the crate's `ripple` feature is on.
+    in property <bool> ripple;
+    pure callback ripple-frame(frame: RippleFrame) -> image;
 }
 
 // Kept apart from `Theme`, which the windows export to Rust: easings have no

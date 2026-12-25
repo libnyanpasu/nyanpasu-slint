@@ -13,6 +13,9 @@ mod gallery;
 pub mod menu;
 pub mod placement;
 pub mod platform;
+#[cfg(feature = "ripple")]
+#[doc(hidden)]
+pub mod ripple;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod theme;

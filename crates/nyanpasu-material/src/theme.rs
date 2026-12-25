@@ -125,5 +125,37 @@ macro_rules! apply_theme {
             $crate::AppearanceMode::Light => $ui::ThemeMode::Light,
             $crate::AppearanceMode::Dark => $ui::ThemeMode::Dark,
         });
+        $crate::__apply_ripple!(global);
     }};
+}
+
+/// Turns the ripple of a `Theme` global on. The feature is this crate's, so
+/// the definition depends on it rather than the expansion.
+#[cfg(feature = "ripple")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_ripple {
+    ($global:ident) => {
+        $global.on_ripple_frame(|frame| {
+            $crate::ripple::render(&$crate::ripple::Frame {
+                width: frame.width,
+                height: frame.height,
+                corner_radius: frame.corner_radius,
+                touch_x: frame.touch_x,
+                touch_y: frame.touch_y,
+                entered: frame.entered,
+                exited: frame.exited,
+                seed: frame.seed,
+                tint: frame.tint,
+            })
+        });
+        $global.set_ripple(true);
+    };
+}
+
+#[cfg(not(feature = "ripple"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_ripple {
+    ($global:ident) => {};
 }

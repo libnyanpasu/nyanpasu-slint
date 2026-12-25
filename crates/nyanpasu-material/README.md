@@ -11,6 +11,7 @@ windows. The colors come from `nyanpasu-theme`.
 | `toast::Toast` | A short message at the bottom of the screen that never takes the focus. |
 | `platform::select_overlay_backend()` | winit as the Slint platform of transparent, frameless windows. |
 | `configure_fonts()` | The bundled Inter, and the CJK fallbacks of a language. |
+| `Ripple` | Feature `ripple`: the patterned Material 3 Expressive ripple on every pressable surface. |
 | `testing` | Feature `testing`: snapshots of windows without an OS window. |
 
 ## Use
@@ -48,6 +49,10 @@ nyanpasu_material::configure_fonts("en");
 let window = ui::MainWindow::new()?;
 nyanpasu_material::apply_theme!(&window, ui, &WindowTheme::new(&appearance));
 ```
+
+The `ripple` feature turns the ripple on for every component; without it a press tints the surface.
+A surface of your own gets it from `StateLayer`, whose `pointer-event` takes the events of the
+`TouchArea`. `cargo run -p nyanpasu-material --example gallery --features testing,ripple` shows it.
 
 Menus and toasts place themselves, which Wayland does not allow; `platform::is_wayland` tells.
 
