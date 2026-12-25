@@ -125,3 +125,14 @@ export struct StorageSegment {
     value-text: string,
     tone: SeriesTone,
 }
+
+// One of the choices of a `RadioGroup`.
+export struct RadioOption {
+    text: string,
+    // Only shown by cards, as is the icon.
+    description: string,
+    icon: image,
+    // For screen readers, if there is no text.
+    label: string,
+    disabled: bool,
+}

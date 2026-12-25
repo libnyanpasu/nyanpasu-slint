@@ -1,0 +1,105 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+
+// Selects one thing, or agrees to something. For what takes effect at once use
+// a `Switch`.
+export component Checkbox {
+    // Beside the box. A click on it counts as well.
+    in property <string> text;
+    // For screen readers, if there is no `text`.
+    in property <string> label;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled checkbox fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    out property <bool> has-focus: focus.has-focus;
+    callback toggled;
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    function toggle() {
+        checked = !checked;
+        toggled();
+    }
+
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    forward-focus: focus;
+
+    accessible-role: checkbox;
+    accessible-label: root.text == "" ? root.label : root.text;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.toggle();
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (root.enabled && event.text == " ") {
+                if (!event.repeat) {
+                    root.toggle();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            focus.focus();
+            root.toggle();
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        box := Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: Shape.extra-small;
+            border-width: 2px;
+            border-color: root.shown(root.checked ? Theme.colors.primary : Theme.colors.outline);
+            background: root.checked ? root.shown(Theme.colors.primary) : transparent;
+            animate border-color, background { duration: Motion.short; easing: Motion.standard; }
+
+            if root.checked: Image {
+                width: 16px;
+                height: 16px;
+                source: Icons.check;
+                colorize: root.shown(Theme.colors.on-primary);
+                accessible-role: none;
+            }
+
+            ring := FocusRing {
+                focused: focus.has-focus && root.enabled;
+                corner-radius: parent.border-radius;
+            }
+        }
+
+        if root.text != "": Text {
+            min-height: 20px;
+            text: root.text;
+            color: root.shown(Theme.colors.on-surface);
+            font-size: 14px;
+            font-weight: 500;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}

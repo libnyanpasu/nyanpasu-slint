@@ -941,5 +941,86 @@
     "id": "floating-toolbar-container",
     "size": [200, 104],
     "root": "[data-slot=floating-toolbar-container]"
+  },
+  {
+    "id": "checkbox-on",
+    "size": [36, 36],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=checkbox]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused checkbox. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 30, 30]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "checkbox-off",
+    "size": [36, 36],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=checkbox]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused checkbox. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 30, 30]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "checkbox-text",
+    "size": [100, 36],
+    "root": "#plate"
+  },
+  {
+    "id": "radio-group",
+    "size": [120, 152],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [18, 28],
+    "root": "[data-slot=radio-group]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused option. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 61, 30, 30]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "radio-group-horizontal",
+    "size": [280, 56],
+    "root": "[data-slot=radio-group]"
+  },
+  {
+    "id": "radio-cards",
+    "size": [276, 156],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [120, 116],
+    "root": "[data-slot=radio-group]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused card. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[3, 3, 270, 74]],
+        "share": 0.3
+      },
+      {
+        "reason": "What an application puts into a card does not fade with it. It has to do so itself.",
+        "states": ["disabled"],
+        "areas": [[177, 90, 44, 41]],
+        "share": 1
+      },
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "states": ["disabled"],
+        "modes": ["dark"],
+        "areas": [[8, 8, 20, 20], [248, 8, 20, 20], [8, 50, 20, 20], [248, 50, 20, 20], [8, 78, 20, 20], [248, 78, 20, 20], [8, 122, 20, 20], [248, 122, 20, 20]],
+        "share": 0.1
+      }
+    ]
   }
 ]

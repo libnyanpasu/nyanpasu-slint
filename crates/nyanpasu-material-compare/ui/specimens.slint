@@ -1,15 +1,15 @@
 import {
     ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge, BadgeDot, BadgeShape,
     BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape, ButtonSize,
-    ButtonTone, Card, CardContent, CardFooter, CardHeader, CardVariant, ChipGroup, ChipVariant,
+    ButtonTone, Card, CardContent, CardFooter, CardHeader, CardVariant, Checkbox, ChipGroup, ChipVariant,
     CircularProgress, CodeBlock, CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState,
     EmptyStateSize, FilterChip, FloatingSurface, FloatingSurfaceVariant, FloatingToolbar,
     FloatingToolbarContainer, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons, InlineCode,
     InputChip, Item, ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd,
     LinearProgress, MaterialShape, NoticeActions, NoticeCard, NoticeStack, ProgressSize, ProgressThickness,
-    ProgressVariant, SegmentedButton, SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton,
-    SkeletonVariant, Slider, SliderSize, StandardButtonGroup, StorageBar, SuggestionChip, Switch, SwitchItem,
-    TextMarquee, Theme, ToolbarVariant, VerticalSeparator
+    ProgressVariant, RadioCard, RadioGroup, RadioOption, SegmentedButton, SegmentedButtonVariant, Separator,
+    SeriesTone, Shape, Skeleton, SkeletonVariant, Slider, SliderSize, StandardButtonGroup, StorageBar,
+    SuggestionChip, Switch, SwitchItem, TextMarquee, Theme, ToolbarVariant, VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -106,6 +106,7 @@ export component Specimens inherits Window {
     in property <string> canvas: "canvas";
     in property <bool> enabled: true;
     in property <string> text;
+    out property <[RadioOption]> radio-options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
     callback changed(value: float);
     callback released(value: float);
     callback toggled;
@@ -690,6 +691,74 @@ export component Specimens inherits Window {
             FloatingToolbar { items: [{ text: "Sort" }]; }
             IconButton { label: "Apply"; icon: Icons.check; kind: ButtonKind.fab; size: ButtonSize.small; }
         }
+        if specimen == "checkbox-on": Checkbox {
+            x: 0px;
+            y: 0px;
+            width: 20px;
+            height: 20px;
+            label: "Checkbox";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "checkbox-off": Checkbox {
+            x: 0px;
+            y: 0px;
+            width: 20px;
+            height: 20px;
+            label: "Checkbox";
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "checkbox-text": Checkbox {
+            x: 0px;
+            y: 0px;
+            text: "Apply";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "radio-group": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                label: "Radio group";
+                options: root.radio-options;
+                selected: 1;
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "radio-group-horizontal": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                options: root.radio-options;
+                selected: 1;
+                horizontal: true;
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "radio-cards": VerticalLayout {
+            y: 0px;
+            height: self.preferred-height;
+            spacing: 8px;
+            RadioCard {
+                icon: Icons.check;
+                title: "Apply";
+                description: "Core";
+                checked: true;
+                enabled: root.enabled;
+                clicked => { root.changed(0); }
+            }
+            RadioCard {
+                title: "Run";
+                enabled: root.enabled;
+                clicked => { root.changed(1); }
+                Block { }
+            }
+        }
 
         // The rest is not on the web, but for other tests.
         if specimen == "wrapped": Plate {
@@ -752,6 +821,21 @@ export component Specimens inherits Window {
             clicked => { root.toggled(); }
             removed => { root.opened(); }
         }
+        if specimen == "radio-group-gap": RadioGroup {
+            options: [{ text: "Apply" }, { text: "Run", disabled: true }, { text: "Sort", disabled: !root.enabled }];
+            selected: 0;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "radio-group-cards": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                cards: true;
+                options: [{ text: "Apply", description: root.text }, { text: "Run", icon: Icons.check }, { text: "Sort" }];
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
         if specimen == "late-groups": VerticalLayout {
             property <[ButtonOption]> options: [{ text: "Apply", disabled: true }, { text: "Run" }];
 
@@ -759,6 +843,11 @@ export component Specimens inherits Window {
 
             ConnectedButtonGroup { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
             SegmentedButton { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
+        }
+        if specimen == "late-radio-group": RadioGroup {
+            options: [{ text: "Apply", disabled: true }, { text: "Run" }];
+            enabled: root.late;
+            picked(index) => { root.changed(index); }
         }
         if specimen == "spinning": MaterialShape { spinning: root.spinning; }
     }

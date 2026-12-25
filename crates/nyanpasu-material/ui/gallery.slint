@@ -12,6 +12,7 @@ import { Breadcrumb } from "breadcrumb.slint";
 import { Button, IconButton } from "button.slint";
 import { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
 import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
+import { Checkbox } from "checkbox.slint";
 import { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
 import { CodeBlock, InlineCode } from "code-block.slint";
 import { CopyButton } from "copy-button.slint";
@@ -24,6 +25,7 @@ import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
 import { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
+import { RadioGroup } from "radio-group.slint";
 import { Segmented } from "segmented.slint";
 import { SegmentedButton } from "segmented-button.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
@@ -284,6 +286,27 @@ export component Gallery inherits Window {
                     }
                 }
                 NoticeCard { tone: AlertTone.success; icon: Icons.check; title: "Saved"; LinearProgress { value: 0.6; label: "Progress"; } }
+            }
+
+            HorizontalLayout {
+                spacing: 24px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Checkbox { text: "Checkbox"; checked: true; surface: root.background; }
+                Checkbox { text: "复选框"; surface: root.background; }
+                Checkbox { text: "Disabled"; checked: true; enabled: false; surface: root.background; }
+            }
+
+            RadioGroup { label: "Radio"; horizontal: true; options: [{ text: "Rule" }, { text: "全局" }, { text: "Direct", disabled: true }]; selected: 0; surface: root.background; }
+
+            RadioGroup {
+                label: "Cards";
+                cards: true;
+                options: [
+                    { text: "TUN 模式", description: "Takes the traffic of every program.", icon: Icons.settings-ethernet },
+                    { text: "System proxy", description: "For programs that ask the system.", icon: Icons.network-ping },
+                ];
+                selected: 1;
             }
         }
     }

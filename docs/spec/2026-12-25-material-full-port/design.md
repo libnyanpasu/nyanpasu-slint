@@ -267,7 +267,7 @@ feature 名从批次 0 起就固定，组件改名（§4.6）不影响 feature �
 | `Dialog`、`Tooltip`、`RadioGroup` | 不导出 | `No exported type called 'Tooltip' found in "@nyanpasu-material"` |
 | 枚举、结构体 | 不占位，始终导出 | — |
 
-`Dialog`、`Tooltip`、`RadioGroup` 与 Slint 的内置元素同名。实测用 `struct` 占位时，`Tooltip { … }` 会绕过占位，直接用上内置的 `Tooltip`；用空 `global` 占位虽然报错，但是 `Cannot create an instance of a global component`，不含提示。不导出能在 `import` 那一行就拦住，该开哪个 feature 写在组件文档里。测试用编译器的 `lookup_element` 查每个导出名，新组件重名时会失败；`Tab`、`MenuItem` 这类只能放在特定父元素里的名字也查得出来。
+`Dialog`、`Tooltip` 与 Slint 的内置元素同名（`RadioGroup` 在 1.19.0 是编译器内部元素，不会顶掉占位）。实测用 `struct` 占位时，`Tooltip { … }` 会绕过占位，直接用上内置的 `Tooltip`；用空 `global` 占位虽然报错，但是 `Cannot create an instance of a global component`，不含提示。不导出能在 `import` 那一行就拦住，该开哪个 feature 写在组件文档里。测试用编译器的 `lookup_element` 查每个导出名，新组件重名时会失败；`Tab`、`MenuItem` 这类只能放在特定父元素里的名字也查得出来。
 
 枚举和结构体没有合适的占位：换成 `struct` 能通过编译，换成 `component` 则报 `'ButtonKind' is not a valid type`，看不出和 feature 有关。它们不产生代码，所以集中放在始终复制的 `types.slint` 里。用到枚举就一定会用到对应组件，提示在那里给出。
 

@@ -17,6 +17,7 @@ together with the changes that bring it in line.
 | `Button`, `IconButton` | `button` | `button` | yes |
 | `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
+| `Checkbox` | `checkbox` | `checkbox` | yes |
 | `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
 | `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
 | `CopyButton` | `copy-button` | `copy-button` | yes |
@@ -29,6 +30,7 @@ together with the changes that bring it in line.
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
 | `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
+| `RadioGroup`, `RadioCard` | `radio-group` | `radio-group` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
@@ -413,6 +415,50 @@ MaterialShape { width: 48px; height: 48px; fill: Theme.colors.primary-container;
 
 It stands behind what is inside it, and does not cut it off as on the web. It morphs between its
 forms, gains speed when it starts to spin, and coasts to where it looks as at rest.
+
+## Checkbox
+
+```slint
+import { Checkbox } from "@nyanpasu-material";
+
+Checkbox { text: "Do not ask again"; checked <=> root.silent; }
+```
+
+Selects one thing, or agrees to something. For what takes effect at once use a `Switch`. A click on
+the `text` counts as well; without it, give the checkbox a `label` for screen readers. Space toggles
+it, and Return is left to the button of a dialog.
+
+The keyboard shows a ring around the focused checkbox. The web means to, but its `outline-none`
+hides it. When it is disabled it fades into `surface`, see [design.md](design.md).
+
+## RadioGroup and RadioCard
+
+```slint
+import { Icons, RadioGroup } from "@nyanpasu-material";
+
+RadioGroup {
+    label: "Mode";
+    cards: true;
+    options: [
+        { text: "Rule", description: "Decides by the rules.", icon: Icons.tune },
+        { text: "Direct", description: "Uses no proxy." },
+    ];
+    selected <=> root.mode;
+}
+```
+
+One of a few options, all of them in sight. Tab goes to the one that is on, the arrow keys pick the
+next one that is not disabled, and `picked` reports it. `horizontal` puts the options side by side,
+with 24px between them: the 8px of the web are less than there is between a circle and its text.
+`cards` shows each option as a `RadioCard`.
+
+A `RadioCard` on its own is for cards with more inside. Whatever that is stands before the circle.
+Set `checked` yourself; Tab stops at every such card. What an application puts into a card does not
+fade with it. It has to do so itself.
+
+The keyboard shows a ring around the focused option. The web means to, but its `outline-none` hides
+it. The keyboard shows a ring around the focused card. The web means to, but its `outline-none` hides
+it. The text of a disabled option fades here; the web leaves it to the page.
 
 ## Switch
 

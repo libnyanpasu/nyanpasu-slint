@@ -25,6 +25,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  Checkbox,
   ChipGroup,
   CircularProgress,
   CodeBlock,
@@ -57,10 +58,14 @@ import {
   ItemTitle,
   ItemValue,
   Kbd,
+  Label,
   LinearProgress,
   MaterialShape,
   NoticeCard,
   NoticeStack,
+  RadioCard,
+  RadioGroup,
+  RadioGroupItem,
   SegmentedButton,
   SegmentedButtonItem,
   Separator,
@@ -796,5 +801,50 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         <CheckRounded className="size-6" />
       </Button>
     </FloatingToolbarContainer>
+  ),
+  'checkbox-on': (props) => <Checkbox defaultChecked {...props} />,
+  'checkbox-off': (props) => <Checkbox {...props} />,
+  'checkbox-text': () => (
+    <div id="plate" className="flex items-center gap-3">
+      <Checkbox defaultChecked />
+      <Label>Apply</Label>
+    </div>
+  ),
+  'radio-group': (props) => (
+    <RadioGroup defaultValue="Run" className="w-full" {...props}>
+      {(['Apply', 'Run', 'Sort'] as const).map((name) => (
+        <div key={name} className="flex min-h-10 items-center gap-3">
+          <RadioGroupItem value={name} />
+          <Label className={props.disabled ? 'opacity-38' : undefined}>
+            {name}
+          </Label>
+        </div>
+      ))}
+    </RadioGroup>
+  ),
+  'radio-group-horizontal': () => (
+    <RadioGroup
+      defaultValue="Run"
+      orientation="horizontal"
+      className="w-full gap-x-6"
+    >
+      {(['Apply', 'Run', 'Sort'] as const).map((name) => (
+        <div key={name} className="flex min-h-10 items-center gap-3">
+          <RadioGroupItem value={name} />
+          <Label>{name}</Label>
+        </div>
+      ))}
+    </RadioGroup>
+  ),
+  'radio-cards': (props) => (
+    <RadioGroup defaultValue="Apply" className="w-full" {...props}>
+      <RadioCard
+        value="Apply"
+        icon={<CheckRounded className="size-5" />}
+        title="Apply"
+        description="Core"
+      />
+      <RadioCard value="Run" title="Run" trailing={<Block />} />
+    </RadioGroup>
   ),
 }
