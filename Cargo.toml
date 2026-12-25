@@ -22,3 +22,4 @@ slint-build = { version = '=1.19.0', default-features = false, features = [
   'compat-1-18',
 ] }
 windows-sys = '0.61'
+nyanpasu-color = { path = 'crates/nyanpasu-color' }

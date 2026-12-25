@@ -36,3 +36,17 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --all-features
+
+  color-vectors:
+    name: Color vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: oracle/package.json
+      - run: pnpm install --frozen-lockfile
+        working-directory: oracle
+      - run: pnpm run generate
+        working-directory: oracle
+      - run: git diff --exit-code -- crates
