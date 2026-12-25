@@ -26,6 +26,7 @@ default = [
 full = [
   'actions',
   'expressive',
+  'inputs',
   'surfaces',
   'inter',
   'menu',
@@ -40,11 +41,13 @@ progress = []
 segmented = []
 status-icon = []
 step-mark = []
+switch = []
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
 actions = ['button', 'segmented', 'toggle-tile']
 expressive = ['progress']
+inputs = ['switch']
 surfaces = ['status-icon', 'step-mark']
 
 # Windows that cascade like the menus of the system.

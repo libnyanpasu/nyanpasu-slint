@@ -30,7 +30,7 @@ mod tests {
     };
 
     #[test]
-    fn it_renders_in_both_modes() {
+    fn it_renders_in_both_modes_and_scales() {
         install_headless_platform();
         for (mode, name) in [
             (AppearanceMode::Light, "light"),
@@ -41,7 +41,10 @@ mod tests {
                 ..Default::default()
             });
             let gallery = Gallery::new(&theme).unwrap();
-            Snapshot::take(gallery.window(), (560.0, 400.0), 1.5).save(&format!("gallery-{name}"));
+            for scale in [1.0, 1.5, 2.0] {
+                Snapshot::take(gallery.window(), (560.0, 460.0), scale)
+                    .save(&format!("gallery-{name}-{scale}"));
+            }
         }
     }
 }
