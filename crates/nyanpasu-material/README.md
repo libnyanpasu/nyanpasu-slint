@@ -42,8 +42,20 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 What this saves is compile time. Slint already leaves out the components a window does not use, and
 the linker the windows an application does not open, so the size of the application only changes with
-`inter`, by about 470 KB. Features add up over the whole build: another crate that enables one
+`inter`, by about 560 KB. Features add up over the whole build: another crate that enables one
 enables it for you.
+
+An application with one window, on 8 cores under Linux:
+
+| Features | Its window | Compile this crate and the application | Release build |
+| --- | --- | --- | --- |
+| `switch` | a `Switch` | 2.5 s | 12.90 MB |
+| `full` | a `Switch` | 5.9 s | 13.47 MB |
+| `default`, `ripple` | a `Button` | 6.0 s | 12.58 MB |
+
+The time is of a debug build whose other dependencies are compiled. The release build is stripped,
+with `lto = true`, `opt-level = "s"` and `codegen-units = 1`; it takes 74 to 81 s with each, so
+the choice hardly matters there.
 
 ## Use
 

@@ -55,7 +55,7 @@ surfaces = ['status-icon', 'step-mark']
 menu = ['segmented', 'toggle-tile']
 # A message window at the bottom of the screen.
 toast = []
-# The bundled Inter, about 470 KB. Without it text is in the system's font.
+# The bundled Inter, about 560 KB. Without it text is in the system's font.
 inter = []
 # The Material 3 Expressive ripple on pressed surfaces. Without it a press only
 # tints the surface.
