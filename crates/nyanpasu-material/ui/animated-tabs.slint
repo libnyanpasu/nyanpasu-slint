@@ -1,0 +1,217 @@
+import { Brightness, Motion, Theme } from "theme.slint";
+import { ButtonOption, TabsSize, TabsVariant } from "types.slint";
+import { Pressable } from "pressable.slint";
+
+// Moves between a few pages. The arrow keys go to the next one.
+export component AnimatedTabs inherits Rectangle {
+    in property <[ButtonOption]> tabs;
+    in-out property <int> selected: -1;
+    in property <TabsVariant> variant;
+    in property <TabsSize> size: TabsSize.medium;
+    // For screen readers.
+    in property <string> label;
+    // `selected` has changed.
+    callback picked(index: int);
+
+    property <bool> segment: variant == TabsVariant.segment;
+    // The one that Tab goes to, and the way the last key went, for passing
+    // those that are disabled.
+    property <int> current: max(0, selected);
+    property <int> step: 1;
+    property <bool> moves;
+    property <int> passed;
+    // Where the indicator is. It does not slide to the place it starts at.
+    property <length> mark-x;
+    property <length> mark-width;
+    property <bool> placed;
+
+    function pick(index: int) {
+        if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+        current = index;
+    }
+
+    function move(to: int, by: int) {
+        step = by;
+        moves = true;
+        passed = 0;
+        if (to == current) {
+            moves = false;
+        }
+        current = mod(to, tabs.length);
+    }
+
+    // Goes on from one that is disabled, unless they all are.
+    function skip(from: int) {
+        passed += 1;
+        if (passed < tabs.length) {
+            current = mod(from + step, tabs.length);
+        } else {
+            moves = false;
+        }
+    }
+
+    changed selected => {
+        passed = 0;
+        current = max(0, selected);
+    }
+
+    height: size == TabsSize.small ? 36px : size == TabsSize.large ? 52px : 44px;
+    vertical-stretch: 0;
+    border-radius: self.height / 2;
+    background: segment ? Theme.colors.surface-container : Theme.colors.surface-container-high;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    if root.selected >= 0 && !root.segment: mark := Rectangle {
+        x: root.mark-x;
+        width: root.mark-width;
+        height: root.height;
+        border-radius: self.height / 2;
+        background: Theme.colors.secondary-container;
+        animate x, width { duration: !root.placed ? 0ms : Motion.unless-reduced(350ms); easing: spring(0.15); }
+    }
+
+    // The ends of the bar cut it.
+    if root.selected >= 0 && root.segment: Rectangle {
+        x: 1px;
+        y: 1px;
+        width: root.width - 2px;
+        height: root.height - 2px;
+        border-radius: self.height / 2;
+        clip: true;
+
+        Rectangle {
+            x: root.mark-x - 1px;
+            width: root.mark-width;
+            background: Theme.colors.secondary-container;
+            animate x, width { duration: !root.placed ? 0ms : Motion.unless-reduced(350ms); easing: spring(0.15); }
+        }
+    }
+
+    HorizontalLayout {
+        // The border.
+        padding: root.segment ? 1px : 0px;
+
+        for tab[index] in root.tabs: item := Pressable {
+            property <bool> on: root.selected == index;
+            property <bool> is-current: root.current == index;
+            property <bool> is-last: index == root.tabs.length - 1;
+            property <length> left-radius: !root.segment || index == 0 ? self.height / 2 : 0px;
+            property <length> right-radius: !root.segment || is-last ? self.height / 2 : 0px;
+            property <color> foreground: !self.enabled ? Theme.colors.on-surface.with-alpha(38%)
+                : on ? Brightness.under(Theme.colors.on-secondary-container, root.segment && self.hovered)
+                : root.segment ? Theme.colors.on-surface
+                : Theme.colors.on-surface-variant;
+            animate foreground { duration: Motion.unless-reduced(200ms); easing: Motion.standard; }
+
+            function pass() {
+                if (is-current) {
+                    if (tab.disabled) {
+                        root.skip(index);
+                    } else {
+                        root.passed = 0;
+                        if (root.moves) {
+                            root.moves = false;
+                            self.take-focus();
+                            root.pick(index);
+                        }
+                    }
+                }
+            }
+
+            function place() {
+                if (on && self.width > 0px) {
+                    root.mark-x = self.x;
+                    root.mark-width = self.width;
+                }
+            }
+
+            init => { self.pass(); self.place(); }
+            changed is-current => { self.pass(); }
+            changed on => { root.placed = true; self.place(); }
+            changed x => { self.place(); }
+            changed width => { self.place(); }
+
+            enabled: !tab.disabled;
+            tab-stop: is-current;
+            ring-inset: root.segment;
+            tint: foreground;
+            horizontal-stretch: 1;
+            top-left-radius: left-radius;
+            bottom-left-radius: left-radius;
+            top-right-radius: right-radius;
+            bottom-right-radius: right-radius;
+            background: root.segment && self.hovered ? (on ? Brightness.under(Theme.colors.secondary-container, true) : Theme.colors.on-surface.with-alpha(8%))
+                : !root.segment && self.focus-visible ? Theme.colors.on-surface.with-alpha(10%)
+                : transparent;
+            animate background { duration: Motion.short; easing: Motion.standard; }
+            clicked => { root.pick(index); }
+            key-pressed(event) => {
+                if (event.text == Key.LeftArrow) {
+                    root.move(index - 1, -1);
+                } else if (event.text == Key.RightArrow) {
+                    root.move(index + 1, 1);
+                } else if (event.text == Key.Home) {
+                    root.move(0, 1);
+                } else if (event.text == Key.End) {
+                    root.move(root.tabs.length - 1, -1);
+                } else {
+                    return reject;
+                }
+                accept
+            }
+
+            accessible-role: AccessibleRole.tab;
+            accessible-label: tab.text == "" ? tab.label : tab.text;
+            accessible-enabled: item.enabled;
+            accessible-item-selected: item.on;
+            accessible-item-index: index;
+            accessible-item-count: root.tabs.length;
+            accessible-action-default => {
+                if (item.enabled) {
+                    root.pick(index);
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: root.segment ? 12px : 16px;
+                padding-right: self.padding-left + (root.segment && !item.is-last ? 1px : 0px);
+                spacing: 8px;
+                alignment: center;
+                cross-axis-alignment: center;
+
+                if tab.icon.width > 0: Image {
+                    width: 20px;
+                    height: 20px;
+                    source: tab.icon;
+                    colorize: item.foreground;
+                    accessible-role: none;
+                }
+
+                if tab.text != "": Text {
+                    text: tab.text;
+                    color: item.foreground;
+                    font-size: root.size == TabsSize.small ? 12px : root.size == TabsSize.large ? 16px : 14px;
+                    font-weight: 500;
+                    accessible-role: none;
+                }
+            }
+
+            if root.segment && !item.is-last: Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                background: Theme.colors.outline-variant;
+            }
+        }
+    }
+
+    // Above the tabs, which reach to the edge.
+    if root.segment: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 1px;
+        border-color: Theme.colors.outline-variant;
+    }
+}

@@ -13,7 +13,10 @@ together with the changes that bring it in line.
 | `Accordion`, `AccordionItem` | `accordion` | `accordion` | yes |
 | `ActionSwapText`, `ActionSwap` | `action-swap-text` | `action-swap-text` | yes |
 | `Alert` | `alert` | `alert` | yes |
+| `AnimatedTabs` | `animated-tabs` | `animated-tabs` | yes |
+| `AppBar` | `app-bar` | `app-bar` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
+| `BottomNavigation` | `bottom-navigation` | `bottom-navigation` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
 | `Button`, `IconButton` | `button` | `button` | yes |
 | `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
@@ -32,6 +35,8 @@ together with the changes that bring it in line.
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
+| `NavigationList`, `NavigationListGroup`, `NavigationListItem` | `navigation-list` | `navigation-list` | yes |
+| `NavigationSidebar` | `navigation-sidebar` | `navigation-sidebar` | yes |
 | `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
 | `NumberStepper` | `number-stepper` | `number-stepper` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
@@ -44,6 +49,7 @@ together with the changes that bring it in line.
 | `Sidebar` | `sidebar` | `sidebar` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
+| `SliderSidebar`, `SliderSidebarLabel`, `SliderSidebarToggle` | `slider-sidebar` | `slider-sidebar` | yes |
 | `StatusIcon` | `status-icon` | none | *not compared* |
 | `StepMark` | `step-mark` | none | none to compare with |
 | `StorageBar` | `storage-bar` | `storage-bar` | yes |
@@ -381,19 +387,138 @@ Breadcrumb {
 The last of the `items` is the page itself. A `collapsed` one shows three dots, and a screen reader
 says its text. The steps wrap if they do not fit.
 
-## Sidebar
+## AnimatedTabs
 
 ```slint
-import { Sidebar } from "@nyanpasu-material";
+import { AnimatedTabs, TabsVariant } from "@nyanpasu-material";
+
+AnimatedTabs {
+    tabs: [{ text: "Overview" }, { text: "Rules" }, { text: "Logs", disabled: true }];
+    selected <=> root.page;
+}
+```
+
+Moves between a few pages of the same rank; the page below follows `selected`. It is the `pill` by
+default, or a `segment` with lines between the tabs. The arrow keys, Home and End go to a tab and
+show it at once, unlike those of a `SegmentedButton`, which only move the focus.
+
+The tabs are as wide as their texts and share what room there is beyond that. Those of the web are
+all as wide as the widest.
+
+Differences:
+
+- The gap inside the focus ring shows what is behind it. The web leaves it white in both modes,
+  because the class names no offset color.
+- The focus ring lies inside the tab. The web's lies around it, where the bar cuts most of it off.
+  This is so for a `segment`.
+
+## AppBar
+
+```slint
+import { AppBar, AppBarVariant, IconButton, Icons } from "@nyanpasu-material";
+
+VerticalLayout {
+    AppBar {
+        variant: AppBarVariant.medium;
+        title: "Profiles";
+        scrolled: list.past-header;
+        IconButton { icon: Icons.add; label: "Add"; }
+    }
+    list := ScrollArea { /* … */ }
+}
+```
+
+What a page is called and what can be done with it. What is inside are the actions. With a
+`leading-icon` there is a button before the title. `medium` and `large` have the title a second time
+and larger, below, until the page is `scrolled`; `expanded-title` makes that another text.
+
+Set `window-width` if the bar is not as wide as its window: the edges are wider from 900px on.
+
+`glass` is what the web shows to those who asked for less transparency, as with a `FloatingSurface`:
+an opaque bar with a line below it.
+
+## NavigationSidebar and BottomNavigation
+
+```slint
+import { BottomNavigation, Destination, NavigationSidebar } from "@nyanpasu-material";
+
+NavigationSidebar {
+    items: [{ text: "Proxies", icon: root.proxies }, { text: "Rules", icon: root.rules }];
+    selected <=> root.page;
+    open <=> root.sidebar-open;
+    toggle-text: "Collapse";
+}
+BottomNavigation { items: root.places; selected <=> root.page; }
+```
+
+The places that an application consists of, as a rail that can open, or for a narrow window along
+its bottom. Both take the same `Destination`s. An `active-icon` replaces the icon of the selected
+one. Only `BottomNavigation` shows the `badge`, a short text, and the `dot`. Write "99+" yourself for
+more than that.
+
+Without a `toggle-text` the sidebar has no button at its bottom. `floats` lets it lie above the page
+while it is open, for a window without the room; put it after the page then.
+
+Differences:
+
+- The keyboard shows a ring around the focused place. The web means to, but its `outline-none` hides
+  it. This is so for `BottomNavigation`.
+- The rail does not add the free space at the bottom of a phone, which windows do not have.
+
+## NavigationList
+
+```slint
+import { GroupPosition, Icons, NavigationColor, NavigationList, NavigationListGroup, NavigationListItem } from "@nyanpasu-material";
+
+NavigationList {
+    NavigationListGroup {
+        label: "Profiles";
+        action-icon: Icons.add;
+        action-label: "Add";
+        action => { root.add(); }
+
+        for profile[index] in root.profiles: NavigationListItem {
+            position: root.profiles.length == 1 ? GroupPosition.only
+                : index == 0 ? GroupPosition.first
+                : index == root.profiles.length - 1 ? GroupPosition.last
+                : GroupPosition.middle;
+            headline: profile.name;
+            supporting: profile.updated;
+            icon: Icons.tune;
+            color-name: NavigationColor.blue;
+            active: root.current == index;
+            clicked => { root.open(index); }
+        }
+    }
+}
+```
+
+The pane that leads to the pages of a section. A `Badge` or the like inside an item stands at its
+end. `picture` replaces the icon by an image that keeps its colors. The `supporting` text moves if it
+does not fit. A disabled item looks like any other, as on the web. Items cannot be dragged yet.
+
+## Sidebar and SliderSidebar
+
+```slint
+import { Sidebar, SliderSidebar, SliderSidebarLabel, SliderSidebarToggle } from "@nyanpasu-material";
 
 HorizontalLayout {
-    pane := Sidebar { window-width: root.width; /* … */ }
+    pane := Sidebar { window-width: root.width; NavigationList { /* … */ } }
     /* the page; without the pane if `pane.collapsed` */
 }
 ```
 
 A `Sidebar` is a pane that scrolls on its own. It takes 36% of a window below 900px, within 232px and
 288px, and `wide-width` above. Below 600px it is `collapsed`: show either the pane or its page.
+
+A `SliderSidebar` is `open-width` wide while it is `open` and `closed-width` otherwise. What is in it
+is up to you; a `SliderSidebarLabel` makes room when it closes, and a `SliderSidebarToggle` opens
+and closes it. `NavigationSidebar` is made of it.
+
+Differences:
+
+- The keyboard shows a ring around the focused button. The web means to, but its
+  `focus:outline-hidden` hides it.
 
 ## ScrollArea
 

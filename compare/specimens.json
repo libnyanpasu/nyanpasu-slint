@@ -1346,6 +1346,167 @@
     "root": "[data-slot=collapsible]"
   },
   {
+    "id": "animated-tabs",
+    "size": [262, 60],
+    "states": ["default", "focused"],
+    "root": "[data-slot=animated-tabs-container]",
+    "differences": [
+      {
+        "reason": "The gap inside the focus ring shows what is behind it. The web leaves it white in both modes, because the class names no offset color.",
+        "states": ["focused"],
+        "areas": [[84, 2, 94, 56]],
+        "share": 0.2
+      }
+    ]
+  },
+  {
+    "id": "animated-tabs-small",
+    "size": [238, 52],
+    "root": "[data-slot=animated-tabs-container]"
+  },
+  {
+    "id": "animated-tabs-large",
+    "size": [280, 68],
+    "root": "[data-slot=animated-tabs-container]"
+  },
+  {
+    "id": "animated-tabs-segment",
+    "size": [252, 60],
+    "states": ["default", "hovered", "focused"],
+    "pointer": [40, 30],
+    "root": "[data-slot=animated-tabs-container]",
+    "differences": [
+      {
+        "reason": "The focus ring lies inside the tab. The web's lies around it, where the bar cuts most of it off.",
+        "states": ["focused"],
+        "areas": [[82, 8, 88, 44]],
+        "share": 0.25
+      }
+    ]
+  },
+  {
+    "id": "animated-tabs-selected",
+    "size": [252, 60],
+    "states": ["hovered"],
+    "pointer": [40, 30],
+    "root": "[data-slot=animated-tabs-container]"
+  },
+  {
+    "id": "bottom-navigation",
+    "size": [416, 96],
+    "states": ["default", "hovered", "focused"],
+    "pointer": [60, 40],
+    "root": "[data-slot=bottom-navigation-bar]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused place. The web means to, but its `outline-none` hides it.",
+        "states": ["focused"],
+        "areas": [[16, 14, 93, 68]],
+        "share": 0.12
+      }
+    ]
+  },
+  {
+    "id": "navigation-list",
+    "size": [316, 276],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [160, 90],
+    "root": "[data-slot=navigation-list]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[20, 60, 28, 28], [268, 60, 28, 28], [20, 126, 28, 28], [268, 126, 28, 28], [20, 162, 28, 28], [268, 162, 28, 28], [20, 228, 28, 28], [268, 228, 28, 28]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "navigation-list-item",
+    "size": [296, 80],
+    "states": ["default", "hovered", "focused"],
+    "root": "[data-slot=navigation-list-item]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "states": ["hovered", "focused"],
+        "areas": [[8, 8, 28, 28], [260, 8, 28, 28], [8, 44, 28, 28], [260, 44, 28, 28]],
+        "share": 0.15
+      }
+    ]
+  },
+  {
+    "id": "navigation-sidebar",
+    "size": [216, 316],
+    "states": ["default", "hovered", "focused"],
+    "pointer": [100, 90],
+    "root": "[data-slot=navigation-sidebar]",
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "modes": ["dark"],
+        "areas": [[16, 16, 16, 16], [184, 16, 16, 16], [16, 44, 16, 16], [184, 44, 16, 16], [16, 68, 16, 16], [184, 68, 16, 16], [16, 96, 16, 16], [184, 96, 16, 16], [16, 256, 16, 16], [184, 256, 16, 16], [16, 284, 16, 16], [184, 284, 16, 16]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "navigation-sidebar-closed",
+    "size": [104, 316],
+    "states": ["default", "hovered", "focused"],
+    "pointer": [52, 116],
+    "root": "[data-slot=navigation-sidebar]"
+  },
+  {
+    "id": "slider-sidebar-toggle",
+    "size": [64, 64],
+    "states": ["default", "hovered", "focused"],
+    "root": "[data-slot=button]",
+    "differences": [
+      {
+        "reason": "The keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden` hides it.",
+        "states": ["focused"],
+        "areas": [[2, 2, 60, 60]],
+        "share": 0.15
+      }
+    ]
+  },
+  {
+    "id": "slider-sidebar",
+    "size": [312, 116],
+    "root": "#plate"
+  },
+  {
+    "id": "app-bar",
+    "size": [416, 81],
+    "root": "[data-slot=app-bar]"
+  },
+  {
+    "id": "app-bar-scrolled",
+    "size": [416, 81],
+    "root": "[data-slot=app-bar]"
+  },
+  {
+    "id": "app-bar-glass",
+    "size": [416, 81],
+    "contrast": true,
+    "root": "[data-slot=app-bar]"
+  },
+  {
+    "id": "app-bar-medium",
+    "size": [416, 137],
+    "root": "[data-slot=app-bar]"
+  },
+  {
+    "id": "app-bar-large",
+    "size": [416, 161],
+    "root": "[data-slot=app-bar]"
+  },
+  {
+    "id": "app-bar-large-scrolled",
+    "size": [416, 81],
+    "root": "[data-slot=app-bar]"
+  },
+  {
     "id": "scroll-area-fade",
     "size": [216, 116],
     "root": "[data-slot=scroll-area]"

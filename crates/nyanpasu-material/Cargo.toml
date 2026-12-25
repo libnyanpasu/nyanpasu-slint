@@ -41,7 +41,10 @@ full = [
 accordion = ['collapsible']
 action-swap-text = []
 alert = []
+animated-tabs = []
+app-bar = ['button']
 badge = []
+bottom-navigation = []
 breadcrumb = []
 button = ['progress']
 button-group = ['button']
@@ -60,6 +63,8 @@ input = []
 item-group = ['switch']
 kbd = []
 material-shape = ['slint/software-renderer-path']
+navigation-list = ['button', 'material-shape', 'text-marquee']
+navigation-sidebar = ['slider-sidebar']
 notice-card = ['badge', 'button']
 number-stepper = ['button']
 progress = ['slint/software-renderer-path']
@@ -72,6 +77,7 @@ separator = []
 sidebar = ['scroll-area']
 skeleton = []
 slider = []
+slider-sidebar = ['button']
 status-icon = []
 step-mark = []
 storage-bar = []
@@ -105,11 +111,17 @@ inputs = [
 ]
 navigation = [
   'accordion',
+  'animated-tabs',
+  'app-bar',
+  'bottom-navigation',
   'breadcrumb',
   'collapsible',
+  'navigation-list',
+  'navigation-sidebar',
   'scroll-area',
   'separator',
   'sidebar',
+  'slider-sidebar',
 ]
 overlays = ['alert', 'notice-card']
 surfaces = [

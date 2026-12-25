@@ -32,7 +32,7 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 | Feature | What it adds |
 | --- | --- |
-| `accordion`, `action-swap-text`, `alert`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `chip`, `code-block`, `collapsible`, `copy-button`, `empty-state`, `field`, `floating-toolbar`, `glass-surface`, `highlight-text`, `input`, `item-group`, `kbd`, `material-shape`, `notice-card`, `number-stepper`, `progress`, `radio-group`, `scroll-area`, `search-field`, `segmented`, `segmented-button`, `separator`, `sidebar`, `skeleton`, `slider`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
+| `accordion`, `action-swap-text`, `alert`, `animated-tabs`, `app-bar`, `badge`, `bottom-navigation`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `chip`, `code-block`, `collapsible`, `copy-button`, `empty-state`, `field`, `floating-toolbar`, `glass-surface`, `highlight-text`, `input`, `item-group`, `kbd`, `material-shape`, `navigation-list`, `navigation-sidebar`, `notice-card`, `number-stepper`, `progress`, `radio-group`, `scroll-area`, `search-field`, `segmented`, `segmented-button`, `separator`, `sidebar`, `skeleton`, `slider`, `slider-sidebar`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
 | `actions`, `expressive`, `inputs`, `navigation`, `overlays`, `surfaces` | The components of one group. |
 | `menu`, `toast` | The module of that name and its windows. |
 | `inter` | The bundled Inter. Without it text is in the system's font. |

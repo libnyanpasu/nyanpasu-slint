@@ -1,0 +1,147 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { Destination } from "types.slint";
+import { Pressable } from "pressable.slint";
+
+// Three to five places to go to, at the bottom of a narrow window.
+export component BottomNavigation inherits Rectangle {
+    in property <[Destination]> items;
+    in-out property <int> selected: -1;
+    // For screen readers.
+    in property <string> label;
+    // `selected` has changed.
+    callback picked(index: int);
+
+    // Where the pill is. It does not slide to the place it starts at.
+    property <length> pill-x;
+    property <bool> placed;
+
+    function pick(index: int) {
+        if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+    }
+
+    height: 80px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    background: Theme.colors.surface-container;
+    accessible-role: navigation;
+    accessible-label: root.label;
+
+    if root.selected >= 0: pill := Rectangle {
+        x: root.pill-x;
+        y: 14px;
+        width: 64px;
+        height: 32px;
+        border-radius: 16px;
+        background: Theme.colors.secondary-container;
+        animate x { duration: !root.placed ? 0ms : Motion.expressive-fast-spatial; easing: Motion.expressive-fast-spatial-easing; }
+    }
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        spacing: 4px;
+
+        for item[index] in root.items: place := Pressable {
+            property <bool> on: root.selected == index;
+            property <color> foreground: on ? Theme.colors.on-surface : Theme.colors.on-surface-variant;
+            property <float> strength: self.enabled ? 1 : 0.38;
+
+            function settle() {
+                if (on && self.width > 0px) {
+                    root.pill-x = self.x + (self.width - 64px) / 2;
+                }
+            }
+
+            init => { self.settle(); }
+            changed on => { root.placed = true; self.settle(); }
+            changed x => { self.settle(); }
+            changed width => { self.settle(); }
+
+            enabled: !item.disabled;
+            preferred-width: 0px;
+            min-width: 48px;
+            horizontal-stretch: 1;
+            corner-radius: Shape.large;
+            clicked => { root.pick(index); }
+
+            accessible-role: button;
+            accessible-label: item.text;
+            accessible-description: item.badge;
+            accessible-enabled: self.enabled;
+            accessible-item-selected: self.on;
+            accessible-item-index: index;
+            accessible-item-count: root.items.length;
+            accessible-action-default => {
+                if (self.enabled) {
+                    root.pick(index);
+                }
+            }
+
+            Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: 8px;
+                width: 64px;
+                height: 32px;
+                border-radius: 16px;
+                background: place.hovered ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+                animate background { duration: Motion.short; easing: Motion.standard; }
+
+                Image {
+                    width: 24px;
+                    height: 24px;
+                    source: place.on && item.active-icon.width > 0 ? item.active-icon : item.icon;
+                    colorize: (place.on ? Theme.colors.on-secondary-container : Theme.colors.on-surface-variant).transparentize(1 - place.strength);
+                    accessible-role: none;
+                }
+
+                if item.dot && item.badge == "": Rectangle {
+                    x: parent.width - 16px - self.width;
+                    y: 4px;
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: Theme.colors.error;
+                }
+
+                if item.badge != "": Rectangle {
+                    x: parent.width - 10px - self.width;
+                    y: 2px;
+                    width: max(16px, count.preferred-width + 8px);
+                    height: 16px;
+                    border-radius: 8px;
+                    background: Theme.colors.error;
+
+                    count := Text {
+                        text: item.badge;
+                        color: Theme.colors.on-error;
+                        font-size: 11px;
+                        font-weight: 500;
+                        accessible-role: none;
+                    }
+                }
+            }
+
+            Text {
+                x: 4px;
+                y: 44px;
+                width: parent.width - 8px;
+                height: 16px;
+                text: item.text;
+                color: place.foreground.transparentize(1 - place.strength);
+                font-size: 12px;
+                font-weight: place.on ? 600 : 500;
+                letter-spacing: 0.48px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+                animate color { duration: Motion.short; easing: Motion.standard; }
+            }
+        }
+    }
+}

@@ -1,18 +1,21 @@
 import {
-    Accordion, AccordionItem, ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge,
-    BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape,
-    ButtonSize, ButtonTone, Card, CardContent, CardFooter, CardHeader, CardVariant, Checkbox, Chevron,
-    ChipGroup, ChipVariant, CircularProgress, CodeBlock, CodeBlockVariant, Collapsible, CollapsibleContent,
-    ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, Field, FieldControl, FilterChip,
-    FloatingSurface, FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup,
-    GroupPosition, HighlightText, IconButton, Icons, InlineCode, Input, InputChip, InputVariant, Item,
-    ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, Label,
-    LinearProgress, MaterialShape, NoticeActions, NoticeCard, NoticeStack, NumberStepper, NumericInput,
-    PasswordInput, Pressable, ProgressSize, ProgressThickness, ProgressVariant, RadioCard, RadioGroup,
-    RadioOption, ScrollArea, ScrollDirections, ScrollFade, SearchField, SegmentedButton,
-    SegmentedButtonVariant, Separator, SeriesTone, Shape, Sidebar, Skeleton, SkeletonVariant, Slider,
-    SliderSize, StandardButtonGroup, StepperVariant, StorageBar, SuggestionChip, Switch, SwitchItem,
-    TextMarquee, Textarea, Theme, ToolbarVariant, VerticalSeparator
+    Accordion, AccordionItem, ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AnimatedTabs,
+    AppBar, AppBarVariant, AssistChip, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant,
+    BottomNavigation, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone,
+    Card, CardContent, CardFooter, CardHeader, CardVariant, Checkbox, Chevron, ChipGroup, ChipVariant,
+    CircularProgress, CodeBlock, CodeBlockVariant, Collapsible, CollapsibleContent, ConnectedButtonGroup,
+    CopyButton, Destination, EmptyState, EmptyStateSize, Field, FieldControl, FilterChip, FloatingSurface,
+    FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup, GroupPosition,
+    HighlightText, IconButton, Icons, InlineCode, Input, InputChip, InputVariant, Item, ItemAction,
+    ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, Label, LinearProgress,
+    MaterialShape, NavigationColor, NavigationList, NavigationListGroup, NavigationListItem,
+    NavigationSidebar, NoticeActions, NoticeCard, NoticeStack, NumberStepper, NumericInput, PasswordInput,
+    Pressable, ProgressSize, ProgressThickness, ProgressVariant, RadioCard, RadioGroup, RadioOption,
+    ScrollArea, ScrollDirections, ScrollFade, SearchField, SegmentedButton, SegmentedButtonVariant,
+    Separator, SeriesTone, Shape, Sidebar, Skeleton, SkeletonVariant, Slider, SliderSidebar,
+    SliderSidebarLabel, SliderSidebarToggle, SliderSize, StandardButtonGroup, StepperVariant, StorageBar,
+    SuggestionChip, Switch, SwitchItem, TabsSize, TabsVariant, TextMarquee, Textarea, Theme, ToolbarVariant,
+    VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -117,6 +120,15 @@ export component Specimens inherits Window {
     in property <string> text;
     in-out property <string> long: "The quick brown fox jumps over the lazy dog";
     out property <[RadioOption]> radio-options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+    out property <[ButtonOption]> tab-options: [{ text: "Apply" }, { text: "Apply" }, { text: "Apply" }];
+    out property <[Destination]> places: [
+        { text: "Filter", icon: Icons.check },
+        { text: "Sort", icon: Icons.check, badge: "42" },
+        { text: "Filter", icon: Icons.check, dot: true },
+        { text: "Sort", icon: Icons.check, disabled: true },
+    ];
+    out property <[Destination]> wide-places: [{ text: "Apply", icon: Icons.check }, { text: "Run", icon: Icons.check }];
+    out property <[Destination]> rail-places: [{ text: "Filter", icon: Icons.check }, { text: "Sort", icon: Icons.check }];
     in-out property <int> section: 1;
     callback changed(value: float);
     callback written(text: string);
@@ -1055,6 +1067,237 @@ export component Specimens inherits Window {
             }
             CollapsibleContent { open: true; Bar { } }
         }
+        if specimen == "animated-tabs": AnimatedTabs {
+            y: 0px;
+            label: "Tabs";
+            tabs: root.tab-options;
+            selected: 1;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "animated-tabs-small": AnimatedTabs {
+            y: 0px;
+            size: TabsSize.small;
+            label: "Tabs";
+            tabs: root.tab-options;
+            selected: 1;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "animated-tabs-large": AnimatedTabs {
+            y: 0px;
+            size: TabsSize.large;
+            label: "Tabs";
+            tabs: root.tab-options;
+            selected: 1;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "animated-tabs-segment": AnimatedTabs {
+            y: 0px;
+            variant: TabsVariant.segment;
+            label: "Tabs";
+            tabs: root.tab-options;
+            selected: 1;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "animated-tabs-selected": AnimatedTabs {
+            y: 0px;
+            variant: TabsVariant.segment;
+            tabs: root.tab-options;
+            selected: 0;
+        }
+        if specimen == "bottom-navigation": VerticalLayout {
+            alignment: start;
+
+            BottomNavigation {
+                label: "Bottom navigation";
+                items: root.places;
+                selected: 1;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "navigation-list": VerticalLayout {
+            alignment: start;
+
+            NavigationList {
+                NavigationListGroup {
+                    label: "Apply";
+                    action-icon: Icons.check;
+                    action-label: "Add";
+                    action => { root.opened(); }
+                    NavigationListItem {
+                        position: GroupPosition.first;
+                        headline: "Run";
+                        supporting: "Filter";
+                        icon: Icons.check;
+                        color-name: NavigationColor.blue;
+                        enabled: root.enabled;
+                        clicked => { root.changed(0); }
+                        Block { }
+                    }
+                    NavigationListItem {
+                        position: GroupPosition.middle;
+                        active: true;
+                        headline: "Sort";
+                        supporting: "Filter";
+                        icon: Icons.check;
+                        color-name: NavigationColor.red;
+                        enabled: root.enabled;
+                        clicked => { root.changed(1); }
+                    }
+                    NavigationListItem {
+                        position: GroupPosition.last;
+                        headline: "Save";
+                        supporting: "Filter";
+                        icon: Icons.check;
+                        enabled: root.enabled;
+                        clicked => { root.changed(2); }
+                    }
+                }
+            }
+        }
+        if specimen == "navigation-list-item": VerticalLayout {
+            alignment: start;
+
+            NavigationListItem {
+                headline: "Run";
+                supporting: "Filter";
+                icon: Icons.check;
+                color-name: NavigationColor.green;
+                clicked => { root.changed(0); }
+            }
+        }
+        if specimen == "navigation-sidebar": HorizontalLayout {
+            alignment: start;
+            NavigationSidebar {
+                label: "Navigation";
+                items: root.wide-places;
+                selected: 0;
+                open: true;
+                toggle-text: "Save";
+                picked(index) => { root.changed(index); }
+                toggled => { root.toggled(); }
+            }
+        }
+        if specimen == "navigation-sidebar-closed": HorizontalLayout {
+            alignment: start;
+            NavigationSidebar {
+                label: "Navigation";
+                items: root.rail-places;
+                selected: 0;
+                open: false;
+                toggle-text: "Save";
+                picked(index) => { root.changed(index); }
+                toggled => { root.toggled(); }
+            }
+        }
+        if specimen == "slider-sidebar-toggle": HorizontalLayout {
+            alignment: start;
+            VerticalLayout {
+                alignment: start;
+                SliderSidebarToggle {
+                    label: "Menu";
+                    clicked => { root.toggled(); }
+                }
+            }
+        }
+        if specimen == "slider-sidebar": HorizontalLayout {
+            alignment: start;
+
+            SliderSidebar {
+                open: true;
+
+                HorizontalLayout {
+                    alignment: start;
+                    cross-axis-alignment: start;
+
+                    SliderSidebarLabel { text: "Core"; open: true; }
+                }
+            }
+        }
+        if specimen == "app-bar": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
+        if specimen == "app-bar-scrolled": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                scrolled: true;
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
+        if specimen == "app-bar-glass": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                scrolled: true;
+                surface: FloatingSurfaceVariant.glass;
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
+        if specimen == "app-bar-medium": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                variant: AppBarVariant.medium;
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
+        if specimen == "app-bar-large": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                variant: AppBarVariant.large;
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
+        if specimen == "app-bar-large-scrolled": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                variant: AppBarVariant.large;
+                scrolled: true;
+                window-width: 1000px;
+                title: "Pause";
+                leading-icon: Icons.check;
+                leading-label: "Back";
+                leading-clicked => { root.opened(); }
+                Block { }
+                Block { }
+            }
+        }
         if specimen == "scroll-area-fade": ScrollArea {
             fade: ScrollFade.vertical;
             Rectangle {
@@ -1085,6 +1328,21 @@ export component Specimens inherits Window {
             }
             Button { text: "After"; clicked => { root.changed(2); } }
         }
+        if specimen == "animated-tabs-gap": AnimatedTabs {
+            y: 0px;
+            tabs: [{ text: "Apply" }, { text: "Run", disabled: true }, { text: "Sort" }];
+            selected: 0;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "app-bar-long": VerticalLayout {
+            alignment: start;
+
+            AppBar {
+                variant: AppBarVariant.medium;
+                title: root.long;
+                scrolled: root.late;
+            }
+        }
         if specimen == "scroll-area": ScrollArea {
             Rectangle { height: 20px; }
             for index in 10: Pressable {
@@ -1097,6 +1355,23 @@ export component Specimens inherits Window {
         if specimen == "sidebar-width": HorizontalLayout {
             Sidebar { window-width: root.width; wide-width: 300px; }
             beside := Rectangle { background: Theme.colors.secondary; }
+        }
+        if specimen == "slider-sidebar-floating": HorizontalLayout {
+            slider := SliderSidebar {
+                floats: root.late;
+
+                VerticalLayout {
+                    alignment: start;
+
+                    SliderSidebarToggle { label: "Menu"; open <=> slider.open; }
+                    HorizontalLayout {
+                        alignment: start;
+
+                        SliderSidebarLabel { text: "Core"; open: slider.open; }
+                    }
+                }
+            }
+            beyond := Rectangle { background: Theme.colors.secondary; }
         }
         if specimen == "wrapped": Plate {
             VerticalLayout {

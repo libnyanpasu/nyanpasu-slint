@@ -1,9 +1,9 @@
-//! What the folding parts and the scrolling do for the pointer, the keys, a
-//! screen reader and over time.
+//! What the navigation, the folding parts and the scrolling do for the pointer,
+//! the keys, a screen reader and over time.
 
 use std::{cell::RefCell, rc::Rc};
 
-use i_slint_backend_testing::ElementHandle;
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use nyanpasu_material::AppearanceMode;
 use nyanpasu_material_compare::{Stage, bounds};
 use slint::platform::Key;
@@ -12,7 +12,7 @@ fn stage(specimen: &str, size: (f32, f32)) -> Stage {
     Stage::new(specimen, size, AppearanceMode::Light)
 }
 
-/// What the window was told, in order: an index or "toggled".
+/// What the window was told, in order: an index, "toggled" or "opened".
 fn events(stage: &Stage) -> Rc<RefCell<Vec<String>>> {
     let events = Rc::<RefCell<Vec<String>>>::default();
     let window = &stage.window;
@@ -20,6 +20,8 @@ fn events(stage: &Stage) -> Rc<RefCell<Vec<String>>> {
     window.on_changed(move |index| list.borrow_mut().push(index.to_string()));
     let list = events.clone();
     window.on_toggled(move || list.borrow_mut().push("toggled".into()));
+    let list = events.clone();
+    window.on_opened(move || list.borrow_mut().push("opened".into()));
     events
 }
 
@@ -120,6 +122,159 @@ fn what_is_folded_away_has_no_room_and_no_focus() {
     click(&stage, &fold);
     stage.settle();
     assert_near(after(), closed);
+}
+
+#[test]
+fn the_arrows_change_the_tab_and_pass_disabled_ones() {
+    let on = |stage: &Stage, name| labelled(stage, name).accessible_item_selected();
+    let gap = stage("animated-tabs-gap", (262.0, 60.0));
+    let told = events(&gap);
+    assert_eq!(
+        labelled(&gap, "Run").accessible_role(),
+        Some(AccessibleRole::Tab)
+    );
+    gap.tab();
+    for (key, to) in [
+        (Key::RightArrow, "2"),
+        (Key::RightArrow, "0"),
+        (Key::LeftArrow, "2"),
+        (Key::Home, "0"),
+        (Key::End, "2"),
+    ] {
+        gap.key(key);
+        gap.settle();
+        assert_eq!(told.take(), [to]);
+    }
+    assert_eq!(on(&gap, "Sort"), Some(true));
+    click(&gap, &labelled(&gap, "Run"));
+    gap.key(Key::End);
+    gap.settle();
+    assert_eq!(told.take(), [""; 0], "it is the last already");
+    click(&gap, &labelled(&gap, "Apply"));
+    assert_eq!(told.take(), ["0"]);
+}
+
+#[test]
+fn the_mark_slides_to_what_is_picked() {
+    for (specimen, size, mark, x) in [
+        ("animated-tabs", (262.0, 60.0), "AnimatedTabs::mark", 12.0),
+        (
+            "bottom-navigation",
+            (416.0, 96.0),
+            "BottomNavigation::pill",
+            40.0,
+        ),
+    ] {
+        let stage = stage(specimen, size);
+        let events = events(&stage);
+        let [start, ..] = part(&stage, mark);
+        stage.press(x, 40.0);
+        stage.release(x, 40.0);
+        assert_eq!(events.take(), ["0"]);
+        stage.shot(1.0);
+        assert_near(part(&stage, mark)[0], start);
+        stage.advance(60);
+        let moving = part(&stage, mark)[0];
+        assert!(moving < start, "{specimen}: it moves");
+        stage.settle();
+        let [end, y, width, height] = part(&stage, mark);
+        assert!(end < moving, "{specimen}");
+        assert!(end < x && x < end + width && y < 40.0 && 40.0 < y + height);
+    }
+}
+
+#[test]
+fn a_bottom_navigation_goes_to_its_places() {
+    let stage = stage("bottom-navigation", (416.0, 96.0));
+    let events = events(&stage);
+    let places: Vec<_> = ["Filter", "Sort"]
+        .iter()
+        .flat_map(|name| ElementHandle::find_by_accessible_label(&stage.window, name))
+        .collect();
+    let [first, third, second, last] = &places[..] else {
+        panic!("there are four places");
+    };
+    assert_eq!(second.accessible_item_selected(), Some(true));
+    assert_eq!(second.accessible_description().as_deref(), Some("42"));
+    click(&stage, second);
+    click(&stage, third);
+    click(&stage, last);
+    last.invoke_accessible_default_action();
+    first.invoke_accessible_default_action();
+    assert_eq!(events.take(), ["2", "0"]);
+    // On from the third, past the last, which is disabled.
+    stage.tab();
+    stage.tab();
+    stage.key(" ");
+    assert_eq!(events.take(), ["1"]);
+}
+
+#[test]
+fn a_navigation_sidebar_closes_to_a_rail() {
+    let stage = stage("navigation-sidebar", (216.0, 316.0));
+    let events = events(&stage);
+    let width = || {
+        stage.settle();
+        bounds(&stage.component())[2]
+    };
+    let toggle = labelled(&stage, "Save");
+    assert_eq!(toggle.accessible_expanded(), Some(true));
+    let [_, _, button, height] = bounds(&labelled(&stage, "Run"));
+    assert_eq!([button, height], [184.0, 44.0]);
+    click(&stage, &labelled(&stage, "Run"));
+    assert_eq!(
+        labelled(&stage, "Run").accessible_item_selected(),
+        Some(true)
+    );
+    click(&stage, &toggle);
+    assert_eq!(events.take(), ["1", "toggled"]);
+    let _ = width();
+    let [_, _, button, height] = bounds(&labelled(&stage, "Run"));
+    assert_eq!([button, height], [72.0, 72.0]);
+    assert_eq!(bounds(&toggle)[2..], [72.0, 44.0]);
+    assert_eq!(toggle.accessible_expanded(), Some(false));
+}
+
+#[test]
+fn a_floating_sidebar_leaves_the_page_where_it_is() {
+    let stage = stage("slider-sidebar-floating", (416.0, 216.0));
+    let events = events(&stage);
+    let edges = || {
+        stage.settle();
+        // What has no room is not there for a screen reader either.
+        let label = stage.part("SliderSidebarLabel::whole").is_some();
+        let [_, _, width, _] = part(&stage, "Specimens::slider");
+        (width, part(&stage, "Specimens::beyond")[0], label)
+    };
+    assert_eq!(edges(), (64.0, 72.0, false));
+    click(&stage, &labelled(&stage, "Menu"));
+    assert_eq!(edges(), (280.0, 288.0, true));
+    stage.window.set_late(true);
+    assert_eq!(edges(), (64.0, 72.0, true), "it lies above the page");
+    assert_eq!(events.take(), [""; 0]);
+}
+
+#[test]
+fn the_large_title_goes_when_the_page_scrolls() {
+    let stage = stage("app-bar-long", (216.0, 260.0));
+    let height = || part(&stage, "AppBar::below")[3];
+    let bar = || bounds(&stage.component());
+    let title = height();
+    assert!(title > 40.0, "it has more than one line");
+    let _ = bar();
+    let whole = || {
+        stage.settle();
+        // The whole bar ends below its lowest pixel that is not the canvas.
+        let shot = stage.shot(1.0);
+        (0..260_u32)
+            .rev()
+            .find(|y| shot.at(12.0, *y as f32) != shot.at(2.0, *y as f32))
+            .map_or(0, |y| y + 1)
+    };
+    let open = whole();
+    assert!(open >= 8 + 65 + 24 + title as u32 - 1, "{open} is not all");
+    stage.window.set_late(true);
+    assert_eq!(whole(), 8 + 65);
 }
 
 #[test]

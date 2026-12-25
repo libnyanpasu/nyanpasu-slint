@@ -1,0 +1,202 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { ButtonSize, GroupPosition, NavigationColor } from "types.slint";
+import { IconButton } from "button.slint";
+import { MaterialShape } from "material-shape.slint";
+import { Pressable } from "pressable.slint";
+import { TextMarquee } from "text-marquee.slint";
+
+// The groups of a pane that leads to pages.
+export component NavigationList inherits VerticalLayout {
+    // For screen readers.
+    in property <string> label;
+
+    padding: 12px;
+    spacing: 16px;
+    alignment: start;
+    accessible-role: navigation;
+    accessible-label: root.label;
+}
+
+// Items under a heading. Each says with its `position` where it stands, for
+// the corners. With an `action-icon` there is a button beside the heading.
+export component NavigationListGroup inherits VerticalLayout {
+    in property <string> label;
+    in property <image> action-icon;
+    // For screen readers.
+    in property <string> action-label;
+    callback action;
+
+    accessible-role: groupbox;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            padding-left: 16px;
+            padding-right: 16px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+
+            Text {
+                min-height: 20px;
+                text: root.label;
+                color: Theme.colors.primary;
+                font-size: 14px;
+                font-weight: 500;
+                overflow: elide;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+
+        if root.action-icon.width > 0: IconButton {
+            size: ButtonSize.small;
+            basic-color: Theme.colors.primary;
+            label: root.action-label;
+            icon: root.action-icon;
+            clicked => { root.action(); }
+        }
+    }
+
+    VerticalLayout {
+        spacing: 2px;
+
+        @children
+    }
+}
+
+// Leads to a page, and is `active` while that is shown. What is inside stands at
+// its end.
+export component NavigationListItem inherits Pressable {
+    in property <string> headline;
+    in property <string> supporting;
+    in property <image> icon;
+    in property <NavigationColor> color-name;
+    // Its own picture instead of an icon. It is shown as it is.
+    in property <image> picture;
+    in property <bool> active;
+    in property <GroupPosition> position;
+
+    property <color> icon-surface: active ? Theme.colors.primary
+        : color-name == NavigationColor.red ? Theme.colors.red-container
+        : color-name == NavigationColor.orange ? Theme.colors.orange-container
+        : color-name == NavigationColor.yellow ? Theme.colors.yellow-container
+        : color-name == NavigationColor.green ? Theme.colors.green-container
+        : color-name == NavigationColor.cyan ? Theme.colors.cyan-container
+        : color-name == NavigationColor.blue ? Theme.colors.blue-container
+        : color-name == NavigationColor.purple ? Theme.colors.purple-container
+        : color-name == NavigationColor.pink ? Theme.colors.pink-container
+        : Theme.colors.surface-container-highest;
+    property <color> icon-color: active ? Theme.colors.on-primary
+        : color-name == NavigationColor.red ? Theme.colors.on-red-container
+        : color-name == NavigationColor.orange ? Theme.colors.on-orange-container
+        : color-name == NavigationColor.yellow ? Theme.colors.on-yellow-container
+        : color-name == NavigationColor.green ? Theme.colors.on-green-container
+        : color-name == NavigationColor.cyan ? Theme.colors.on-cyan-container
+        : color-name == NavigationColor.blue ? Theme.colors.on-blue-container
+        : color-name == NavigationColor.purple ? Theme.colors.on-purple-container
+        : color-name == NavigationColor.pink ? Theme.colors.on-pink-container
+        : Theme.colors.on-surface-variant;
+    property <length> top-radius: active || position == GroupPosition.only || position == GroupPosition.first ? Shape.extra-large : Shape.extra-small;
+    property <length> bottom-radius: active || position == GroupPosition.only || position == GroupPosition.last ? Shape.extra-large : Shape.extra-small;
+    animate icon-surface, icon-color { duration: Motion.unless-reduced(200ms); easing: Motion.standard; }
+    animate top-radius, bottom-radius { duration: Motion.unless-reduced(300ms); easing: Motion.emphasized; }
+
+    min-height: 64px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    top-left-radius: top-radius;
+    top-right-radius: top-radius;
+    bottom-left-radius: bottom-radius;
+    bottom-right-radius: bottom-radius;
+    background: active ? Theme.colors.secondary-container : Theme.colors.card;
+    animate background { duration: Motion.unless-reduced(300ms); easing: Motion.emphasized; }
+
+    accessible-role: button;
+    accessible-label: root.headline;
+    accessible-description: root.supporting;
+    accessible-enabled: root.enabled;
+    accessible-item-selected: root.active;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    Rectangle {
+        border-top-left-radius: root.border-top-left-radius;
+        border-top-right-radius: root.border-top-right-radius;
+        border-bottom-left-radius: root.border-bottom-left-radius;
+        border-bottom-right-radius: root.border-bottom-right-radius;
+        background: root.hovered ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+        animate background { duration: Motion.unless-reduced(300ms); easing: Motion.emphasized; }
+    }
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        if root.picture.width > 0: Image {
+            width: 32px;
+            height: 32px;
+            source: root.picture;
+            image-fit: contain;
+            accessible-role: none;
+        }
+
+        if root.picture.width == 0 && root.icon.width > 0: MaterialShape {
+            width: 32px;
+            height: 32px;
+            fill: root.icon-surface;
+            // A circle until it is picked.
+            depth: root.active ? -1 : 0;
+
+            Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: root.icon-color;
+                accessible-role: none;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+
+            Text {
+                min-width: 0px;
+                min-height: 20px;
+                text: root.headline;
+                color: root.active ? Theme.colors.on-secondary-container : Theme.colors.on-surface;
+                font-size: 14px;
+                font-weight: 500;
+                overflow: elide;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+
+            if root.supporting != "": VerticalLayout {
+                height: 16px;
+                alignment: center;
+
+                TextMarquee {
+                    text: root.supporting;
+                    text-color: root.active ? Theme.colors.on-secondary-container.mix(Theme.colors.secondary-container, 80%) : Theme.colors.on-surface-variant;
+                    font-size: 12px;
+                    font-weight: 500;
+                }
+            }
+        }
+
+        @children
+    }
+}

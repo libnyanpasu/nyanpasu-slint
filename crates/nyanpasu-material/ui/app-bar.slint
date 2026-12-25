@@ -1,0 +1,116 @@
+import { Motion, Theme } from "theme.slint";
+import { AppBarVariant, ButtonSize, FloatingSurfaceVariant } from "types.slint";
+import { IconButton } from "button.slint";
+
+// What a page is called and what can be done with it, at its top. The actions
+// are inside. `scrolled` sets it apart from the content that moves below it.
+export component AppBar inherits Rectangle {
+    in property <string> title;
+    // The larger title below the bar until the page is `scrolled`. The `small`
+    // variant does not have it.
+    in property <string> expanded-title: title;
+    in property <AppBarVariant> variant;
+    in property <bool> scrolled;
+    in property <FloatingSurfaceVariant> surface;
+    // The edges are wider in a window from 900px on.
+    in property <length> window-width: self.width;
+    // The button before the title, such as to go back.
+    in property <image> leading-icon;
+    // For screen readers.
+    in property <string> leading-label;
+    callback leading-clicked;
+
+    property <bool> large: variant == AppBarVariant.large;
+    property <bool> expands: variant != AppBarVariant.small && expanded-title != "";
+    property <float> expansion: expands && !scrolled ? 1 : 0;
+    property <float> expanded-opacity: expands && !scrolled ? 1 : 0;
+    property <bool> titled: !expands || scrolled;
+    property <float> title-opacity: titled ? 1 : 0;
+    // It comes from below and goes up.
+    property <float> title-rise: titled ? 1 : 0;
+    animate expansion { duration: Motion.expressive-default-spatial; easing: Motion.expressive-default-spatial-easing; }
+    animate expanded-opacity { duration: Motion.default-effects; easing: Motion.default-effects-easing; }
+    animate title-opacity { duration: Motion.fast-effects; easing: Motion.fast-effects-easing; }
+    animate title-rise { duration: Motion.expressive-fast-spatial; easing: Motion.expressive-fast-spatial-easing; }
+
+    property <length> side: window-width < 900px ? 16px : 24px;
+    // One line of the title counts a pixel more than the web's.
+    property <length> expanded-height: (large ? 24px + 20px : 8px + 16px) + max(large ? 36px : 32px, below.preferred-height - 1px);
+
+    height: 65px + max(0px, expanded-height * expansion);
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    background: scrolled ? Theme.colors.surface-container : Theme.colors.background;
+    animate background { duration: Motion.unless-reduced(200ms); easing: Motion.standard; }
+
+    HorizontalLayout {
+        y: 0px;
+        height: 64px;
+        padding-left: root.side;
+        padding-right: root.side;
+        cross-axis-alignment: center;
+
+        if root.leading-icon.width > 0: HorizontalLayout {
+            padding-right: 8px;
+
+            IconButton {
+                size: ButtonSize.small;
+                basic-color: Theme.colors.primary;
+                label: root.leading-label;
+                icon: root.leading-icon;
+                clicked => { root.leading-clicked(); }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            height: 28px;
+
+            Text {
+                y: (parent.height - self.height) / 2 + 4px * (1 - root.title-rise);
+                width: 100%;
+                text: root.title;
+                color: Theme.colors.on-surface;
+                font-size: 20px;
+                font-weight: 500;
+                overflow: elide;
+                opacity: root.title-opacity;
+                visible: root.title-opacity > 0;
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 8px;
+            spacing: 4px;
+            cross-axis-alignment: center;
+
+            @children
+        }
+    }
+
+    Rectangle {
+        y: 64px;
+        height: root.height - 65px;
+        clip: true;
+
+        below := Text {
+            x: root.side;
+            y: (root.large ? 24px : 8px) + max(0px, (root.large ? 36px : 32px) - self.preferred-height) / 2;
+            width: root.width - 2 * root.side;
+            text: root.expanded-title;
+            color: Theme.colors.on-surface;
+            font-size: root.large ? 30px : 24px;
+            font-weight: 600;
+            letter-spacing: root.large ? -0.75px : -0.6px;
+            wrap: word-wrap;
+            opacity: root.expanded-opacity;
+            visible: root.expanded-opacity > 0;
+        }
+    }
+
+    if root.surface == FloatingSurfaceVariant.glass && root.scrolled: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.colors.outline-variant.with-alpha(40%);
+    }
+}

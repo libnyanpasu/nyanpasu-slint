@@ -1,15 +1,19 @@
 import { Theme } from "theme.slint";
 import { Icons } from "icon.slint";
 import {
-    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonSize, CardVariant,
-    ChipVariant, EmptyStateSize, GroupPosition, InputVariant, ItemLeadingVariant, ProgressSize, ProgressThickness,
-    ProgressVariant, ScrollFade, SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize,
-    StatusIconKind, StepperVariant, StepState
+    Accent, AlertTone, AlertVariant, AppBarVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonOption, ButtonSize,
+    CardVariant, ChipVariant, Destination, EmptyStateSize, GroupPosition, InputVariant, ItemLeadingVariant,
+    NavigationColor, ProgressSize, ProgressThickness, ProgressVariant, ScrollFade, SegmentedButtonSize,
+    SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepperVariant, StepState,
+    TabsSize, TabsVariant
 } from "types.slint";
 import { ActionSwap, ActionSwapText } from "action-swap-text.slint";
 import { Accordion, AccordionItem } from "accordion.slint";
 import { Alert } from "alert.slint";
+import { AnimatedTabs } from "animated-tabs.slint";
+import { AppBar } from "app-bar.slint";
 import { Badge, BadgeDot } from "badge.slint";
+import { BottomNavigation } from "bottom-navigation.slint";
 import { Breadcrumb } from "breadcrumb.slint";
 import { Button, IconButton } from "button.slint";
 import { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
@@ -28,6 +32,8 @@ import { Input, NumericInput, PasswordInput, Textarea } from "input.slint";
 import { ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
+import { NavigationList, NavigationListGroup, NavigationListItem } from "navigation-list.slint";
+import { NavigationSidebar } from "navigation-sidebar.slint";
 import { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
 import { NumberStepper } from "number-stepper.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
@@ -40,6 +46,7 @@ import { Separator, VerticalSeparator } from "separator.slint";
 import { Sidebar } from "sidebar.slint";
 import { Skeleton } from "skeleton.slint";
 import { Slider } from "slider.slint";
+import { SliderSidebar, SliderSidebarLabel, SliderSidebarToggle } from "slider-sidebar.slint";
 import { StatusIcon } from "status-icon.slint";
 import { StepMark } from "step-mark.slint";
 import { StorageBar } from "storage-bar.slint";
@@ -55,7 +62,13 @@ export component Gallery inherits Window {
     background: Theme.colors.surface-container-high;
     default-font-family: Theme.font-family;
 
-    property <string> lines: "1\n2\n3\n4\n5\n6\n7\n8\n9";
+    property <[ButtonOption]> tabs: [{ text: "Rule" }, { text: "全局" }, { text: "Direct" }];
+    property <[Destination]> places: [
+        { text: "Proxies", icon: Icons.network-ping },
+        { text: "配置", icon: Icons.settings-ethernet, badge: "8" },
+        { text: "Rules", icon: Icons.tune, dot: true },
+        { text: "Logs", icon: Icons.check, disabled: true },
+    ];
     property <int> section: 0;
 
     Flickable {
@@ -364,9 +377,66 @@ export component Gallery inherits Window {
             }
 
             HorizontalLayout {
+                spacing: 24px;
+                alignment: start;
+                cross-axis-alignment: center;
+                AnimatedTabs { tabs: root.tabs; selected: 0; }
+                AnimatedTabs { tabs: root.tabs; selected: 1; variant: TabsVariant.segment; size: TabsSize.small; }
+            }
+
+            VerticalLayout {
+                AppBar {
+                    variant: AppBarVariant.medium;
+                    title: "Profiles · 配置";
+                    leading-icon: Icons.menu-open;
+                    leading-label: "Menu";
+                    scrolled: list.past-header;
+
+                    IconButton { label: "Add"; icon: Icons.add; }
+                }
+                HorizontalLayout {
+                    height: 320px;
+                    NavigationSidebar {
+                        items: root.places;
+                        selected: 0;
+                        toggle-text: "Collapse";
+                    }
+                    list := ScrollArea {
+                        fade: ScrollFade.vertical;
+                        surface: root.background;
+
+                        NavigationList {
+                            NavigationListGroup {
+                                label: "Profiles";
+                                action-icon: Icons.add;
+                                action-label: "Add";
+
+                                NavigationListItem { position: GroupPosition.first; active: true; headline: "Core"; supporting: "Updated an hour ago, and again tomorrow at noon"; icon: Icons.settings-ethernet; color-name: NavigationColor.blue; }
+                                NavigationListItem { position: GroupPosition.middle; headline: "日本語の設定"; supporting: "二時間前に更新"; icon: Icons.network-ping; color-name: NavigationColor.green; Badge { text: "New"; } }
+                                NavigationListItem { position: GroupPosition.last; headline: "系统设置"; supporting: "昨天更新"; icon: Icons.tune; }
+                            }
+                            NavigationListGroup {
+                                label: "Scripts";
+                                NavigationListItem { headline: "Rules"; supporting: "Disabled"; icon: Icons.check; color-name: NavigationColor.orange; enabled: false; }
+                            }
+                        }
+                    }
+                }
+                BottomNavigation { items: root.places; selected: 1; }
+            }
+
+            HorizontalLayout {
                 height: 120px;
+                slider := SliderSidebar {
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 8px;
+                        alignment: start;
+                        SliderSidebarToggle { label: "Menu"; open <=> slider.open; }
+                        HorizontalLayout { alignment: start; padding-left: 12px; SliderSidebarLabel { text: "SliderSidebar"; open: slider.open; } }
+                    }
+                }
                 Sidebar { window-width: 700px; surface: root.background; EmptyState { message: "Sidebar"; size: EmptyStateSize.compact; } }
-                ScrollArea { fade: ScrollFade.vertical; surface: root.background; Label { text: root.lines; } }
             }
 
             Accordion {

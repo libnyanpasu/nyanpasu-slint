@@ -1,0 +1,141 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { Destination } from "types.slint";
+import { Icons } from "icon.slint";
+import { Pressable } from "pressable.slint";
+import { SliderSidebar } from "slider-sidebar.slint";
+
+component SidebarItem inherits Pressable {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> active;
+    in property <bool> open;
+    // Whether only the icon stays when it is closed.
+    in property <bool> hides-text;
+
+    // From 0 when it is closed to 1 when it is open.
+    property <float> spread: open ? 1 : 0;
+    // stiffness 300, damping 30
+    animate spread { duration: Motion.unless-reduced(362.76ms); easing: spring(0.134); }
+
+    property <color> foreground: !self.enabled ? Theme.colors.on-surface.with-alpha(38%)
+        : active ? Theme.colors.on-secondary-container
+        : Theme.colors.on-surface-variant;
+    property <color> face: active ? Theme.colors.secondary-container
+        : self.hovered ? Theme.colors.on-surface.with-alpha(8%)
+        : transparent;
+
+    pure function between(closed: length, opened: length) -> length {
+        closed + (opened - closed) * spread
+    }
+
+    height: open || hides-text ? 44px : 72px;
+    corner-radius: Shape.large;
+    background: open ? face : transparent;
+    clip: true;
+    animate height, background { duration: Motion.unless-reduced(300ms); easing: Motion.standard; }
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-item-selected: root.active;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    Rectangle {
+        x: root.between(8px, 16px);
+        y: root.between(6px, 10px);
+        width: root.between(56px, 24px);
+        height: root.between(32px, 24px);
+        border-radius: self.height / 2;
+        background: root.open ? transparent : root.face;
+
+        Image {
+            width: 24px;
+            height: 24px;
+            source: root.icon;
+            colorize: root.foreground;
+            accessible-role: none;
+        }
+    }
+
+    Text {
+        x: root.between(0px, 52px);
+        y: root.between(44px, 12px);
+        width: root.between(root.hides-text ? 0px : 72px, 116px);
+        height: 20px;
+        text: root.text;
+        color: root.foreground;
+        opacity: root.hides-text ? clamp(root.spread, 0, 1) : 1;
+        font-size: root.between(12px, 14px);
+        font-weight: 500;
+        horizontal-alignment: root.open ? left : center;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+// The places an application can go to, at the side of its window. It is a rail
+// of icons unless it is `open`.
+export component NavigationSidebar inherits SliderSidebar {
+    in property <[Destination]> items;
+    in-out property <int> selected: -1;
+    // For screen readers.
+    in property <string> label;
+    // The text of the button at the bottom that closes and opens it. Without a
+    // text there is no button.
+    in property <string> toggle-text;
+    // `selected` has changed.
+    callback picked(index: int);
+    // The button has changed `open`.
+    callback toggled;
+
+    function pick(index: int) {
+        if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+    }
+
+    open-width: 200px;
+    closed-width: 88px;
+    background: Theme.is-dark ? Theme.colors.surface-container-low : Theme.colors.surface-container;
+    accessible-role: navigation;
+    accessible-label: root.label;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+        alignment: space-between;
+
+        VerticalLayout {
+            spacing: 8px;
+
+            for item[index] in root.items: SidebarItem {
+                text: item.text;
+                icon: root.selected == index && item.active-icon.width > 0 ? item.active-icon : item.icon;
+                active: root.selected == index;
+                open: root.open;
+                enabled: !item.disabled;
+                clicked => { root.pick(index); }
+            }
+        }
+
+        if root.toggle-text != "": SidebarItem {
+            text: root.toggle-text;
+            icon: Icons.menu-open;
+            active: true;
+            open: root.open;
+            hides-text: true;
+            accessible-expandable: true;
+            accessible-expanded: root.open;
+            clicked => {
+                root.open = !root.open;
+                root.toggled();
+            }
+        }
+    }
+}

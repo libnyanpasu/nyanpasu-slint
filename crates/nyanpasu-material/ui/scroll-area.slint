@@ -87,7 +87,7 @@ export component ScrollArea inherits Rectangle {
     out property <bool> at-top: scroll-y <= 0;
     // Or almost, for loading more.
     out property <bool> at-bottom: flick.content-height - scroll-y - self.height < 50px;
-    // Whether the title of a page has left the view.
+    // Whether the title of a page has left the view, for `AppBar.scrolled`.
     out property <bool> past-header: scroll-y > 40px;
 
     property <bool> recent;
