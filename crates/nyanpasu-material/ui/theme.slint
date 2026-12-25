@@ -229,6 +229,14 @@ export global Motion {
     out property <easing> slow-effects-easing: spring(-0.0006);
 }
 
+// How a filled surface and what is on it look under the pointer: with 5% less
+// light, or 5% more in the dark mode.
+export global Brightness {
+    public pure function under(color: color, hovered: bool) -> color {
+        !hovered ? color : Theme.is-dark ? color.brighter(5%) : color.mix(black, 95%)
+    }
+}
+
 // The 10 steps of corner radii.
 export global Shape {
     out property <length> none: 0px;
