@@ -1,7 +1,7 @@
 # nyanpasu-material：全量移植 `@nyanpasu/ui`
 
 **日期：** 2026-12-25
-**状态：** r3。r1、r2 各由 Gemini 4 Neon 和 Gemini 4 Carbon 评审一次，处理结果见 §11。
+**状态：** r4，已开工。r1 到 r3 各由 Gemini 4 Neon 和 Gemini 4 Carbon 评审一次，处理结果见 §11。
 **基线：** 本仓库 `main` @ `fedec71`；网页组件库 clash-nyanpasu `origin/main` @ `369cd74b9`（下称“网页基线”）。
 **规范来源：** clash-nyanpasu `docs/development/design-language.md`、`typescript.md`，取自 `origin/feat/storage-location-dialog` @ `55c84b8a7`。
 
@@ -196,7 +196,13 @@ duration = 2π / √stiffness      bounce = 1 − damping / (2 √stiffness)
 | 盖住整个窗口的：`modal`、`dialog`、`alert-dialog`、`drawer`、窗口内 toast | 窗口顶层的覆盖层组件，遮罩 32%，有退场动画，可以禁止 Esc 和点击外部关闭 |
 | 要超出窗口的菜单 | 现有 Rust 级联 `menu` |
 
-`OverlayHost` 由使用方放在窗口的最后一个子元素，做两件事：把窗口大小和不能越过的边界（如标题栏）写进 `Overlay` 单例，供前两种弹层定位；绘制文字提示和候选列表。组件自己读不到所在窗口的大小，所以必须有它。放不下时翻到另一侧的计算写成 `.slint` 的纯函数，用普通数值测试。`hover-card` 的内容是任意的，由使用方直接写在 `OverlayHost` 里，并传入触发处的位置。它的 feature 是 `overlay-host`，前两种弹层都依赖它。
+`OverlayHost` 由使用方放在窗口的最后一个子元素，feature 是 `overlay-host`，前两种弹层都依赖它。它只做三件事：
+
+- 把窗口大小和不能越过的边界（如标题栏）写进 `Overlay` 单例，供前两种弹层定位。组件自己读不到所在窗口的大小，所以必须有它。
+- 画文字提示。
+- 用 `@children` 承载其他面板。`hover-card`、`menubar`、`input-select` 各自提供放进来的面板组件，`OverlayHost` 不反过来依赖它们。
+
+放不下时翻到另一侧的计算写成 `.slint` 的纯函数，用普通数值测试。批次 6 要注意：点外面关闭时，拦截层要给触发栏留出空洞，否则 `menubar` 不能悬停切栏、`input-select` 点不到输入框；父子菜单拼成 L 形时，空出来的角也要能点击关闭；向左展开时 `PopupWindow` 的 `x` 要由已知宽度算出，不能读 `self.width`。
 
 `context-menu` 出现时不带 6 px 位移，与网页一致。
 
@@ -261,7 +267,7 @@ feature 名从批次 0 起就固定，组件改名（§4.6）不影响 feature �
 | `Dialog`、`Tooltip`、`RadioGroup` | 不导出 | `No exported type called 'Tooltip' found in "@nyanpasu-material"` |
 | 枚举、结构体 | 不占位，始终导出 | — |
 
-`Dialog`、`Tooltip`、`RadioGroup` 与 Slint 的内置元素同名。实测用 `struct` 占位时，`Tooltip { … }` 会绕过占位，直接用上内置的 `Tooltip`；用空 `global` 占位虽然报错，但是 `Cannot create an instance of a global component`，不含提示。不导出能在 `import` 那一行就拦住，该开哪个 feature 写在组件文档里。测试从编译器读出内置元素名单，新组件重名时会失败。
+`Dialog`、`Tooltip`、`RadioGroup` 与 Slint 的内置元素同名。实测用 `struct` 占位时，`Tooltip { … }` 会绕过占位，直接用上内置的 `Tooltip`；用空 `global` 占位虽然报错，但是 `Cannot create an instance of a global component`，不含提示。不导出能在 `import` 那一行就拦住，该开哪个 feature 写在组件文档里。测试用编译器的 `lookup_element` 查每个导出名，新组件重名时会失败；`Tab`、`MenuItem` 这类只能放在特定父元素里的名字也查得出来。
 
 枚举和结构体没有合适的占位：换成 `struct` 能通过编译，换成 `component` 则报 `'ButtonKind' is not a valid type`，看不出和 feature 有关。它们不产生代码，所以集中放在始终复制的 `types.slint` 里。用到枚举就一定会用到对应组件，提示在那里给出。
 
@@ -309,7 +315,7 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 1. **样例清单** `compare/specimens.json`：每个样例写组件、属性、状态、画布大小、取样点。画布四周至少留 4 px 给焦点环。网页和 Slint 两边读同一份。
 2. **网页侧**：脚本把 clash-nyanpasu 固定提交（`compare/reference.json` 里的 `rev`）的前端导出到 `target/web-reference`，安装依赖，用一个很小的 Vite 页面渲染真实的 `@nyanpasu/ui` 组件，由 Playwright 的 Chromium 截图。悬停、按下、聚焦用真实的鼠标和键盘事件，不用模拟类名。动效结束后再截。文字的位置用 `Range.getBoundingClientRect()` 自动导出，不手写坐标。
 3. **Slint 侧**：`HeadlessPlatform` 渲染同名样例，派发真实的指针与键盘事件，把时钟推进到动效结束后截图。
-4. 两边用同一个源色和明暗模式，2 倍缩放。颜色分别由 TypeScript 和 `nyanpasu-theme` 计算，先断言两边角色值相同，再比较图片。
+4. 两边用同一个源色和明暗模式，2 倍缩放。画布都铺满不透明的 `canvas`；要测卡片里的控件时，样例写明画布用哪个角色，并把它传给组件的表面色。底色不一致时，禁用态的颜色一定对不上。颜色分别由 TypeScript 和 `nyanpasu-theme` 计算，先断言两边角色值相同，再比较图片。
 
 Slint 侧的样例窗口、占位报错和逐组件导入检查放在单独的 crate `crates/nyanpasu-material-compare`（`publish = false`）。它是 `nyanpasu-material` 的真实使用方：Cargo 只把 `DEP_NYANPASU_MATERIAL_PROJECT` 传给使用方，本 crate 自己的测试拿不到；放在外面也不会让 `testing` 重新带上窗口。
 
@@ -323,11 +329,12 @@ Slint 侧的样例窗口、占位报错和逐组件导入检查放在单独的 c
 | ---- | ---- |
 | 外形 | 组件根元素的布局框，每条边相差不超过 1 个物理像素。网页取 `getBoundingClientRect()`，Slint 取 `ElementHandle` 的几何，不从像素里找，否则没有底色的组件会量成文字的大小。宽度由文字撑开的，样例给固定宽度；给不了的，那个方向放宽到 2 个逻辑像素 |
 | 颜色 | 样例指定的取样点，每个通道相差不超过 2（255 制） |
-| 像素 | 只比布局框以内，聚焦样例向外多算 4 px 把焦点环包进来。去掉文字区域和所有颜色边缘两侧 1 像素（抗锯齿带）后，每通道相差超过 16 的像素不超过布局框面积的 0.5% |
-| 小图形 | 图标、勾、细线另外比较前景覆盖率，相差不超过 10%。只看像素比例会漏掉缺一个勾这种问题 |
+| 像素 | 只比布局框以内，聚焦样例向外多算 4 px 把焦点环包进来。去掉文字区域和网页图里颜色边缘两侧各 1 个物理像素（抗锯齿带，只按网页图算）后，每通道相差超过 16 的像素不超过布局框面积的 0.5%，并且没有超过 12 个物理像素的连片。只看比例时，`slider` 这种大部分是空白的组件会漏掉很多错误 |
+| 部件 | 样例列出的关键部件（滑块、轨道等），两边的布局框每条边相差不超过 1 个物理像素。网页按 `data-slot` 找，Slint 按元素名找 |
+| 小图形 | 图标、勾、圆点、细线在样例指定的小框内比前景覆盖率，相对误差不超过 10%（不是百分点） |
 | 阴影 | 在布局框以外，单独取样 |
 | 文字位置 | 网页用 `Range.getBoundingClientRect()` 划出搜索区，两边都取区内偏离底色的墨迹范围，相差不超过 2 个逻辑像素。不直接比行框，两边的行高算法不同 |
-| 文字颜色与字重 | 墨迹里偏离底色最远的 10% 像素取中位颜色，每通道相差不超过 6；墨迹覆盖率相差不超过 15%。不做逐像素比较，两边的字形光栅化不同 |
+| 文字颜色与字重 | 与底色任一通道相差超过 8 的算墨迹。偏离底色最远的 10% 像素取中位颜色，每通道相差不超过 6。字重比墨迹总量（每个像素偏离底色的程度除以文字颜色偏离底色的程度，再求和），相对误差不超过 15%；试点时用 400 和 500 实测，要能分得出差一档。不做逐像素比较，两边的字形光栅化不同 |
 
 CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文字依赖系统字体，不和网页截图比，另写测试检查没有截断、没有缺字。
 
@@ -392,7 +399,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | `fab-menu` | 移植 | FabMenu | 6a | T、P | — |
 | `field` | 移植 | Field、Label | 3 | — | — |
 | `file-drop-zone` | 移植 | FileDropZone | 7 | — | 拖放事件由 D-8 转发；虚线边框用 Path；选文件由使用方回调 |
-| `floating-boundary` | 合并到 `placement` | — | 6a | P | 弹层不越过的边界，作为定位参数 |
+| `floating-boundary` | 合并到 `overlay-host` | Overlay（单例） | 6a | P | 弹层不越过的边界 |
 | `floating-inset` | 移植 | FloatingInset（单例） | 6c | — | 底部浮层互相让位的计算 |
 | `floating-toolbar` | 移植 | FloatingToolbar | 2 | B、S | — |
 | `glass-control-group` | 合并到 `glass-surface` | GlassControlGroup | 1 | B | — |
@@ -475,7 +482,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | `hct-color-picker` | `input` |
 | `hover-card` | `glass-surface` |
 | `input` | `field` |
-| `input-select` | `field`、`input`、`launcher-menu`、`menu-surface`、`popover` |
+| `input-select` | `field`、`input`、`launcher-menu`、`menu-surface` |
 | `item-group` | `switch` |
 | `json-schema-form` | `button`、`checkbox`、`input`、`select`、`switch` |
 | `menu-surface` | `glass-surface` |
@@ -512,7 +519,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | 3 输入 | D-8；`field`、`input`、`search-field`、`number-stepper`、`checkbox`、`radio-group` |
 | 4 导航与布局 | `scroll-area`、`sidebar`、`navigation-list`、`navigation-sidebar`、`slider-sidebar`、`animated-tabs`、`app-bar`、`bottom-navigation`、`accordion`、`collapsible` |
 | 5 表现力组件 | `status-shape`、`shape-toggle`、`expressive-choice`、`loading-indicator`、`sparkline`、`activity-entry-button`、`color-scheme-swatch`、`hct-color-picker`、`theme-mockup` |
-| 6a 气泡与菜单 | `OverlayHost`；`floating-boundary`、`menu-surface`、`launcher-menu`、`popover`、`tooltip`、`shared-tooltip`、`hover-card`、`dropdown-menu`、`context-menu`、`menubar`、`split-button`、`fab-menu` |
+| 6a 气泡与菜单 | `OverlayHost`（含 `floating-boundary`）；`menu-surface`、`launcher-menu`、`popover`、`tooltip`、`shared-tooltip`、`hover-card`、`dropdown-menu`、`context-menu`、`menubar`、`split-button`、`fab-menu` |
 | 6b 选择器 | `select`、`combobox`、`input-select` |
 | 6c 对话框与窗口内浮层 | `modal`、`dialog`、`alert-dialog`、`drawer`、`adaptive-dialog`、`floating-inset`、`toast` |
 | 7 复杂组件 | `date-time-field`、`dnd-grid`、`file-drop-zone`、`lazy-image`、`shiki`、`json-schema-form` |
@@ -612,3 +619,5 @@ r2（提交 `04f8db3`）再由两个模型复审。它们确认 r1 的阻塞问�
 | Carbon：`Button` 默认变体不同，下游四个主按钮会悄悄变样 | 默认保持 `flat`（D-14） |
 | Carbon：子菜单、`menubar` 也受 `PopupWindow` 限制 | §3.6 |
 | Carbon：焦点环白边、拖放坐标与 Wayland、关掉 `inter` 后的中日韩回退 | 已写明（§3.1、D-8、§4.1） |
+
+r3（提交 `f68adaf`）的确认：Neon 认为可以开工，另有 6 条建议，已并入 §3.6、§4.3、§5.2、§6.2，其中 `PopupWindow` 样例的坐标要另加窗口内偏移，到批次 6 处理。Carbon 指出对比规则还有两处不够精确（稀疏组件会漏报、画布底色没有规定），按它给的办法改了 §5.1 和 §5.2，这两处随批次 0 的对比工具实测校准。
