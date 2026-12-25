@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nyanpasu-slint gallery</title>
+    <meta
+      name="description"
+      content="The Material 3 Expressive and Fluent Slint components of Clash Nyanpasu, running in the browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: light-dark(#e9e7ec, #2a292d);
+        color: light-dark(#1c1b1f, #e6e1e5);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      #canvas {
+        display: block;
+        /* winit writes the window's preferred, smallest and largest size into
+           the element's style. The page decides instead. */
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        outline: none;
+        touch-action: none;
+      }
+      #status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        padding: 24px;
+        text-align: center;
+      }
+      #status[hidden] {
+        display: none;
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="status" role="status">
+      <p id="message">Loading the gallery…</p>
+      <noscript>
+        <p>
+          The gallery needs JavaScript and WebAssembly. The components are on
+          <a href="https://github.com/libnyanpasu/nyanpasu-slint">GitHub</a>.
+        </p>
+      </noscript>
+    </div>
+    <script type="module">
+      const message = document.getElementById("message");
+      try {
+        // Without it the program starts and shows nothing.
+        if (!document.createElement("canvas").getContext("webgl2")) {
+          throw new Error("WebGL 2 is not available");
+        }
+        // `build.sh` puts the version in, so the two files never mix with
+        // those of another deployment from the browser's cache.
+        const { default: init } = await import("./nyanpasu-gallery.js?v=VERSION");
+        await init({ module_or_path: "./nyanpasu-gallery_bg.wasm?v=VERSION" });
+        document.getElementById("status").hidden = true;
+      } catch (error) {
+        console.error(error);
+        message.textContent = `The gallery could not start. It needs WebAssembly and WebGL 2. (${error})`;
+      }
+    </script>
+  </body>
+</html>

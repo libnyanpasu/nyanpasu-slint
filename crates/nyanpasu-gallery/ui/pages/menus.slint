@@ -1,0 +1,131 @@
+import { Button, ButtonKind, Accent, IconName, Theme } from "@nyanpasu-material";
+import { MenuCell, MenuRow, MenuRowKind, MenuTone, MenuWindow } from "@nyanpasu-material-windows/menu.slint";
+import { ToastWindow } from "@nyanpasu-material-windows/toast.slint";
+import { Page, Specimen } from "../parts.slint";
+
+export component MenusPage inherits Page {
+    title: "Menus and toasts";
+    summary: "Applications open these from Rust as windows of their own, over the desktop. Here the same windows are part of the page.";
+
+    property <bool> system-proxy: true;
+    property <bool> tun;
+    property <int> routing;
+    property <int> node: 1;
+    property <bool> failed;
+    // What the pointer was on last. The row of the submenu is a start that shows
+    // it.
+    property <int> hovered-row: submenu-row;
+    property <int> hovered-cell;
+    property <int> submenu-row: 3;
+    property <[string]> nodes: ["Tokyo 01", "香港 02", "Singapore 03", "Frankfurt 04"];
+    // Beside the menu if there is room, or over its end.
+    property <length> submenu-x: min(296px, max(24px, stage.width - 208px));
+
+    Specimen {
+        title: "Menu";
+        note: "Submenus open beside their row. In an application the arrow keys work too, and the menu places itself on the screen.";
+        code: "let menu = Menu::new(\"Tray menu\", theme, |event| { … });\nmenu.show(page, anchor)?;";
+
+        stage := Rectangle {
+            height: 292px;
+
+            MenuWindow {
+                x: 0px;
+                y: 0px;
+                width: self.panel-width;
+                height: self.panel-height;
+                panel-width: 300px;
+                panel-height: 278px;
+                fixed-height: 266px;
+                highlighted-row: root.hovered-row;
+                highlighted-cell: root.hovered-cell;
+                fixed-rows: [
+                    {
+                        kind: MenuRowKind.tiles,
+                        height: 60px,
+                        cells: [
+                            { label: "System proxy", icon: IconName.network-ping, checked: root.system-proxy, enabled: true },
+                            { label: "TUN", icon: IconName.settings-ethernet, checked: root.tun, enabled: true, accent: Accent.tertiary },
+                        ],
+                    },
+                    { kind: MenuRowKind.segments, height: 44px, options: ["规则", "全局", "直连"], selected: root.routing },
+                    { kind: MenuRowKind.separator, height: 9px },
+                    {
+                        kind: MenuRowKind.submenu,
+                        height: 36px,
+                        label: "Node",
+                        icon: IconName.public,
+                        value: root.nodes[root.node],
+                        enabled: true,
+                    },
+                    { kind: MenuRowKind.action, height: 36px, label: "Dashboard", icon: IconName.dashboard, enabled: true },
+                    { kind: MenuRowKind.action, height: 36px, label: "Restart core", icon: IconName.restart-alt, enabled: false },
+                    { kind: MenuRowKind.separator, height: 9px },
+                    { kind: MenuRowKind.action, height: 36px, label: "Quit", icon: IconName.exit-to-app, enabled: true },
+                ];
+                row-hovered(row, cell) => {
+                    root.hovered-row = row;
+                    root.hovered-cell = cell;
+                }
+                row-activated(row, cell) => {
+                    if (row == 0 && cell == 0) {
+                        root.system-proxy = !root.system-proxy;
+                    } else if (row == 0) {
+                        root.tun = !root.tun;
+                    } else if (row == 1) {
+                        root.routing = cell;
+                    }
+                }
+            }
+
+            if root.hovered-row == root.submenu-row: MenuWindow {
+                property <int> highlighted: -1;
+                x: root.submenu-x;
+                y: 113px;
+                width: self.panel-width;
+                height: self.panel-height;
+                panel-width: 208px;
+                panel-height: 156px;
+                highlighted-row: self.highlighted;
+                highlighted-cell: 0;
+                scroll-rows: [
+                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[0], value: "38 ms", tone: MenuTone.good, checked: root.node == 0, enabled: true },
+                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[1], value: "52 ms", tone: MenuTone.good, checked: root.node == 1, enabled: true },
+                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[2], value: "246 ms", tone: MenuTone.slow, checked: root.node == 2, enabled: true },
+                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[3], value: "Timeout", tone: MenuTone.bad, checked: root.node == 3, enabled: true },
+                ];
+                row-hovered(row, cell) => { self.highlighted = row; }
+                row-activated(row, cell) => { root.node = row; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Toast";
+        note: "Appears at the bottom of the screen for two seconds and never takes the focus.";
+        code: "let toast = Toast::new(\"Notification\");\ntoast.show(&theme, &content, place)?;";
+
+        Rectangle {
+            height: 56px;
+
+            toast := ToastWindow {
+                x: 0px;
+                y: 0px;
+                width: self.toast-width;
+                height: self.toast-height;
+                label: root.failed ? "System proxy" : "TUN mode";
+                detail: root.failed ? "Failed" : "On";
+                symbol: root.failed ? IconName.priority-high : IconName.settings-ethernet;
+                failed: root.failed;
+            }
+        }
+
+        FlexboxLayout {
+            Button {
+                text: root.failed ? "Show a success" : "Show a failure";
+                kind: ButtonKind.tonal;
+                clicked => { root.failed = !root.failed; }
+            }
+        }
+    }
+}

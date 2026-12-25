@@ -1,0 +1,89 @@
+import { Segmented, Theme } from "@nyanpasu-material";
+import { Look } from "../look.slint";
+import { Chip, Grid, Page, Specimen } from "../parts.slint";
+
+export component ColorsPage inherits Page {
+    title: "Colors";
+    summary: "nyanpasu-theme computes every color from one source color, as the web UI of Clash Nyanpasu does. Pick the source color and the mode in the navigation.";
+    // A role, and the role of what is drawn on it.
+    property <[{ name: string, text: string, fill: color, on: color }]> roles: [
+        { name: "primary", text: "on-primary", fill: Theme.colors.primary, on: Theme.colors.on-primary },
+        { name: "primary-container", text: "on-primary-container", fill: Theme.colors.primary-container, on: Theme.colors.on-primary-container },
+        { name: "secondary-container", text: "on-secondary-container", fill: Theme.colors.secondary-container, on: Theme.colors.on-secondary-container },
+        { name: "tertiary", text: "on-tertiary", fill: Theme.colors.tertiary, on: Theme.colors.on-tertiary },
+        { name: "error", text: "on-error", fill: Theme.colors.error, on: Theme.colors.on-error },
+        { name: "error-container", text: "on-error-container", fill: Theme.colors.error-container, on: Theme.colors.on-error-container },
+        { name: "surface-low", text: "on-surface", fill: Theme.colors.surface-low, on: Theme.colors.on-surface },
+        { name: "surface", text: "on-surface", fill: Theme.colors.surface, on: Theme.colors.on-surface },
+        { name: "surface-highest", text: "on-surface", fill: Theme.colors.surface-highest, on: Theme.colors.on-surface },
+        { name: "card", text: "on-surface-variant", fill: Theme.colors.card, on: Theme.colors.on-surface-variant },
+        { name: "inverse-surface", text: "inverse-on-surface", fill: Theme.colors.inverse-surface, on: Theme.colors.inverse-on-surface },
+        { name: "outline", text: "surface", fill: Theme.colors.outline, on: Theme.colors.surface },
+        { name: "outline-variant", text: "on-surface", fill: Theme.colors.outline-variant, on: Theme.colors.on-surface },
+    ];
+
+    Specimen {
+        title: "Scheme";
+        note: "The variant, the contrast and the version of the Material color specification.";
+        code: "let theme = WindowTheme::new(&Appearance { options, mode });\nnyanpasu_material::apply_theme!(&window, ui, &theme);";
+
+        FlexboxLayout {
+            spacing: 8px;
+            for name[index] in Look.variants: Chip {
+                text: name;
+                selected: index == Look.variant;
+                clicked => {
+                    Look.variant = index;
+                    Look.apply();
+                }
+            }
+        }
+
+        Segmented {
+            options: Look.contrasts;
+            selected: Look.contrast;
+            takes-focus: true;
+            picked(index) => {
+                Look.contrast = index;
+                Look.apply();
+            }
+        }
+
+        Segmented {
+            options: Look.specs;
+            selected: Look.spec;
+            takes-focus: true;
+            picked(index) => {
+                Look.spec = index;
+                Look.apply();
+            }
+        }
+    }
+
+    Specimen {
+        title: "Roles";
+        note: "The roles in Theme.colors. The second line of each is the role of what is drawn on it.";
+        code: "background: Theme.colors.primary-container;\ncolor: Theme.colors.on-primary-container;";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for role in root.roles: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 170px, 8px);
+                height: 76px;
+                border-radius: 16px;
+                border-width: 1px;
+                border-color: Theme.colors.outline-variant;
+                background: role.fill;
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 2px;
+                    alignment: center;
+                    Text { text: role.name; color: role.on; font-size: 14px; font-weight: 600; overflow: elide; }
+                    Text { text: role.text; color: role.on; font-size: 12px; overflow: elide; }
+                }
+            }
+        }
+    }
+}

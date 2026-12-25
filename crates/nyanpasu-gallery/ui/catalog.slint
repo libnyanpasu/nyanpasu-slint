@@ -1,0 +1,32 @@
+export struct PageEntry {
+    // Names the page in the address.
+    id: string,
+    group: string,
+    title: string,
+    summary: string,
+}
+
+// The pages, in the order of the navigation. `app.slint` shows the one with
+// the number `page`.
+export global Catalog {
+    out property <[PageEntry]> pages: [
+        { id: "overview", group: "", title: "Overview", summary: "" },
+        { id: "colors", group: "Theme", title: "Colors", summary: "The color roles of a source color, in every variant and contrast." },
+        { id: "buttons", group: "Material", title: "Buttons", summary: "Button and IconButton." },
+        { id: "selection", group: "Material", title: "Selection", summary: "Segmented and ToggleTile." },
+        { id: "status", group: "Material", title: "Status", summary: "Progress, StepMark and StatusShape." },
+        { id: "ripple", group: "Material", title: "Ripple", summary: "The wave of a press, on surfaces of your own." },
+        { id: "icons", group: "Material", title: "Icons", summary: "The Material Symbols in the library." },
+        { id: "menus", group: "Material", title: "Menus and toasts", summary: "The windows that open beside a tray icon." },
+        { id: "fluent", group: "Fluent", title: "Layers and buttons", summary: "ContentLayer, SubtleButton and the Fluent colors." },
+        { id: "log-view", group: "Fluent", title: "LogView", summary: "Long read-only text that scrolls without lag." },
+    ];
+    in-out property <int> page;
+    // The visitor opened the page `id`.
+    callback opened(id: string);
+
+    public function open(index: int) {
+        page = index;
+        opened(pages[index].id);
+    }
+}

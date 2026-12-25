@@ -9,6 +9,7 @@ installer and other projects: colors, themes and Slint components.
 | [`nyanpasu-theme`](crates/nyanpasu-theme) | A theme from a source color: the Material schemes of both modes and syntax colors | GPL-3.0 |
 | [`nyanpasu-slint`](crates/nyanpasu-slint) | **Fluent** Slint components, `LogView`, window helpers and the headless test platform | GPL-3.0 |
 | [`nyanpasu-material`](crates/nyanpasu-material) | **Material 3 Expressive** Slint components, cascading menus, toasts and overlay windows | GPL-3.0 |
+| [`nyanpasu-gallery`](crates/nyanpasu-gallery) | Shows the components, as a program and as a [web page](https://nyanpasu.org/nyanpasu-slint/) | GPL-3.0 |
 
 `nyanpasu-color` and `nyanpasu-theme` do not depend on Slint. The two component crates do not need
 each other: `nyanpasu-material` uses `nyanpasu-slint` only for its render tests.
@@ -38,6 +39,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 `NYANPASU_MATERIAL_SNAPSHOT_DIR=<directory>` keeps what the render tests of `nyanpasu-material` draw, and
 `cargo run -p nyanpasu-material --example gallery --features testing` opens its components in a
 window.
+
+`cargo run -p nyanpasu-gallery` opens the gallery of both component crates. Its
+[README](crates/nyanpasu-gallery/README.md) tells how to add a page and how the web page is built.
 
 The color tests compare with vectors from the official `@material/material-color-utilities`.
 [`oracle/`](oracle) writes them, and CI checks that they are current:

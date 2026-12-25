@@ -1,0 +1,87 @@
+import { Palette } from "std-widgets.slint";
+import { Theme } from "@nyanpasu-material";
+import { ContentLayer, Fluent, SubtleButton } from "@nyanpasu-slint";
+import { Grid, Page, Specimen } from "../parts.slint";
+
+export component FluentPage inherits Page {
+    title: "Layers and buttons";
+    summary: "From nyanpasu-slint, for windows that look like Windows 11's own. The colors are WinUI's and do not follow the source color.";
+    property <int> presses;
+    property <[{ name: string, fill: color }]> fills: [
+        { name: "base", fill: Fluent.base },
+        { name: "layer", fill: Fluent.layer },
+        { name: "card", fill: Fluent.card },
+        { name: "stroke", fill: Fluent.stroke },
+        { name: "subtle-hover", fill: Fluent.subtle-hover },
+        { name: "subtle-pressed", fill: Fluent.subtle-pressed },
+    ];
+
+    Specimen {
+        title: "ContentLayer and SubtleButton";
+        note: "The layer lies over the base of the window. The button has no fill until the pointer is on it.";
+        code: "SubtleButton { text: \"Copy\"; icon: \"M5 5 H13 V14 H5 Z M3 11 V2 H11\"; clicked => { … } }";
+
+        Rectangle {
+            height: 190px;
+            border-radius: 8px;
+            clip: true;
+            background: Fluent.base;
+
+            VerticalLayout {
+                Rectangle {
+                    height: 48px;
+                    Text { x: 16px; text: "Title"; color: Palette.foreground; font-size: 14px; }
+                }
+
+                ContentLayer {
+                    Text {
+                        text: root.presses == 0 ? "Content" : "Pressed \{root.presses}×";
+                        color: Palette.foreground;
+                        font-size: 14px;
+                    }
+                }
+
+                HorizontalLayout {
+                    padding: 8px;
+                    spacing: 4px;
+                    alignment: start;
+                    SubtleButton {
+                        text: "Copy";
+                        icon: "M5 5 H13 V14 H5 Z M3 11 V2 H11";
+                        clicked => { root.presses += 1; }
+                    }
+                    SubtleButton {
+                        text: "Close";
+                        icon: "M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5";
+                        clicked => { root.presses += 1; }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Fluent";
+        note: "The colors, each over the base.";
+        code: "background: Fluent.base;";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for entry in root.fills: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 120px, 8px);
+                height: 72px;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: Theme.colors.outline-variant;
+                clip: true;
+                background: Fluent.base;
+
+                Rectangle {
+                    background: entry.fill;
+                    Text { text: entry.name; color: Palette.foreground; font-size: 12px; }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,46 @@
+import { StateLayer, Theme } from "@nyanpasu-material";
+import { Grid, Page, Specimen } from "../parts.slint";
+
+component Surface inherits Rectangle {
+    in property <string> text;
+    in property <color> foreground;
+    height: 160px;
+    border-radius: 28px;
+
+    layer := StateLayer {
+        border-radius: root.border-radius;
+        tint: root.foreground;
+        hovered: touch.has-hover;
+        pressed: touch.pressed;
+    }
+
+    Text {
+        text: root.text;
+        color: root.foreground;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    touch := TouchArea {
+        pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }
+    }
+}
+
+export component RipplePage inherits Page {
+    property <length> surface-width: Grid.tile-width(root.specimen-width, 200px, 12px);
+    title: "Ripple";
+    summary: "Press and hold a surface. Every pressable component has the wave with the crate feature ripple, and only a tint without it.";
+
+    Specimen {
+        title: "StateLayer";
+        note: "Shows hover, press and focus on a surface of your own.";
+        code: "layer := StateLayer {\n    border-radius: root.border-radius;\n    tint: Theme.colors.on-primary-container;\n    hovered: touch.has-hover;\n    pressed: touch.pressed;\n}\ntouch := TouchArea {\n    pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }\n}";
+
+        FlexboxLayout {
+            spacing: 12px;
+            Surface { width: root.surface-width; text: "Primary container"; background: Theme.colors.primary-container; foreground: Theme.colors.on-primary-container; }
+            Surface { width: root.surface-width; text: "Tertiary"; background: Theme.colors.tertiary; foreground: Theme.colors.on-tertiary; }
+            Surface { width: root.surface-width; text: "Highest surface"; background: Theme.colors.surface-highest; foreground: Theme.colors.on-surface; }
+        }
+    }
+}

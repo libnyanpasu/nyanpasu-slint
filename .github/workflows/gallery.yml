@@ -1,0 +1,59 @@
+name: Gallery
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-${{ github.ref }}
+  # A deployment that has started finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Web page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install fonts
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev fontconfig fonts-noto-cjk
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # It only reads modules built with its own version of the library.
+      - name: Find the wasm-bindgen version
+        id: wasm-bindgen
+        run: |
+          version=$(cargo metadata --locked --format-version 1 |
+            jq -er '.packages[] | select(.name == "wasm-bindgen") | .version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: crates/nyanpasu-gallery/web/build.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/gallery
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,167 @@
+import { ScrollView } from "std-widgets.slint";
+import { Motion, Segmented, StateLayer, Theme, ThemeMode } from "@nyanpasu-material";
+import { Catalog } from "catalog.slint";
+import { Look } from "look.slint";
+import { Label } from "parts.slint";
+
+component NavigationItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked;
+
+    height: 38px;
+    border-radius: 19px;
+    background: root.selected ? Theme.colors.secondary-container : transparent;
+    animate background { duration: Motion.short; }
+
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    layer := StateLayer {
+        border-radius: root.border-radius;
+        tint: Theme.colors.on-surface;
+        hovered: touch.has-hover;
+        pressed: touch.pressed;
+        focused: focus.has-focus;
+    }
+
+    Text {
+        x: 16px;
+        width: parent.width - 32px;
+        text: root.text;
+        color: root.selected ? Theme.colors.on-secondary-container : Theme.colors.on-surface;
+        font-size: 14px;
+        font-weight: root.selected ? 600 : 400;
+        overflow: elide;
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                layer.press();
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// One of the source colors.
+component SourceSwatch inherits Rectangle {
+    in property <color> source;
+    in property <bool> selected;
+    callback clicked;
+
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border-width: root.selected || focus.has-focus ? 2px : 0px;
+    border-color: focus.has-focus ? Theme.colors.primary : Theme.colors.on-surface;
+
+    accessible-role: radio-button;
+    accessible-label: "Source color";
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        width: root.selected || focus.has-focus ? 20px : 24px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.source;
+        animate width { duration: Motion.short; easing: Motion.emphasized; }
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// The pages, and the parts of the theme every page shows.
+export component Navigation inherits Rectangle {
+    callback picked;
+    background: Theme.colors.surface-low;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        scroll := ScrollView {
+            vertical-stretch: 1;
+            horizontal-scrollbar-policy: always-off;
+            content-width: self.visible-width;
+            content-height: list.preferred-height;
+
+            list := VerticalLayout {
+                x: 0px;
+                y: 0px;
+                width: scroll.visible-width;
+                alignment: start;
+                spacing: 2px;
+
+                for page[index] in Catalog.pages: VerticalLayout {
+                    if page.group != "" && Catalog.pages[index - 1].group != page.group: Label {
+                        height: 36px;
+                        text: "    " + page.group;
+                        font-weight: 600;
+                    }
+
+                    NavigationItem {
+                        text: page.title;
+                        selected: index == Catalog.page;
+                        clicked => {
+                            Catalog.open(index);
+                            root.picked();
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: space-between;
+            padding-left: 4px;
+            padding-right: 4px;
+
+            for source[index] in Look.sources: SourceSwatch {
+                source: source;
+                selected: index == Look.source;
+                clicked => {
+                    Look.source = index;
+                    Look.apply();
+                }
+            }
+        }
+
+        Segmented {
+            options: ["Light", "Dark"];
+            selected: Theme.is-dark ? 1 : 0;
+            takes-focus: true;
+            picked(index) => {
+                Look.mode = index == 1 ? ThemeMode.dark : ThemeMode.light;
+                Look.apply();
+            }
+        }
+    }
+}

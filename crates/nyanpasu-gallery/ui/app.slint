@@ -1,0 +1,97 @@
+import { Palette } from "std-widgets.slint";
+import { IconButton, IconName, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
+import { Catalog, PageEntry } from "catalog.slint";
+import { Host, Look } from "look.slint";
+import { Navigation } from "navigation.slint";
+import { ButtonsPage } from "pages/buttons.slint";
+import { ColorsPage } from "pages/colors.slint";
+import { FluentPage } from "pages/fluent.slint";
+import { IconsPage } from "pages/icons.slint";
+import { LogViewPage } from "pages/log-view.slint";
+import { MenusPage } from "pages/menus.slint";
+import { OverviewPage } from "pages/overview.slint";
+import { RipplePage } from "pages/ripple.slint";
+import { SelectionPage } from "pages/selection.slint";
+import { StatusPage } from "pages/status.slint";
+
+export { Catalog, Host, Look, PageEntry, Theme, ThemeMode, Tokens }
+
+export component App inherits Window {
+    // Too narrow for the navigation beside the page.
+    property <bool> compact: root.width < 720px;
+    property <bool> navigating;
+
+    title: "nyanpasu-slint gallery";
+    min-width: 320px;
+    min-height: 320px;
+    preferred-width: 1120px;
+    preferred-height: 780px;
+    background: Theme.colors.surface;
+    default-font-family: Theme.font-family;
+
+    // The Fluent components take their mode from the palette, which follows
+    // the system on its own.
+    property <ThemeMode> mode: Look.mode;
+    changed mode => {
+        if (root.mode != ThemeMode.system) {
+            Palette.color-scheme = root.mode == ThemeMode.dark ? ColorScheme.dark : ColorScheme.light;
+        }
+    }
+
+    HorizontalLayout {
+        // With a position it does not size the window, on whose width `compact`
+        // depends.
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+
+        if !root.compact: Navigation {
+            width: 232px;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+
+            if root.compact: HorizontalLayout {
+                height: 52px;
+                padding: 8px;
+                spacing: 8px;
+
+                IconButton {
+                    label: root.navigating ? "Close the list of pages" : "Pages";
+                    icon: root.navigating ? IconName.close : IconName.dashboard;
+                    clicked => { root.navigating = !root.navigating; }
+                }
+
+                Text {
+                    text: "nyanpasu-slint";
+                    color: Theme.colors.on-surface;
+                    font-size: 16px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+
+            if root.compact && root.navigating: Navigation {
+                vertical-stretch: 1;
+                picked => { root.navigating = false; }
+            }
+
+            if !(root.compact && root.navigating): Rectangle {
+                vertical-stretch: 1;
+
+                if Catalog.page == 0: OverviewPage { }
+                if Catalog.page == 1: ColorsPage { }
+                if Catalog.page == 2: ButtonsPage { }
+                if Catalog.page == 3: SelectionPage { }
+                if Catalog.page == 4: StatusPage { }
+                if Catalog.page == 5: RipplePage { }
+                if Catalog.page == 6: IconsPage { }
+                if Catalog.page == 7: MenusPage { }
+                if Catalog.page == 8: FluentPage { }
+                if Catalog.page == 9: LogViewPage { }
+            }
+        }
+    }
+}
