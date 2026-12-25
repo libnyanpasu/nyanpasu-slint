@@ -50,15 +50,19 @@ chip = []
 code-block = ['copy-button']
 copy-button = ['button']
 empty-state = []
+field = []
 floating-toolbar = []
 glass-surface = []
 highlight-text = []
+input = []
 item-group = ['switch']
 kbd = []
 material-shape = ['slint/software-renderer-path']
 notice-card = ['badge', 'button']
+number-stepper = ['button']
 progress = ['slint/software-renderer-path']
 radio-group = []
+search-field = ['glass-surface']
 segmented = []
 segmented-button = []
 separator = []
@@ -84,7 +88,17 @@ actions = [
   'toggle-tile',
 ]
 expressive = ['material-shape', 'progress']
-inputs = ['checkbox', 'chip', 'radio-group', 'slider', 'switch']
+inputs = [
+  'checkbox',
+  'chip',
+  'field',
+  'input',
+  'number-stepper',
+  'radio-group',
+  'search-field',
+  'slider',
+  'switch',
+]
 navigation = ['breadcrumb', 'separator']
 overlays = ['alert', 'notice-card']
 surfaces = [

@@ -22,15 +22,19 @@ together with the changes that bring it in line.
 | `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
 | `CopyButton` | `copy-button` | `copy-button` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
+| `Field`, `FieldControl`, `Label` | `field` | `field` | yes |
 | `FloatingToolbar`, `FloatingToolbarContainer` | `floating-toolbar` | `floating-toolbar` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
 | `HighlightText` | `highlight-text` | `highlight-text` | yes |
+| `Input`, `PasswordInput`, `NumericInput`, `Textarea` | `input` | `input` | yes |
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
 | `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
+| `NumberStepper` | `number-stepper` | `number-stepper` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `RadioGroup`, `RadioCard` | `radio-group` | `radio-group` | yes |
+| `SearchField` | `search-field` | `search-field` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
@@ -43,8 +47,9 @@ together with the changes that bring it in line.
 | `TextMarquee` | `text-marquee` | `text-marquee` | yes |
 | `ToggleTile` | `toggle-tile` | none | none to compare with |
 
-`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer` and `Ripple` are always
-there, for components of your own.
+`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer`, `TextLine` and `Ripple`
+are always there, for components of your own. `TextLine` is a line of text to write with nothing
+around it.
 
 Four differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
 not have. The web sets a line height, which Slint does not have. One line of text takes the height
@@ -416,6 +421,77 @@ MaterialShape { width: 48px; height: 48px; fill: Theme.colors.primary-container;
 It stands behind what is inside it, and does not cut it off as on the web. It morphs between its
 forms, gains speed when it starts to spin, and coasts to where it looks as at rest.
 
+## Input, PasswordInput and NumericInput
+
+```slint
+import { Icons, Input, InputVariant, NumericInput, PasswordInput } from "@nyanpasu-material";
+
+Input { label: "Name"; text <=> root.name; edited(text) => { root.save(text); } }
+Input { label: "Size"; icon: Icons.tune; suffix: "MB"; variant: InputVariant.filled; }
+PasswordInput { label: "Password"; text <=> root.password; }
+NumericInput { label: "Port"; value <=> root.port; minimum: 1; maximum: 65535; decimal-scale: 0; }
+```
+
+Before the first window, call `platform::select_overlay_backend_with` with `text_input`, as the
+README says. Otherwise nobody can write Chinese or Japanese on Windows.
+
+The `label` stands in the field and goes up when there is something to read. The `placeholder` then
+shows what to write. `outlined` is for forms, `filled` and `underlined` for where an outline does not
+fit. `icon` and `prefix` stand before the text, `suffix` and whatever is inside after it. An `Input`
+is `invalid` if you say so, and a `Field` around it can say why.
+
+`edited` reports what the user writes and `accepted` Return. Setting `text` reports nothing.
+
+`PasswordInput` has a button that shows the password; `toggle-label` is its name for screen readers,
+which do not get to know a hidden password. The dots for a password are those of Slint, which cannot
+be chosen.
+
+`NumericInput` takes only what can become a number. `value` keeps to the limits while the text may
+still be too much or too little, and the text follows when the field loses the focus. `empty` says
+that there is no number.
+
+The web paints a selection over the height of the line. Slint does over that of the font. A disabled
+field looks like any other, as on the web: say in a `Field` why it is disabled. There is no context
+menu for copying and pasting yet, only the keys.
+
+## Textarea
+
+```slint
+import { Textarea } from "@nyanpasu-material";
+
+Textarea { label: "Notes"; text <=> root.notes; rows: 4; }
+```
+
+It is as high as `rows` lines are on the web, or as a layout makes it, and scrolls. Slint has no line
+height, so the lines are closer to each other. There is no corner to change the height with.
+
+## SearchField
+
+```slint
+import { SearchField } from "@nyanpasu-material";
+
+SearchField { placeholder: "Search rules"; text <=> root.search; edited => { root.filter(); } }
+```
+
+Escape and a button clear it, and the focus stays. `glass` puts it on a surface of its own, above the
+content of an ordinary window. The placeholder is its name for screen readers unless it has a
+`label`. The button to clear is 4px from the end. The web means to do so, but normalize.css takes its
+margin away, and it stands out from the corner.
+
+## NumberStepper
+
+```slint
+import { NumberStepper } from "@nyanpasu-material";
+
+NumberStepper { label: "Font size"; minimum: 10; maximum: 24; value <=> root.font-size; inline: true; }
+```
+
+For whole numbers in a small range. `inline` puts it on the line of its label. What the user writes
+counts when they press Return or leave the field. Up and Down count, Home and End go to the limits.
+
+The pointer makes the button darker. The web means to, but the pale background of the `basic` button
+under it wins. The number is half a pixel higher, since a browser rounds where its smaller text goes.
+
 ## Checkbox
 
 ```slint
@@ -459,6 +535,28 @@ fade with it. It has to do so itself.
 The keyboard shows a ring around the focused option. The web means to, but its `outline-none` hides
 it. The keyboard shows a ring around the focused card. The web means to, but its `outline-none` hides
 it. The text of a disabled option fades here; the web leaves it to the page.
+
+## Field
+
+```slint
+import { Field, FieldControl, Input, Label, Switch } from "@nyanpasu-material";
+
+Field {
+    label: "Address";
+    description: "Where the core listens.";
+    error: root.address-error;
+    invalid: root.address-error != "";
+    Input { text <=> root.address; invalid: root.address-error != ""; }
+}
+FieldControl { Switch { label: "Log"; } Label { text: "Log"; } }
+```
+
+A name above a control and an explanation below it. The control does not know the field it is in,
+unlike on the web: tell it that it is `invalid` or disabled, and what a screen reader calls it. The
+`error` comes and goes with an animation, and a screen reader says it.
+
+A `FieldControl` has a control and its text side by side. A click on a `Label` does nothing, so
+prefer the `text` of a `Checkbox` or a `SwitchItem`.
 
 ## Switch
 

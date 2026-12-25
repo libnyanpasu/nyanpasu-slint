@@ -1,0 +1,208 @@
+import { Theme } from "theme.slint";
+import { ButtonKind, ButtonSize, StepperVariant } from "types.slint";
+import { ButtonBase } from "button.slint";
+import { Icons } from "icon.slint";
+import { TextLine } from "text-line.slint";
+
+component StepButton inherits ButtonBase {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> small;
+    in property <StepperVariant> variant;
+
+    kind: variant == StepperVariant.filled ? ButtonKind.flat
+        : variant == StepperVariant.tonal ? ButtonKind.tonal
+        : ButtonKind.basic;
+    size: small ? ButtonSize.extra-small : ButtonSize.small;
+    basic-color: Theme.colors.on-surface-variant;
+    width: root.height;
+    accessible-label: root.label;
+
+    if root.variant == StepperVariant.outlined: Rectangle {
+        border-radius: self.height / 2;
+        border-width: 1px;
+        border-color: root.enabled ? Theme.colors.outline : Theme.colors.on-surface.with-alpha(12%);
+    }
+
+    Image {
+        width: root.small ? 20px : 24px;
+        height: self.width;
+        source: root.icon;
+        colorize: root.content-color;
+        accessible-role: none;
+    }
+}
+
+// A whole number with a button to either side. It takes the number in the field
+// when it loses the focus, or for Return.
+export component NumberStepper inherits Rectangle {
+    in property <string> label;
+    in-out property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <bool> enabled: true;
+    in property <StepperVariant> variant;
+    // Puts the label before the field and makes it smaller.
+    in property <bool> inline;
+    // For screen readers.
+    in property <string> decrement-label: "Decrease";
+    in property <string> increment-label: "Increase";
+    // The user has changed `value`.
+    callback changed(value: int);
+
+    // What is written, if it is a whole number, and `value` otherwise.
+    property <int> draft: is-whole ? clamp(line.text.to-float(), minimum, maximum) : value;
+    property <bool> is-whole: line.text.is-float() && Math.round(line.text.to-float()) == line.text.to-float();
+
+    function submit(next: int) {
+        let bounded = clamp(next, minimum, maximum);
+        line.text = bounded;
+        if (bounded != value) {
+            value = bounded;
+            changed(bounded);
+        }
+    }
+
+    init => { line.text = root.value; }
+    changed value => {
+        if (!line.has-focus) {
+            line.text = self.value;
+        }
+    }
+
+    vertical-stretch: 0;
+    forward-focus: line;
+
+    accessible-role: spinbox;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-value: root.draft;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: 1;
+    accessible-action-increment => {
+        if (root.enabled) {
+            root.submit(root.draft + 1);
+        }
+    }
+    accessible-action-decrement => {
+        if (root.enabled) {
+            root.submit(root.draft - 1);
+        }
+    }
+    accessible-action-set-value(value) => {
+        if (root.enabled && value.is-float()) {
+            root.submit(value.to-float());
+        }
+    }
+
+    FlexboxLayout {
+        flex-direction: root.inline ? row : column;
+        flex-wrap: no-wrap;
+        spacing: root.inline ? 12px : 8px;
+        cross-axis-alignment: root.inline ? center : stretch;
+        alignment: root.inline ? space-between : start;
+
+        if root.label != "": Text {
+            min-height: root.inline ? 20px : 16px;
+            text: root.label;
+            color: !root.enabled ? Theme.colors.on-surface.with-alpha(38%)
+                : root.inline ? Theme.colors.on-surface
+                : Theme.colors.on-surface-variant;
+            font-size: root.inline ? 14px : 12px;
+            overflow: elide;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        HorizontalLayout {
+            height: root.inline ? 32px : 40px;
+            spacing: root.inline ? 4px : 8px;
+
+            StepButton {
+                label: root.decrement-label;
+                icon: Icons.remove;
+                small: root.inline;
+                variant: root.variant;
+                enabled: root.enabled && root.draft > root.minimum;
+                clicked => { root.submit(root.draft - 1); }
+            }
+
+            field := Rectangle {
+                min-width: root.inline ? 48px : 56px;
+                max-width: root.inline ? 48px : 9999px;
+                horizontal-stretch: root.inline ? 0 : 1;
+                border-radius: self.height / 2;
+                border-width: 1px;
+                border-color: !root.enabled ? Theme.colors.on-surface.with-alpha(12%)
+                    : root.variant == StepperVariant.outlined ? Theme.colors.outline
+                    : transparent;
+                background: !root.enabled ? Theme.colors.on-surface.with-alpha(4%)
+                    : root.variant == StepperVariant.filled ? Theme.colors.surface-container-highest
+                    : root.variant == StepperVariant.tonal ? Theme.colors.secondary-container.with-alpha(40%)
+                    : transparent;
+
+                TouchArea {
+                    enabled: root.enabled;
+                    mouse-cursor: MouseCursor.text;
+                    clicked => { line.focus(); }
+                }
+
+                HorizontalLayout {
+                    padding-left: root.inline ? 5px : 13px;
+                    padding-right: self.padding-left;
+
+                    line := TextLine {
+                        input-type: InputType.text;
+                        text-color: !root.enabled ? Theme.colors.on-surface.with-alpha(38%)
+                            : root.variant == StepperVariant.tonal ? Theme.colors.on-secondary-container
+                            : Theme.colors.on-surface;
+                        font-size: root.inline ? 14px : 16px;
+                        horizontal-alignment: center;
+                        enabled: root.enabled;
+                        accepted => { root.submit(root.draft); }
+                        key-pressed(event) => {
+                            if (event.text == Key.UpArrow) {
+                                root.submit(root.draft + 1);
+                            } else if (event.text == Key.DownArrow) {
+                                root.submit(root.draft - 1);
+                            } else if (event.text == Key.Home) {
+                                root.submit(root.minimum);
+                            } else if (event.text == Key.End) {
+                                root.submit(root.maximum);
+                            } else {
+                                return reject;
+                            }
+                            accept
+                        }
+                        changed has-focus => {
+                            if (!self.has-focus) {
+                                root.submit(root.draft);
+                            }
+                        }
+                    }
+                }
+
+                // Unlike the ring of other controls it shows for the pointer too.
+                if line.has-focus: Rectangle {
+                    x: -1px;
+                    y: -1px;
+                    width: parent.width + 2px;
+                    height: parent.height + 2px;
+                    border-radius: self.height / 2;
+                    border-width: 2px;
+                    border-color: Theme.colors.primary;
+                }
+            }
+
+            StepButton {
+                label: root.increment-label;
+                icon: Icons.add;
+                small: root.inline;
+                variant: root.variant;
+                enabled: root.enabled && root.draft < root.maximum;
+                clicked => { root.submit(root.draft + 1); }
+            }
+        }
+    }
+}

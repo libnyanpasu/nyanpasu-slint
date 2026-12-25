@@ -1,0 +1,75 @@
+import { Theme } from "theme.slint";
+
+// One line of text to edit, with nothing around it, for fields of your own. The
+// text follows the cursor where it does not fit.
+export component TextLine inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    // Shown while there is no text.
+    in property <string> placeholder;
+    in property <color> text-color: Theme.colors.on-surface;
+    in property <color> placeholder-color: Theme.colors.on-surface.with-alpha(54%);
+    in property <length> font-size: 16px;
+    in property <InputType> input-type;
+    in property <TextHorizontalAlignment> horizontal-alignment;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    out property <bool> has-focus: input.has-focus;
+    // The user has changed `text`.
+    callback edited(text: string);
+    // Return.
+    callback accepted(text: string);
+    callback key-pressed(event: KeyEvent) -> EventResult;
+
+    public function select-all() {
+        input.select-all();
+    }
+
+    // Nothing gets the focus that has no width.
+    min-width: 1px;
+    min-height: input.preferred-height;
+    clip: true;
+    forward-focus: input;
+
+    if root.text == "" && input.preedit-text == "": Text {
+        width: 100%;
+        height: 100%;
+        text: root.placeholder;
+        color: root.placeholder-color;
+        font-size: root.font-size;
+        horizontal-alignment: root.horizontal-alignment;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+
+    input := TextInput {
+        // How far the text has moved to show the cursor.
+        property <length> scrolled;
+
+        x: min(0px, max(root.width - self.width - self.text-cursor-width, scrolled));
+        width: max(root.width - self.text-cursor-width, self.preferred-width);
+        height: 100%;
+        color: root.text-color;
+        font-size: root.font-size;
+        input-type: root.input-type;
+        enabled: root.enabled;
+        read-only: root.read-only;
+        horizontal-alignment: root.horizontal-alignment;
+        vertical-alignment: center;
+        text-cursor-width: 1px;
+        selection-background-color: Theme.colors.primary;
+        selection-foreground-color: Theme.colors.on-primary;
+        accessible-role: none;
+
+        cursor-position-changed(cursor) => {
+            if (cursor.x + self.scrolled < 0px) {
+                self.scrolled = -cursor.x;
+            } else if (cursor.x + self.scrolled > root.width - self.text-cursor-width) {
+                self.scrolled = root.width - cursor.x - self.text-cursor-width;
+            }
+        }
+        edited => { root.edited(self.text); }
+        accepted => { root.accepted(self.text); }
+        key-pressed(event) => { root.key-pressed(event) }
+    }
+}

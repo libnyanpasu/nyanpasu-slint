@@ -33,6 +33,11 @@ import {
   ConnectedButtonGroupItem,
   CopyButton,
   EmptyState,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   FilterChip,
   floatingSurfaceVariants,
   FloatingToolbar,
@@ -42,6 +47,7 @@ import {
   GlassControlGroup,
   HighlightText,
   InlineCode,
+  Input,
   InputChip,
   Item,
   ItemAction,
@@ -63,9 +69,13 @@ import {
   MaterialShape,
   NoticeCard,
   NoticeStack,
+  NumberStepper,
+  NumericInput,
+  PasswordInput,
   RadioCard,
   RadioGroup,
   RadioGroupItem,
+  SearchField,
   SegmentedButton,
   SegmentedButtonItem,
   Separator,
@@ -83,6 +93,7 @@ import {
   SuggestionChip,
   Switch,
   SwitchItem,
+  Textarea,
   TextMarquee,
 } from '@nyanpasu/ui'
 
@@ -846,5 +857,189 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
       />
       <RadioCard value="Run" title="Run" trailing={<Block />} />
     </RadioGroup>
+  ),
+  field: (props) => (
+    <Field className="w-full" invalid={!props.disabled} required {...props}>
+      <FieldLabel>Apply</FieldLabel>
+      <Input defaultValue="Core" />
+      <FieldDescription>Filter</FieldDescription>
+      <FieldError>Sort</FieldError>
+    </Field>
+  ),
+  'field-control': () => (
+    <FieldControl className="w-full">
+      <Checkbox />
+      <Label>Apply</Label>
+    </FieldControl>
+  ),
+  input: (props) => <Input label="Apply" placeholder="Core" {...props} />,
+  'input-value': (props) => (
+    <Input label="Apply" defaultValue="Core" {...props} />
+  ),
+  'input-plain': (props) => <Input placeholder="Core" {...props} />,
+  'input-invalid': (props) => (
+    <Input label="Apply" defaultValue="Core" aria-invalid {...props} />
+  ),
+  'input-filled': (props) => (
+    <Input variant="filled" label="Apply" placeholder="Core" {...props} />
+  ),
+  'input-filled-value': (props) => (
+    <Input variant="filled" label="Apply" defaultValue="Core" {...props} />
+  ),
+  'input-filled-plain': (props) => (
+    <Input variant="filled" placeholder="Core" {...props} />
+  ),
+  'input-filled-invalid': (props) => (
+    <Input
+      variant="filled"
+      label="Apply"
+      defaultValue="Core"
+      aria-invalid
+      {...props}
+    />
+  ),
+  'input-underlined': (props) => (
+    <Input variant="underlined" label="Apply" placeholder="Core" {...props} />
+  ),
+  'input-underlined-value': (props) => (
+    <Input variant="underlined" label="Apply" defaultValue="Core" {...props} />
+  ),
+  'input-underlined-plain': (props) => (
+    <Input variant="underlined" placeholder="Core" {...props} />
+  ),
+  'input-underlined-invalid': (props) => (
+    <Input
+      variant="underlined"
+      label="Apply"
+      defaultValue="Core"
+      aria-invalid
+      {...props}
+    />
+  ),
+  'input-adornments': (props) => (
+    <Input
+      label="Apply"
+      placeholder="Core"
+      startAdornment={<CheckRounded className="size-5" />}
+      endAdornment="Sort"
+      {...props}
+    />
+  ),
+  'password-input': (props) => (
+    <PasswordInput label="Apply" defaultValue="Core" {...props} />
+  ),
+  'password-input-revealed': (props) => (
+    <PasswordInput
+      label="Apply"
+      defaultValue="Core"
+      defaultVisible
+      {...props}
+    />
+  ),
+  'numeric-input': (props) => (
+    <NumericInput label="Port" value={7890} {...props} />
+  ),
+  textarea: (props) => <Textarea label="Apply" placeholder="Core" {...props} />,
+  'textarea-value': (props) => (
+    <Textarea label="Apply" defaultValue={'Core\nSmall'} {...props} />
+  ),
+  'textarea-filled': (props) => (
+    <Textarea variant="filled" label="Apply" defaultValue="Core" {...props} />
+  ),
+  'textarea-underlined': (props) => (
+    <Textarea
+      variant="underlined"
+      label="Apply"
+      defaultValue="Core"
+      {...props}
+    />
+  ),
+  'textarea-plain': (props) => <Textarea placeholder="Core" {...props} />,
+  'search-field': (props) => (
+    <SearchField
+      className="w-full"
+      value=""
+      placeholder="Core"
+      clearLabel="Clear"
+      onValueChange={() => {}}
+      {...props}
+    />
+  ),
+  'search-field-value': (props) => (
+    <SearchField
+      className="w-full"
+      value="Core"
+      clearLabel="Clear"
+      onValueChange={() => {}}
+      {...props}
+    />
+  ),
+  'search-field-glass': () => (
+    <SearchField
+      className="w-full"
+      variant="glass"
+      value="Core"
+      clearLabel="Clear"
+      onValueChange={() => {}}
+    />
+  ),
+  'number-stepper': (props) => (
+    <div className="w-full">
+      <NumberStepper
+        label="Core"
+        value={42}
+        min={0}
+        max={100}
+        decrementLabel="Decrease"
+        incrementLabel="Increase"
+        onChange={() => {}}
+        {...props}
+      />
+    </div>
+  ),
+  'number-stepper-filled': (props) => (
+    <div className="w-full">
+      <NumberStepper
+        variant="filled"
+        label="Core"
+        value={42}
+        min={0}
+        max={100}
+        decrementLabel="Decrease"
+        incrementLabel="Increase"
+        onChange={() => {}}
+        {...props}
+      />
+    </div>
+  ),
+  'number-stepper-tonal': (props) => (
+    <div className="w-full">
+      <NumberStepper
+        variant="tonal"
+        label="Core"
+        value={42}
+        min={0}
+        max={100}
+        decrementLabel="Decrease"
+        incrementLabel="Increase"
+        onChange={() => {}}
+        {...props}
+      />
+    </div>
+  ),
+  'number-stepper-inline': (props) => (
+    <div className="w-full">
+      <NumberStepper
+        layout="inline"
+        label="Core"
+        value={42}
+        min={0}
+        max={100}
+        decrementLabel="Decrease"
+        incrementLabel="Increase"
+        onChange={() => {}}
+        {...props}
+      />
+    </div>
   ),
 }

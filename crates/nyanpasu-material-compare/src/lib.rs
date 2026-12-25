@@ -155,6 +155,18 @@ impl Stage {
         self.key(Key::Tab);
     }
 
+    /// Takes the focus away, as another window does.
+    pub fn leave(&self) {
+        self.send(WindowEvent::WindowActiveChanged(false));
+        self.advance(0);
+    }
+
+    /// Gives it back.
+    pub fn enter(&self) {
+        self.send(WindowEvent::WindowActiveChanged(true));
+        self.advance(0);
+    }
+
     /// The root of the component under test.
     ///
     /// # Panics

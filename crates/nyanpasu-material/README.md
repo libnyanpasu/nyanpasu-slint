@@ -32,7 +32,7 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 | Feature | What it adds |
 | --- | --- |
-| `action-swap-text`, `alert`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `chip`, `code-block`, `copy-button`, `empty-state`, `floating-toolbar`, `glass-surface`, `highlight-text`, `item-group`, `kbd`, `material-shape`, `notice-card`, `progress`, `radio-group`, `segmented`, `segmented-button`, `separator`, `skeleton`, `slider`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
+| `action-swap-text`, `alert`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `chip`, `code-block`, `copy-button`, `empty-state`, `field`, `floating-toolbar`, `glass-surface`, `highlight-text`, `input`, `item-group`, `kbd`, `material-shape`, `notice-card`, `number-stepper`, `progress`, `radio-group`, `search-field`, `segmented`, `segmented-button`, `separator`, `skeleton`, `slider`, `status-icon`, `step-mark`, `storage-bar`, `switch`, `text-marquee`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
 | `actions`, `expressive`, `inputs`, `navigation`, `overlays`, `surfaces` | The components of one group. |
 | `menu`, `toast` | The module of that name and its windows. |
 | `inter` | The bundled Inter. Without it text is in the system's font. |

@@ -1022,5 +1022,286 @@
         "share": 0.1
       }
     ]
+  },
+  {
+    "id": "field",
+    "size": [256, 142],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=field]"
+  },
+  {
+    "id": "field-control",
+    "size": [156, 56],
+    "root": "[data-slot=field-control]"
+  },
+  {
+    "id": "input",
+    "size": [256, 80],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-value",
+    "size": [256, 80],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-plain",
+    "size": [256, 72],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-invalid",
+    "size": [256, 80],
+    "states": ["default", "focused"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-filled",
+    "size": [256, 72],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-filled-value",
+    "size": [256, 72],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-filled-plain",
+    "size": [256, 72],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-filled-invalid",
+    "size": [256, 72],
+    "states": ["default", "focused"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-underlined",
+    "size": [256, 64],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-underlined-value",
+    "size": [256, 64],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]",
+    "differences": [
+      {
+        "reason": "The web paints a selection over the height of the line. Slint does over that of the font.",
+        "states": ["focused"],
+        "areas": [[8, 25, 40, 27]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "input-underlined-plain",
+    "size": [256, 64],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "input-underlined-invalid",
+    "size": [256, 64],
+    "states": ["default", "focused"],
+    "root": "[data-slot=input]",
+    "differences": [
+      {
+        "reason": "The web paints a selection over the height of the line. Slint does over that of the font.",
+        "states": ["focused"],
+        "areas": [[8, 25, 40, 27]],
+        "share": 0.4
+      }
+    ]
+  },
+  {
+    "id": "input-adornments",
+    "size": [256, 80],
+    "states": ["default", "focused"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "password-input",
+    "size": [256, 80],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=password-input]",
+    "differences": [
+      {
+        "reason": "The dots for a password are those of Slint, which cannot be chosen.",
+        "areas": [[24, 34, 60, 24]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "password-input-revealed",
+    "size": [256, 80],
+    "root": "[data-slot=password-input]"
+  },
+  {
+    "id": "numeric-input",
+    "size": [256, 80],
+    "states": ["default", "focused"],
+    "root": "[data-slot=input]"
+  },
+  {
+    "id": "textarea",
+    "size": [256, 126],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=textarea]",
+    "differences": [
+      {
+        "reason": "There is no corner to change the height with.",
+        "areas": [[216, 90, 16, 16]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "textarea-value",
+    "size": [256, 126],
+    "states": ["default", "focused"],
+    "root": "[data-slot=textarea]",
+    "differences": [
+      {
+        "reason": "Slint has no line height, so the lines are closer to each other.",
+        "areas": [[24, 48, 60, 40]],
+        "share": 0.4
+      },
+      {
+        "reason": "There is no corner to change the height with.",
+        "areas": [[216, 90, 16, 16]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "textarea-filled",
+    "size": [256, 130],
+    "states": ["default", "focused"],
+    "root": "[data-slot=textarea]",
+    "differences": [
+      {
+        "reason": "There is no corner to change the height with.",
+        "areas": [[216, 94, 16, 16]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "textarea-underlined",
+    "size": [256, 122],
+    "states": ["default", "focused"],
+    "root": "[data-slot=textarea]",
+    "differences": [
+      {
+        "reason": "There is no corner to change the height with.",
+        "areas": [[232, 90, 16, 16]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "textarea-plain",
+    "size": [256, 118],
+    "root": "[data-slot=textarea]",
+    "differences": [
+      {
+        "reason": "There is no corner to change the height with.",
+        "areas": [[216, 82, 16, 16]],
+        "share": 0.5
+      }
+    ]
+  },
+  {
+    "id": "search-field",
+    "size": [256, 56],
+    "states": ["default", "focused", "disabled"],
+    "root": "[data-slot=search-field]"
+  },
+  {
+    "id": "search-field-value",
+    "size": [256, 56],
+    "states": ["default", "focused", "disabled", "hovered"],
+    "pointer": [228, 28],
+    "root": "[data-slot=search-field]",
+    "differences": [
+      {
+        "reason": "The button to clear is 4px from the end. The web means to do so, but normalize.css takes its margin away, and it stands out from the corner.",
+        "areas": [[212, 8, 36, 40]],
+        "share": 0.6
+      }
+    ]
+  },
+  {
+    "id": "search-field-glass",
+    "size": [256, 72],
+    "contrast": true,
+    "root": "[data-slot=search-field]",
+    "differences": [
+      {
+        "reason": "The button to clear is 4px from the end. The web means to do so, but normalize.css takes its margin away, and it stands out from the corner.",
+        "areas": [[212, 8, 36, 44]],
+        "share": 0.6
+      }
+    ]
+  },
+  {
+    "id": "number-stepper",
+    "size": [256, 80],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [28, 52],
+    "root": "[data-slot=number-stepper]"
+  },
+  {
+    "id": "number-stepper-filled",
+    "size": [256, 80],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [28, 52],
+    "root": "[data-slot=number-stepper]",
+    "differences": [
+      {
+        "reason": "The pointer makes the button darker. The web means to, but the pale background of the `basic` button under it wins.",
+        "states": ["hovered"],
+        "areas": [[8, 32, 40, 40]],
+        "share": 1
+      }
+    ]
+  },
+  {
+    "id": "number-stepper-tonal",
+    "size": [256, 80],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "pointer": [28, 52],
+    "root": "[data-slot=number-stepper]",
+    "differences": [
+      {
+        "reason": "The pointer makes the button darker. The web means to, but the pale background of the `basic` button under it wins.",
+        "states": ["hovered"],
+        "areas": [[8, 32, 40, 40]],
+        "share": 1
+      }
+    ]
+  },
+  {
+    "id": "number-stepper-inline",
+    "size": [256, 48],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=number-stepper]",
+    "differences": [
+      {
+        "reason": "The number is half a pixel higher, since a browser rounds where its smaller text goes.",
+        "areas": [[176, 16, 32, 16]],
+        "share": 0.2
+      }
+    ]
   }
 ]

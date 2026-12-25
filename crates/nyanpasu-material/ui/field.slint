@@ -1,0 +1,119 @@
+import { Motion, Theme } from "theme.slint";
+
+// Names a control. A click on it does nothing: the texts of `Checkbox` and
+// `RadioGroup` are their own.
+export component Label {
+    in property <string> text;
+    // Adds a star.
+    in property <bool> required;
+    in property <bool> invalid;
+    in property <bool> enabled: true;
+
+    property <color> foreground: invalid ? Theme.colors.error : Theme.colors.on-surface;
+
+    vertical-stretch: 0;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    HorizontalLayout {
+        spacing: 2px;
+        alignment: start;
+
+        Text {
+            min-height: 20px;
+            text: root.text;
+            color: root.enabled ? root.foreground : root.foreground.with-alpha(38%);
+            font-size: 14px;
+            font-weight: 500;
+            overflow: elide;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        if root.required: Text {
+            text: "*";
+            color: root.enabled ? Theme.colors.error : Theme.colors.error.with-alpha(38%);
+            font-size: 14px;
+            font-weight: 500;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// A control with its name above it, and below it what helps to fill it in or
+// what is wrong with it. The control is inside. It does not know the field:
+// tell it what it has to know, such as `invalid`.
+export component Field {
+    in property <string> label;
+    in property <string> description;
+    // It comes and goes with an animation. It does not make the field `invalid`.
+    in property <string> error;
+    in property <bool> invalid;
+    in property <bool> required;
+    in property <bool> enabled: true;
+
+    // Stays while the error goes.
+    property <string> last-error: error;
+    property <float> open: error != "" ? 1 : 0;
+    animate open { duration: Motion.unless-reduced(200ms); easing: ease-in-out; }
+
+    changed error => {
+        if (error != "") {
+            last-error = error;
+        }
+    }
+
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        spacing: 6px;
+
+        if root.label != "": Label {
+            text: root.label;
+            required: root.required;
+            invalid: root.invalid;
+            enabled: root.enabled;
+        }
+
+        @children
+
+        if root.description != "": Text {
+            min-height: 16px;
+            text: root.description;
+            color: Theme.colors.on-surface-variant;
+            font-size: 12px;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+
+        if root.open > 0: Rectangle {
+            height: max(16px, message.preferred-height) * root.open;
+            clip: true;
+            accessible-role: AccessibleRole.text;
+            accessible-label: root.error;
+            accessible-live-region: polite;
+
+            message := Text {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: max(16px, self.preferred-height);
+                text: root.last-error;
+                color: Theme.colors.error;
+                font-size: 12px;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                opacity: root.open;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+// A control with its text beside it, such as a `Switch` with a `Label`.
+export component FieldControl inherits HorizontalLayout {
+    min-height: 40px;
+    spacing: 12px;
+    cross-axis-alignment: center;
+}

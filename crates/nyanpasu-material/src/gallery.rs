@@ -42,7 +42,7 @@ mod tests {
             });
             let gallery = Gallery::new(&theme).unwrap();
             for scale in [1.0, 1.5, 2.0] {
-                Snapshot::take(gallery.window(), (560.0, 2700.0), scale)
+                Snapshot::take(gallery.window(), (560.0, 3500.0), scale)
                     .save(&format!("gallery-{name}-{scale}"));
             }
         }
