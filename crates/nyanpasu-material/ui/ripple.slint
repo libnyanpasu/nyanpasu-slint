@@ -8,7 +8,18 @@ import { RippleWave, Theme } from "theme.slint";
 export component Ripple {
     in property <color> tint;
     in property <length> corner-radius;
+    in property <length> top-left-radius: corner-radius;
+    in property <length> top-right-radius: corner-radius;
+    in property <length> bottom-right-radius: corner-radius;
+    in property <length> bottom-left-radius: corner-radius;
     in property <bool> held;
+    // Whether the wave drifts from the pressed point to the center.
+    in property <bool> centers: true;
+    // The soft edge of the wave needs more than the 12% of a state layer.
+    in property <float> wave-opacity: 0.2;
+    in property <float> sparkle-opacity: 141 / 255;
+    // Scales how far the wave reaches.
+    in property <float> radius-scale: 1;
 
     property <[RippleWave]> waves;
     property <int> last-id;
@@ -56,13 +67,20 @@ export component Ripple {
             source: Theme.ripple-frame({
                 width: root.width / 1phx,
                 height: root.height / 1phx,
-                corner-radius: root.corner-radius / 1phx,
+                top-left-radius: root.top-left-radius / 1phx,
+                top-right-radius: root.top-right-radius / 1phx,
+                bottom-right-radius: root.bottom-right-radius / 1phx,
+                bottom-left-radius: root.bottom-left-radius / 1phx,
                 touch-x: wave.touch-x / 1phx,
                 touch-y: wave.touch-y / 1phx,
                 entered: entered,
                 exited: exited,
                 seed: wave.seed,
                 tint: root.tint,
+                centers: root.centers,
+                opacity: root.wave-opacity,
+                sparkle-opacity: root.sparkle-opacity,
+                radius-scale: root.radius-scale,
             });
         }
     }

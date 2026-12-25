@@ -41,13 +41,21 @@ export struct RippleWave {
 export struct RippleFrame {
     width: float,
     height: float,
-    corner-radius: float,
+    top-left-radius: float,
+    top-right-radius: float,
+    bottom-right-radius: float,
+    bottom-left-radius: float,
     touch-x: float,
     touch-y: float,
     entered: float,
     exited: float,
     seed: float,
     tint: color,
+    // Whether the wave drifts from the pressed point to the center.
+    centers: bool,
+    opacity: float,
+    sparkle-opacity: float,
+    radius-scale: float,
 }
 
 export global Theme {

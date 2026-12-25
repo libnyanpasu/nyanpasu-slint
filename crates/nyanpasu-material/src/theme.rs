@@ -141,13 +141,22 @@ macro_rules! __apply_ripple {
             $crate::ripple::render(&$crate::ripple::Frame {
                 width: frame.width,
                 height: frame.height,
-                corner_radius: frame.corner_radius,
+                corner_radii: [
+                    frame.top_left_radius,
+                    frame.top_right_radius,
+                    frame.bottom_right_radius,
+                    frame.bottom_left_radius,
+                ],
                 touch_x: frame.touch_x,
                 touch_y: frame.touch_y,
                 entered: frame.entered,
                 exited: frame.exited,
                 seed: frame.seed,
                 tint: frame.tint,
+                centers: frame.centers,
+                opacity: frame.opacity,
+                sparkle_opacity: frame.sparkle_opacity,
+                radius_scale: frame.radius_scale,
             })
         });
         $global.on_ripple_added($crate::ripple::add_wave);
