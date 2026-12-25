@@ -1,0 +1,24 @@
+import { Keyframes, Shape, Theme } from "theme.slint";
+import { SkeletonVariant } from "types.slint";
+
+// Stands where content will be. It fills the width of its parent; only a
+// circle is as wide as it is high.
+export component Skeleton inherits Rectangle {
+    in property <SkeletonVariant> variant: SkeletonVariant.rounded;
+    property <bool> circular: variant == SkeletonVariant.circular;
+
+    height: circular ? 40px : variant == SkeletonVariant.text ? 16px : 96px;
+    preferred-width: circular ? self.height : 0px;
+    horizontal-stretch: circular ? 0 : 1;
+
+    block := Rectangle {
+        x: 0px;
+        width: root.circular ? min(root.width, root.height) : root.width;
+        border-radius: root.circular ? self.width / 2
+            : root.variant == SkeletonVariant.text ? Shape.extra-small
+            : root.variant == SkeletonVariant.rounded ? Shape.large
+            : Shape.none;
+        background: Theme.colors.surface-container-highest;
+        opacity: Keyframes.pulse();
+    }
+}

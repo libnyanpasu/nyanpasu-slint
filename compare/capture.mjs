@@ -234,6 +234,7 @@ try {
     if (wanted.length && !wanted.includes(id)) continue
     await page.emulateMedia({
       reducedMotion: specimen['reduced-motion'] ? 'reduce' : 'no-preference',
+      contrast: specimen.contrast ? 'more' : 'no-preference',
     })
     const [width, height] = size
     const [x, y] = specimen.pointer ?? [width / 2, height / 2]

@@ -1,0 +1,103 @@
+import { LineHeight, Shape, Theme } from "theme.slint";
+import { AlertTone, AlertVariant } from "types.slint";
+
+// Says something about the page it stands on, for as long as it is so. What is
+// inside, such as a button, stands at its end.
+export component Alert inherits Rectangle {
+    in property <AlertTone> tone;
+    in property <AlertVariant> variant;
+    in property <image> icon;
+    in property <string> title;
+    in property <string> description;
+
+    property <bool> tonal: variant == AlertVariant.tonal;
+    property <color> accent: tone == AlertTone.info ? Theme.colors.secondary
+        : tone == AlertTone.warning ? Theme.colors.tertiary
+        : tone == AlertTone.error ? Theme.colors.error
+        : tone == AlertTone.success ? Theme.colors.primary
+        : Theme.colors.on-surface-variant;
+    property <color> foreground: !tonal || tone == AlertTone.neutral ? Theme.colors.on-surface
+        : tone == AlertTone.info ? Theme.colors.on-secondary-container
+        : tone == AlertTone.warning ? Theme.colors.on-tertiary-container
+        : tone == AlertTone.error ? Theme.colors.on-error-container
+        : Theme.colors.on-primary-container;
+
+    vertical-stretch: 0;
+    border-radius: Shape.large;
+    border-width: 1px;
+    border-color: tonal ? transparent
+        : tone == AlertTone.neutral ? Theme.colors.outline-variant
+        : accent.with-alpha(tone == AlertTone.error ? 60% : 50%);
+    background: !tonal ? Theme.colors.background
+        : tone == AlertTone.info ? Theme.colors.secondary-container
+        : tone == AlertTone.warning ? Theme.colors.tertiary-container
+        : tone == AlertTone.error ? Theme.colors.error-container
+        : tone == AlertTone.success ? Theme.colors.primary-container
+        : Theme.colors.surface-container-high;
+
+    accessible-role: groupbox;
+    accessible-label: title;
+    accessible-live-region: tone == AlertTone.error ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
+
+    HorizontalLayout {
+        padding: 13px;
+        padding-left: 17px;
+        padding-right: 17px;
+
+        if root.icon.width > 0: VerticalLayout {
+            padding-top: 2px;
+            padding-right: 12px;
+            alignment: start;
+
+            Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: root.tonal && root.tone != AlertTone.neutral ? root.foreground : root.accent;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 4px;
+
+            if root.title != "": HorizontalLayout {
+                LineHeight { line: 20px; }
+
+                Text {
+                    text: root.title;
+                    color: !root.tonal && root.tone == AlertTone.error ? Theme.colors.error : root.foreground;
+                    font-size: 14px;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                }
+            }
+
+            if root.description != "": HorizontalLayout {
+                LineHeight { line: 20px; }
+
+                Text {
+                    text: root.description;
+                    color: root.tonal && root.tone != AlertTone.neutral ? root.foreground.with-alpha(90%) : Theme.colors.on-surface-variant;
+                    font-size: 14px;
+                    wrap: word-wrap;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            // There is no gap without children.
+            padding-left: actions.preferred-width > 0px ? 12px : 0px;
+
+            actions := HorizontalLayout {
+                spacing: 8px;
+                cross-axis-alignment: center;
+
+                @children
+            }
+        }
+    }
+}

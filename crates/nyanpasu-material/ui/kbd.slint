@@ -1,0 +1,22 @@
+import { Shape, Theme } from "theme.slint";
+
+// The name of a key.
+export component Kbd inherits Rectangle {
+    in property <string> text;
+    in property <string> font-family: Theme.mono-font-family;
+
+    width: name.preferred-width + 18px;
+    height: 22px;
+    border-width: 1px;
+    border-color: Theme.colors.outline-variant;
+    border-radius: min(Shape.extra-large, self.height / 2);
+    background: Theme.colors.surface-container-highest;
+
+    name := Text {
+        text: root.text;
+        color: Theme.colors.on-surface-variant;
+        font-family: root.font-family;
+        font-size: 12px;
+        font-weight: 500;
+    }
+}

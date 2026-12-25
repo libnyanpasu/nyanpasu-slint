@@ -1,16 +1,24 @@
 // What `import { … } from "@nyanpasu-material"` offers. The build script reads
 // this file: see `build.rs` before changing its form.
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "theme.slint";
-export { Accent, ButtonKind, ProgressSize, ProgressThickness, ProgressVariant, SliderSize, StatusKind, StepState } from "types.slint";
+export { Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, EmptyStateSize, FloatingSurfaceVariant, GroupPosition, ProgressSize, ProgressThickness, ProgressVariant, SkeletonVariant, SliderSize, StatusKind, StepState } from "types.slint";
 export { FocusRing } from "focus-ring.slint";
 export { Icon, IconName, Icons } from "icon.slint";
 export { Ripple } from "ripple.slint";
 export { StateLayer } from "state-layer.slint";
 
 // Each file below is a Cargo feature of the same name.
+export { Alert } from "alert.slint";
+export { Badge, BadgeDot } from "badge.slint";
 export { Button, IconButton } from "button.slint";
+export { Card, CardContent, CardFooter, CardHeader } from "card.slint";
+export { EmptyState } from "empty-state.slint";
+export { FloatingSurface, GlassControlGroup } from "glass-surface.slint";
+export { Kbd } from "kbd.slint";
 export { CircularProgress, LinearProgress, Progress } from "progress.slint";
 export { Segmented } from "segmented.slint";
+export { Separator, VerticalSeparator } from "separator.slint";
+export { Skeleton } from "skeleton.slint";
 export { Slider } from "slider.slint";
 export { StatusShape } from "status-icon.slint";
 export { StepMark } from "step-mark.slint";

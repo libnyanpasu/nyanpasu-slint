@@ -1,4 +1,9 @@
-import { CircularProgress, LinearProgress, ProgressSize, ProgressThickness, ProgressVariant, Slider, SliderSize, Switch, SwitchItem, Theme } from "@nyanpasu-material";
+import {
+    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Card, CardContent, CardFooter,
+    CardHeader, CardVariant, CircularProgress, EmptyState, EmptyStateSize, FloatingSurface, FloatingSurfaceVariant,
+    GlassControlGroup, Icons, Kbd, LinearProgress, ProgressSize, ProgressThickness, ProgressVariant,
+    Separator, Shape, Skeleton, SkeletonVariant, Slider, SliderSize, Switch, SwitchItem, Theme, VerticalSeparator
+} from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
 component Label inherits Text {
@@ -9,12 +14,84 @@ component Label inherits Text {
     font-size: 16px;
 }
 
+// Stands for whatever goes into a component.
+component Block inherits Rectangle {
+    width: 40px;
+    height: 36px;
+    background: Theme.colors.primary;
+}
+
+// What several small components stand on, to be compared as one.
+component Plate inherits Rectangle {
+    background: Theme.colors.card;
+}
+
+// Badges side by side, each where the width of the others does not move it.
+component Badges inherits Plate {
+    HorizontalLayout {
+        padding: 8px;
+        alignment: start;
+
+        @children
+    }
+}
+
+component BadgeCell inherits HorizontalLayout {
+    width: 80px;
+    alignment: start;
+    cross-axis-alignment: center;
+
+    @children
+}
+
+component AllBadges inherits Badges {
+    in property <string> text;
+    in property <BadgeSize> size;
+
+    for variant in [BadgeVariant.neutral, BadgeVariant.primary, BadgeVariant.secondary, BadgeVariant.tertiary, BadgeVariant.error, BadgeVariant.outline]: BadgeCell {
+        Badge { text: root.text; size: root.size; variant: variant; }
+    }
+}
+
+component Alerts inherits Plate {
+    in property <AlertVariant> variant;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+        alignment: start;
+
+        for tone in [AlertTone.neutral, AlertTone.info, AlertTone.warning, AlertTone.error, AlertTone.success]: Alert {
+            tone: tone;
+            variant: root.variant;
+            icon: Icons.check;
+            title: "System proxy";
+            description: "The port is taken";
+        }
+    }
+}
+
+component ExampleCard inherits Card {
+    in property <bool> divider;
+    height: self.preferred-height;
+
+    CardHeader { text: "System proxy"; divider: root.divider; }
+    CardContent {
+        HorizontalLayout {
+            alignment: start;
+            Block { }
+        }
+    }
+    CardFooter { divider: root.divider; Block { } }
+}
+
 // Shows the specimen of `compare/specimens.json` with that id. The web side is
 // `compare/web/specimens.tsx`.
 export component Specimens inherits Window {
     in property <string> specimen;
     in property <string> canvas: "canvas";
     in property <bool> enabled: true;
+    in property <string> text;
     callback changed(value: float);
     callback released(value: float);
     callback toggled;
@@ -99,5 +176,108 @@ export component Specimens inherits Window {
 
         if specimen == "linear-progress-early" || specimen == "linear-progress-late": LinearProgress { label: "Progress"; indeterminate: true; size: ProgressSize.medium; }
         if specimen == "circular-progress-early" || specimen == "circular-progress-late" || specimen == "circular-progress-later": CircularProgress { x: 0px; y: 0px; label: "Progress"; indeterminate: true; }
+
+        if specimen == "separator": Separator { y: 0px; }
+        if specimen == "separator-vertical": VerticalSeparator { x: 0px; }
+        if specimen == "kbd": Kbd { x: 0px; y: 0px; text: "Ctrl"; font-family: Theme.font-family; }
+        if specimen == "badge-medium": AllBadges { text: "Beta"; size: BadgeSize.medium; }
+        if specimen == "badge-small": AllBadges { text: "Beta"; size: BadgeSize.small; }
+        if specimen == "badge-count": AllBadges { text: "8"; size: BadgeSize.count; }
+        if specimen == "badge-dot": Badges {
+            for variant in [BadgeVariant.neutral, BadgeVariant.primary, BadgeVariant.secondary, BadgeVariant.tertiary, BadgeVariant.error, BadgeVariant.outline]: BadgeCell {
+                BadgeDot { variant: variant; }
+            }
+        }
+        if specimen == "badge-rounded": Badges {
+            BadgeCell {
+                Badge { text: "Beta"; icon: Icons.check; shape: BadgeShape.rounded; variant: BadgeVariant.primary; }
+            }
+            BadgeCell {
+                Badge { text: "Beta"; icon: Icons.check; shape: BadgeShape.rounded; variant: BadgeVariant.error; size: BadgeSize.small; }
+            }
+        }
+
+        if specimen == "skeleton-text" || specimen == "skeleton-early" || specimen == "skeleton-late": Skeleton { y: 0px; variant: SkeletonVariant.text; }
+        if specimen == "skeleton-circular": Skeleton { y: 0px; variant: SkeletonVariant.circular; }
+        if specimen == "skeleton-rectangular": Skeleton { y: 0px; variant: SkeletonVariant.rectangular; }
+        if specimen == "skeleton-rounded": Skeleton { y: 0px; }
+
+        if specimen == "floating-surface-solid": FloatingSurface {
+            x: 16px;
+            y: 16px;
+            width: 152px;
+            height: 60px;
+            border-radius: Shape.large;
+        }
+        if specimen == "floating-surface-glass": FloatingSurface {
+            x: 16px;
+            y: 16px;
+            width: 152px;
+            height: 60px;
+            variant: FloatingSurfaceVariant.glass;
+            border-radius: Shape.large;
+        }
+        if specimen == "glass-control-group": GlassControlGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: self.preferred-height;
+            Block { }
+            Block { }
+        }
+
+        if specimen == "card-basic": ExampleCard { y: 0px; }
+        if specimen == "card-raised": ExampleCard { y: 0px; variant: CardVariant.raised; }
+        if specimen == "card-outline": ExampleCard { y: 0px; variant: CardVariant.outline; }
+        if specimen == "card-divider": ExampleCard { y: 0px; variant: CardVariant.outline; divider: true; }
+
+        if specimen == "alert-tonal": Alerts { variant: AlertVariant.tonal; }
+        if specimen == "alert-outline": Alerts { variant: AlertVariant.outline; }
+        if specimen == "alert-action": Alert {
+            y: 0px;
+            height: self.preferred-height;
+            title: "System proxy";
+            description: "The port is taken";
+            Block { }
+        }
+        if specimen == "empty-state": EmptyState {
+            y: 0px;
+            height: self.preferred-height;
+            message: "No connections";
+            description: "The core is not running";
+        }
+        if specimen == "empty-state-compact": EmptyState {
+            y: 0px;
+            height: self.preferred-height;
+            size: EmptyStateSize.compact;
+            message: "No connections";
+            Block { }
+        }
+
+        // The rest is not on the web, but for other tests.
+        if specimen == "wrapped": Plate {
+            VerticalLayout {
+                alignment: start;
+                spacing: 8px;
+
+                Alert { icon: Icons.warning; title: root.text; description: root.text; Block { } }
+                EmptyState { message: root.text; description: root.text; }
+                Card { CardHeader { text: root.text; Block { } } }
+            }
+        }
+        if specimen == "meanings": Plate {
+            HorizontalLayout {
+                alignment: start;
+                cross-axis-alignment: center;
+
+                Badge { text: "12"; label: "12 updates"; }
+                BadgeDot { }
+                BadgeDot { label: "New"; }
+                Kbd { text: "iii"; }
+                Kbd { text: "WWW"; }
+                Alert { title: "Taken"; tone: AlertTone.error; }
+                EmptyState { message: "Nothing"; }
+            }
+        }
     }
 }

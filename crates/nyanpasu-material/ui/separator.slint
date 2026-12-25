@@ -1,0 +1,13 @@
+import { Theme } from "theme.slint";
+
+// A thin line between what is above and what is below it.
+export component Separator inherits Rectangle {
+    height: 1px;
+    background: Theme.colors.outline-variant.transparentize(50%);
+}
+
+// A thin line between what is left and what is right of it.
+export component VerticalSeparator inherits Rectangle {
+    width: 1px;
+    background: Theme.colors.outline-variant.transparentize(50%);
+}

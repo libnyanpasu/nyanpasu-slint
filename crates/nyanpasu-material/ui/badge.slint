@@ -1,0 +1,96 @@
+import { Shape, Theme } from "theme.slint";
+import { BadgeShape, BadgeSize, BadgeVariant } from "types.slint";
+
+// A short word or a number about what it stands beside.
+export component Badge inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <BadgeVariant> variant;
+    in property <BadgeSize> size: BadgeSize.medium;
+    in property <BadgeShape> shape;
+    // What a screen reader says, if the text alone is not enough.
+    in property <string> label: text;
+
+    property <bool> counts: size == BadgeSize.count;
+    property <bool> outlined: variant == BadgeVariant.outline;
+    property <color> foreground: counts ? (
+            variant == BadgeVariant.primary ? Theme.colors.on-primary
+            : variant == BadgeVariant.secondary ? Theme.colors.on-secondary
+            : variant == BadgeVariant.tertiary ? Theme.colors.on-tertiary
+            : variant == BadgeVariant.error ? Theme.colors.on-error
+            : Theme.colors.on-surface
+        ) : variant == BadgeVariant.primary ? Theme.colors.on-primary-container
+        : variant == BadgeVariant.secondary ? Theme.colors.on-secondary-container
+        : variant == BadgeVariant.tertiary ? Theme.colors.on-tertiary-container
+        : variant == BadgeVariant.error ? Theme.colors.on-error-container
+        : Theme.colors.on-surface-variant;
+
+    width: max(self.height, layout.preferred-width);
+    height: size == BadgeSize.small ? 20px : size == BadgeSize.medium ? 24px : 16px;
+    border-radius: shape == BadgeShape.pill ? self.height / 2 : Shape.small;
+    border-width: outlined ? 1px : 0px;
+    border-color: counts ? Theme.colors.outline : Theme.colors.outline-variant;
+    background: counts ? (
+            variant == BadgeVariant.primary ? Theme.colors.primary
+            : variant == BadgeVariant.secondary ? Theme.colors.secondary
+            : variant == BadgeVariant.tertiary ? Theme.colors.tertiary
+            : variant == BadgeVariant.error ? Theme.colors.error
+            : outlined ? Theme.colors.background
+            : Theme.colors.surface-container-highest
+        ) : variant == BadgeVariant.primary ? Theme.colors.primary-container
+        : variant == BadgeVariant.secondary ? Theme.colors.secondary-container
+        : variant == BadgeVariant.tertiary ? Theme.colors.tertiary-container
+        : variant == BadgeVariant.error ? Theme.colors.error-container
+        : outlined ? transparent
+        : Theme.colors.surface-container-highest;
+
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.label;
+
+    layout := HorizontalLayout {
+        alignment: center;
+        cross-axis-alignment: center;
+        padding-left: (root.size == BadgeSize.small ? 8px : root.size == BadgeSize.medium ? 10px : 4px) + root.border-width;
+        padding-right: self.padding-left;
+        spacing: root.size == BadgeSize.medium ? 6px : 4px;
+
+        if root.icon.width > 0: Image {
+            width: root.size == BadgeSize.medium ? 14px : 12px;
+            height: self.width;
+            source: root.icon;
+            colorize: root.foreground;
+        }
+
+        Text {
+            text: root.text;
+            color: root.foreground;
+            font-size: root.size == BadgeSize.medium ? 12px : 11px;
+            font-weight: 500;
+            accessible-role: none;
+        }
+    }
+}
+
+// Marks what it stands beside, without a word.
+export component BadgeDot inherits Rectangle {
+    in property <BadgeVariant> variant: BadgeVariant.error;
+    // What the dot means. A screen reader passes over it without.
+    in property <string> label;
+
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    border-width: variant == BadgeVariant.outline ? 1px : 0px;
+    border-color: Theme.colors.outline;
+    background: variant == BadgeVariant.neutral ? Theme.colors.on-surface-variant
+        : variant == BadgeVariant.primary ? Theme.colors.primary
+        : variant == BadgeVariant.secondary ? Theme.colors.secondary
+        : variant == BadgeVariant.tertiary ? Theme.colors.tertiary
+        : variant == BadgeVariant.error ? Theme.colors.error
+        : transparent;
+
+    if root.label != "": meaning := Rectangle {
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.label;
+    }
+}

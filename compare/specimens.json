@@ -217,5 +217,199 @@
     "size": [64, 64],
     "time": 4567,
     "root": "[data-slot=circular-progress]"
+  },
+  {
+    "id": "separator",
+    "size": [116, 17],
+    "root": "[data-slot=separator]",
+    "samples": { "line": [50, 8] }
+  },
+  {
+    "id": "separator-vertical",
+    "size": [17, 56],
+    "root": "[data-slot=separator]",
+    "samples": { "line": [8, 30] }
+  },
+  {
+    "id": "kbd",
+    "size": [72, 38],
+    "root": "kbd",
+    "loose": ["width"],
+    "samples": { "fill": [13, 19] },
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 11, 22], [36, 8, 11, 22]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "badge-medium",
+    "size": [512, 56],
+    "root": "#plate"
+  },
+  {
+    "id": "badge-small",
+    "size": [512, 52],
+    "root": "#plate"
+  },
+  {
+    "id": "badge-count",
+    "size": [512, 48],
+    "root": "#plate"
+  },
+  {
+    "id": "badge-dot",
+    "size": [512, 38],
+    "root": "#plate"
+  },
+  {
+    "id": "badge-rounded",
+    "size": [192, 56],
+    "root": "#plate"
+  },
+  {
+    "id": "skeleton-text",
+    "size": [116, 32],
+    "reduced-motion": true,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [58, 16] }
+  },
+  {
+    "id": "skeleton-circular",
+    "size": [56, 56],
+    "reduced-motion": true,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [28, 28] }
+  },
+  {
+    "id": "skeleton-rectangular",
+    "size": [116, 112],
+    "reduced-motion": true,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [58, 56] }
+  },
+  {
+    "id": "skeleton-rounded",
+    "size": [116, 112],
+    "reduced-motion": true,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [58, 56] }
+  },
+  {
+    "id": "skeleton-early",
+    "size": [116, 32],
+    "time": 300,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [58, 16] }
+  },
+  {
+    "id": "skeleton-late",
+    "size": [116, 32],
+    "time": 1600,
+    "root": "[data-slot=skeleton]",
+    "samples": { "block": [58, 16] }
+  },
+  {
+    "id": "floating-surface-solid",
+    "size": [200, 130],
+    "contrast": true,
+    "root": "#surface",
+    "samples": { "surface": [100, 60], "border": [100, 24], "shadow": [100, 92], "far shadow": [100, 98], "side": [20, 60] }
+  },
+  {
+    "id": "floating-surface-glass",
+    "size": [200, 130],
+    "contrast": true,
+    "root": "#surface",
+    "samples": { "surface": [100, 60], "border": [100, 24], "shadow": [100, 92], "far shadow": [100, 98], "side": [20, 60] }
+  },
+  {
+    "id": "glass-control-group",
+    "size": [140, 80],
+    "contrast": true,
+    "root": "[data-slot=glass-control-group]",
+    "samples": { "surface": [40, 11], "control": [31, 31] }
+  },
+  {
+    "id": "card-basic",
+    "size": [276, 176],
+    "root": "#card",
+    "samples": { "card": [240, 80] },
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [248, 8, 20, 20], [8, 144, 20, 20], [248, 144, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "card-raised",
+    "size": [276, 176],
+    "root": "#card",
+    "samples": { "card": [240, 80] },
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [248, 8, 20, 20], [8, 144, 20, 20], [248, 144, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "card-outline",
+    "size": [276, 176],
+    "root": "#card",
+    "samples": { "card": [240, 80] },
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [248, 8, 20, 20], [8, 146, 20, 20], [248, 146, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "card-divider",
+    "size": [276, 176],
+    "root": "#card",
+    "samples": { "card": [240, 80] },
+    "differences": [
+      {
+        "reason": "The corners are arcs. The web's are superellipses, which Slint does not have.",
+        "areas": [[8, 8, 20, 20], [248, 8, 20, 20], [8, 148, 20, 20], [248, 148, 20, 20]],
+        "share": 0.1
+      }
+    ]
+  },
+  {
+    "id": "alert-tonal",
+    "size": [316, 414],
+    "root": "#plate"
+  },
+  {
+    "id": "alert-outline",
+    "size": [316, 414],
+    "root": "#plate"
+  },
+  {
+    "id": "alert-action",
+    "size": [376, 82],
+    "root": "[data-slot=alert]",
+    "samples": { "action": [340, 41] }
+  },
+  {
+    "id": "empty-state",
+    "size": [216, 200],
+    "root": "[data-slot=empty-state]",
+    "shapes": { "icon": [76, 40, 64, 64] }
+  },
+  {
+    "id": "empty-state-compact",
+    "size": [216, 130],
+    "root": "[data-slot=empty-state]",
+    "shapes": { "icon": [92, 20, 32, 32] }
   }
 ]

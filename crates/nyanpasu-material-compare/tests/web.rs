@@ -60,6 +60,10 @@ struct Specimen {
     /// For what would never come to rest.
     #[serde(default, rename = "reduced-motion")]
     reduced_motion: bool,
+    /// Takes the web as those see it who ask for more contrast: its glass is
+    /// opaque then, as it always is here.
+    #[serde(default, rename = "contrast")]
+    _contrast: bool,
     /// The moment of an animation that repeats, in milliseconds.
     time: Option<u64>,
     /// Where the pointer goes, if not to the middle.

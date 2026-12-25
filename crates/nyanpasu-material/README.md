@@ -32,8 +32,8 @@ error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as a
 
 | Feature | What it adds |
 | --- | --- |
-| `button`, `progress`, `segmented`, `slider`, `status-icon`, `step-mark`, `switch`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
-| `actions`, `expressive`, `inputs`, `surfaces` | The components of one group. |
+| `alert`, `badge`, `button`, `card`, `empty-state`, `glass-surface`, `kbd`, `progress`, `segmented`, `separator`, `skeleton`, `slider`, `status-icon`, `step-mark`, `switch`, `toggle-tile` | The component, see [docs/components.md](docs/components.md). |
+| `actions`, `expressive`, `inputs`, `navigation`, `overlays`, `surfaces` | The components of one group. |
 | `menu`, `toast` | The module of that name and its windows. |
 | `inter` | The bundled Inter. Without it text is in the system's font. |
 | `ripple` | The ripple, see below. |
