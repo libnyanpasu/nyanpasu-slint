@@ -12,8 +12,9 @@ use std::{
 };
 
 use nyanpasu_material::AppearanceMode;
-use nyanpasu_material_compare::{Stage, bounds, compare_file};
+use nyanpasu_material_compare::{Stage, bounds, compare_file, ui};
 use serde::{Deserialize, de::DeserializeOwned};
+use slint::ComponentHandle as _;
 
 /// Of the pictures, whose unit is the physical pixel.
 const SCALE: f32 = 2.0;
@@ -54,6 +55,11 @@ struct Specimen {
     canvas: Option<String>,
     #[serde(default = "all_states")]
     states: Vec<String>,
+    /// For what would never come to rest.
+    #[serde(default, rename = "reduced-motion")]
+    reduced_motion: bool,
+    /// The moment of an animation that repeats, in milliseconds.
+    time: Option<u64>,
     /// Where the pointer goes, if not to the middle.
     pointer: Option<Point>,
     #[serde(rename = "root")]
@@ -301,6 +307,9 @@ fn render(specimen: &Specimen, state: &str, mode: AppearanceMode) -> (Picture, S
     if let Some(canvas) = &specimen.canvas {
         stage.window.set_canvas(canvas.into());
     }
+    if specimen.reduced_motion {
+        stage.window.global::<ui::Theme>().set_reduced_motion(true);
+    }
     let [x, y] = specimen.pointer.unwrap_or([size.0 / 2.0, size.1 / 2.0]);
     match state {
         "default" => {}
@@ -311,6 +320,9 @@ fn render(specimen: &Specimen, state: &str, mode: AppearanceMode) -> (Picture, S
         _ => panic!("{}: there is no state {state}", specimen.id),
     }
     stage.settle();
+    if let Some(time) = specimen.time {
+        stage.loop_at(time);
+    }
     let shot = stage.shot(SCALE);
     let pixels = shot.pixels();
     let picture = Picture {

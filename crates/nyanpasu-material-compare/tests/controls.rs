@@ -2,7 +2,7 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use i_slint_backend_testing::AccessibleRole;
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use nyanpasu_material::AppearanceMode;
 use nyanpasu_material_compare::{Stage, bounds, ui};
 use slint::{ComponentHandle as _, platform::Key};
@@ -173,4 +173,23 @@ fn less_motion_means_none() {
     stage.shot(1.0);
     stage.advance(1);
     assert_eq!(bounds(&stage.part("Switch::thumb").unwrap())[0], 32.0);
+}
+
+#[test]
+fn a_progress_tells_its_value() {
+    for (specimen, value) in [
+        ("linear-progress-small", "60"),
+        ("linear-progress-early", ""),
+        ("circular-progress", "60"),
+        ("circular-progress-early", ""),
+    ] {
+        let stage = stage(specimen, (216.0, 64.0));
+        let progress = ElementHandle::find_by_accessible_label(&stage.window, "Progress")
+            .next()
+            .unwrap();
+        let role = progress.accessible_role();
+        assert_eq!(role, Some(AccessibleRole::ProgressIndicator), "{specimen}");
+        assert_eq!(progress.accessible_value().as_deref(), Some(value));
+        assert_eq!(progress.accessible_value_maximum(), Some(100.0));
+    }
 }

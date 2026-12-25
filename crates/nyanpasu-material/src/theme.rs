@@ -229,6 +229,7 @@ macro_rules! apply_theme {
             $crate::AppearanceMode::Dark => $ui::ThemeMode::Dark,
         });
         $crate::__apply_ripple!(global);
+        $crate::__apply_progress!(global);
     }};
 }
 
@@ -273,5 +274,25 @@ macro_rules! __apply_ripple {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __apply_ripple {
+    ($global:ident) => {};
+}
+
+/// Lets the wavy ring of `CircularProgress` compute its shape, which takes a
+/// loop.
+#[cfg(feature = "progress")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_progress {
+    ($global:ident) => {
+        $global.on_wavy_ring(|radius, amplitude, start, end, phase| {
+            $crate::progress::wavy_ring(radius, amplitude, start, end, phase).into()
+        });
+    };
+}
+
+#[cfg(not(feature = "progress"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_progress {
     ($global:ident) => {};
 }

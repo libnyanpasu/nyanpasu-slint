@@ -37,7 +37,7 @@ full = [
 # Components. Each is named like its file in `ui/`, and enables the ones its
 # file imports.
 button = []
-progress = []
+progress = ['slint/software-renderer-path']
 segmented = []
 slider = []
 status-icon = []

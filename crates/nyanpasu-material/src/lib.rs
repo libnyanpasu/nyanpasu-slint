@@ -19,6 +19,9 @@ mod icon;
 pub mod menu;
 pub mod placement;
 pub mod platform;
+#[cfg(feature = "progress")]
+#[doc(hidden)]
+pub mod progress;
 #[cfg(feature = "ripple")]
 #[doc(hidden)]
 pub mod ripple;

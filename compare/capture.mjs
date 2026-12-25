@@ -229,6 +229,9 @@ try {
   for (const specimen of specimens) {
     const { id, size, states = ['default'] } = specimen
     if (wanted.length && !wanted.includes(id)) continue
+    await page.emulateMedia({
+      reducedMotion: specimen['reduced-motion'] ? 'reduce' : 'no-preference',
+    })
     const [width, height] = size
     const [x, y] = specimen.pointer ?? [width / 2, height / 2]
     const shots = []
@@ -246,6 +249,14 @@ try {
         if (state === 'focused') {
           await page.locator('#before').focus()
           await page.keyboard.press('Tab')
+        }
+        if (specimen.time !== undefined) {
+          await page.evaluate((time) => {
+            for (const animation of document.getAnimations()) {
+              animation.pause()
+              animation.currentTime = time
+            }
+          }, specimen.time)
         }
         row.push(await settledScreenshot(page, { x: 0, y: 0, width, height }))
         const measured = await page.evaluate(measure, specimen)

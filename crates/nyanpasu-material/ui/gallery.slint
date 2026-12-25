@@ -1,8 +1,8 @@
 import { Theme } from "theme.slint";
 import { IconName } from "icon.slint";
-import { Accent, ButtonKind, SliderSize, StatusKind, StepState } from "types.slint";
+import { Accent, ButtonKind, ProgressSize, ProgressThickness, ProgressVariant, SliderSize, StatusKind, StepState } from "types.slint";
 import { Button, IconButton } from "button.slint";
-import { Progress } from "progress.slint";
+import { CircularProgress, LinearProgress, Progress } from "progress.slint";
 import { Segmented } from "segmented.slint";
 import { Slider } from "slider.slint";
 import { StatusShape } from "status-icon.slint";
@@ -14,7 +14,7 @@ import { ToggleTile } from "toggle-tile.slint";
 export component Gallery inherits Window {
     title: "nyanpasu-material gallery";
     preferred-width: 560px;
-    preferred-height: 460px;
+    preferred-height: 530px;
     background: Theme.colors.surface-container-high;
     default-font-family: Theme.font-family;
 
@@ -62,6 +62,19 @@ export component Gallery inherits Window {
         }
 
         Progress { value: 0.6; label: "Progress"; }
+
+        HorizontalLayout {
+            spacing: 16px;
+            CircularProgress { value: 0.6; label: "Ring"; Text { text: "60"; color: Theme.colors.on-surface; font-size: 12px; } }
+            CircularProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
+            CircularProgress { value: 0.7; label: "Wavy"; variant: ProgressVariant.wavy; thickness: ProgressThickness.thick; }
+            VerticalLayout {
+                alignment: space-between;
+                LinearProgress { value: 0.4; label: "Small"; }
+                LinearProgress { value: 0.6; label: "Wavy"; size: ProgressSize.medium; variant: ProgressVariant.wavy; }
+                LinearProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
+            }
+        }
 
         HorizontalLayout {
             spacing: 12px;

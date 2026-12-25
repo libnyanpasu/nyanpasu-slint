@@ -1,6 +1,7 @@
-import { Motion, Theme } from "theme.slint";
+import { Motion, Shape, Theme } from "theme.slint";
+import { ProgressSize, ProgressThickness, ProgressVariant } from "types.slint";
 
-// A bar with M3's gap between the active track and the rest.
+// The bar from before there was `LinearProgress`, which replaces it.
 export component Progress {
     // From 0 to 1.
     in property <float> value;
@@ -9,7 +10,7 @@ export component Progress {
     in property <bool> indeterminate;
     property <float> shown: indeterminate ? 0.3 : clamp(value, 0, 1);
     property <length> gap: shown > 0 && shown < 1 ? 4px : 0px;
-    property <float> phase: indeterminate ? mod(animation-tick(), 1.6s) / 1.6s : 0;
+    property <float> phase: indeterminate ? Keyframes.loop(1.6s, 0ms) : 0;
     height: 6px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -44,5 +45,361 @@ export component Progress {
         width: max(0px, parent.width - self.x);
         border-radius: self.height / 2;
         background: Theme.colors.secondary-container;
+    }
+}
+
+// How far a CSS animation is, whose keyframes ease one by one.
+global Keyframes {
+    pure function curve(s: float, a: float, b: float) -> float {
+        3 * (1 - s) * (1 - s) * s * a + 3 * (1 - s) * s * s * b + s * s * s
+    }
+
+    pure function slope(s: float, a: float, b: float) -> float {
+        3 * (1 - s) * (1 - s) * a + 6 * (1 - s) * s * (b - a) + 3 * s * s * (1 - b)
+    }
+
+    // `cubic-bezier(x1, y1, x2, y2)` at `t`.
+    public pure function ease(t: float, x1: float, y1: float, x2: float, y2: float) -> float {
+        // Newton's method. The curves here need no more than these steps.
+        let a = t - (curve(t, x1, x2) - t) / slope(t, x1, x2);
+        let b = a - (curve(a, x1, x2) - t) / slope(a, x1, x2);
+        let c = b - (curve(b, x1, x2) - t) / slope(b, x1, x2);
+        let d = c - (curve(c, x1, x2) - t) / slope(c, x1, x2);
+        curve(d, y1, y2)
+    }
+
+    // Material's standard curve.
+    public pure function standard(t: float) -> float {
+        ease(clamp(t, 0, 1), 0.4, 0, 0.2, 1)
+    }
+
+    public pure function ease-in-out-cubic(t: float) -> float {
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2
+    }
+
+    // From 0 to 1 over and over, and `early` ahead. `mod` and properties have
+    // 32 bits, too few for the milliseconds of a program that runs for days.
+    public pure function loop(period: duration, early: duration) -> float {
+        (animation-tick() + early) / period - Math.floor((animation-tick() + early) / period)
+    }
+}
+
+// Part of a circle, in turns from the top. Its units are hundredths of the size.
+component Arc {
+    in property <float> start;
+    in property <float> length;
+    in property <float> radius;
+    in property <float> stroke;
+    in property <brush> color;
+    property <float> shown: clamp(length, 0, 1);
+
+    pure function x-at(turn: float) -> float {
+        50 + radius * Math.sin(turn * 360deg)
+    }
+
+    pure function y-at(turn: float) -> float {
+        50 - radius * Math.cos(turn * 360deg)
+    }
+
+    Path {
+        // A path keeps its line inside: without the room for half of it on each
+        // side, it would shrink the shape.
+        x: -self.stroke-width / 2;
+        y: self.x;
+        width: root.width + self.stroke-width;
+        height: self.width;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        stroke: root.color;
+        stroke-width: root.stroke / 100 * root.width;
+        stroke-line-cap: round;
+
+        MoveTo {
+            x: root.x-at(root.start);
+            y: root.y-at(root.start);
+        }
+
+        // Two halves, as one arc cannot be a whole circle.
+        ArcTo {
+            x: root.x-at(root.start + root.shown / 2);
+            y: root.y-at(root.start + root.shown / 2);
+            radius-x: root.radius;
+            radius-y: root.radius;
+            sweep: true;
+        }
+
+        ArcTo {
+            x: root.x-at(root.start + root.shown);
+            y: root.y-at(root.start + root.shown);
+            radius-x: root.radius;
+            radius-y: root.radius;
+            sweep: true;
+        }
+    }
+}
+
+// A ring that fills up. What is inside is shown in its middle. Set `width` for
+// a size of your own.
+export component CircularProgress {
+    // From 0 to 1.
+    in property <float> value: 1;
+    in property <string> label;
+    // Whether how much is left is unknown; `value` is ignored then.
+    in property <bool> indeterminate;
+    in property <ProgressVariant> variant;
+    in property <ProgressSize> size: ProgressSize.large;
+    in property <ProgressThickness> thickness;
+    in property <bool> show-track: true;
+    in property <brush> indicator-color: Theme.colors.primary;
+    in property <brush> track-color: Theme.colors.surface-container-highest;
+
+    property <bool> wavy: variant == ProgressVariant.wavy;
+    // These are in hundredths of the size.
+    property <float> stroke: thickness == ProgressThickness.thick ? 16 : 10;
+    property <float> amplitude: !wavy ? 0 : thickness == ProgressThickness.thick ? 3 : 3.5;
+    property <float> radius: (100 - stroke) / 2 - amplitude;
+    property <float> circumference: 2 * 3.14159265 * radius;
+    // Between the ends of the ring and of the track, in turns.
+    property <float> gap: (stroke + 8) / circumference;
+    property <float> shown: clamp(value, 0, 1);
+    property <bool> moving: !Theme.reduced-motion && (indeterminate || (wavy && shown > 0 && shown < 1));
+    animate shown { duration: Motion.unless-reduced(300ms); easing: ease-out; }
+
+    // The wave travels along the ring, and the ring that has no value crawls:
+    // its head runs ahead, then its tail catches up.
+    // After 200 seconds it is back at the top.
+    property <float> seconds: moving && wavy && indeterminate ? 200 * Keyframes.loop(200s, 0ms) : 0;
+    property <float> stride: mod(seconds, 1.6) / 1.6;
+    property <float> crawled: Math.floor(seconds / 1.6) * 0.72 + seconds * 0.16;
+    property <float> tail: !indeterminate || !moving ? 0 : crawled + 0.72 * Keyframes.ease-in-out-cubic(max(0, (stride - 0.35) / 0.65));
+    property <float> head: !indeterminate ? shown : !moving ? 0.58 : crawled + 0.1 + 0.72 * Keyframes.ease-in-out-cubic(min(1, stride / 0.65));
+
+    // The flat ring that has no value turns in two ways at once, while its
+    // length changes.
+    property <bool> spinning: moving && indeterminate && !wavy;
+    property <float> spin: spinning ? Keyframes.loop(5332ms, 0ms) * 8 : 0;
+    property <float> turned: spinning ? Keyframes.loop(1s, 0ms) + 0.375 * (Math.floor(spin) + Keyframes.standard(mod(spin, 1))) : 0;
+    property <float> dash: spinning ? Keyframes.loop(1400ms, 0ms) * 2 : 0;
+    property <float> dash-in: Keyframes.standard(dash);
+    property <float> dash-out: Keyframes.standard(dash - 1);
+    property <float> dash-start: spinning ? (70 * dash-in + 198 * dash-out) / circumference : 0;
+    property <float> dash-length: spinning ? min((14 + 186 * dash-in) / circumference, 1 - dash-start) : 1;
+
+    width: size == ProgressSize.small ? 24px : size == ProgressSize.medium ? 40px : 48px;
+    height: self.width;
+
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: root.indeterminate ? "" : Math.round(root.shown * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+
+    if root.show-track && (root.indeterminate || root.shown < 1): track := Arc {
+        property <bool> whole: root.indeterminate ? !root.wavy : root.shown == 0;
+        width: 100%;
+        height: 100%;
+        start: self.whole ? 0 : root.head + root.gap;
+        length: self.whole ? 1 : 1 - (root.head - root.tail) - 2 * root.gap;
+        radius: root.radius;
+        stroke: root.stroke;
+        color: self.length > 0 ? root.track-color : transparent;
+    }
+
+    if !root.wavy && (root.indeterminate || root.shown > 0): ring := Arc {
+        width: 100%;
+        height: 100%;
+        // An SVG circle starts at the right.
+        start: root.indeterminate ? 0.25 + root.turned + root.dash-start : 0;
+        length: root.indeterminate ? root.dash-length : root.shown;
+        radius: root.radius;
+        stroke: root.stroke;
+        color: root.indicator-color;
+    }
+
+    if root.wavy && root.head > root.tail: Path {
+        // A path keeps its line inside: without the room for half of it on each
+        // side, it would shrink the shape.
+        x: -self.stroke-width / 2;
+        y: self.x;
+        width: root.width + self.stroke-width;
+        height: self.width;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        commands: Theme.wavy-ring(root.radius, root.amplitude, root.tail, root.head, root.moving ? -2 * 3.14159265 * Keyframes.loop(1396ms, 0ms) : 0);
+        stroke: root.indicator-color;
+        stroke-width: root.stroke / 100 * root.width;
+        stroke-line-cap: round;
+    }
+
+    HorizontalLayout {
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+
+            @children
+        }
+    }
+}
+
+// A wave that travels to the left, cut off at the sides.
+component Wave {
+    in property <length> stroke;
+    in property <brush> color;
+    property <length> amplitude: max(1.5px, (root.height - stroke) / 2 - 0.5px);
+    property <length> moved: Theme.reduced-motion ? 0px : 24px * Keyframes.loop(900ms, 0ms);
+
+    // One period each.
+    for index in Math.ceil(root.width / 24px) + 1: Path {
+        // See `Arc`.
+        x: index * 24px - root.moved - root.stroke / 2;
+        y: -root.stroke / 2;
+        width: 24px + root.stroke;
+        height: root.height + root.stroke;
+        viewbox-width: 24;
+        viewbox-height: root.height / 1px;
+        stroke: root.color;
+        stroke-width: root.stroke;
+        stroke-line-cap: round;
+
+        MoveTo { x: 0; y: root.height / 2px; }
+
+        QuadraticTo {
+            control-x: 6;
+            control-y: root.height / 2px - root.amplitude / 1px;
+            x: 12;
+            y: root.height / 2px;
+        }
+
+        QuadraticTo {
+            control-x: 18;
+            control-y: root.height / 2px + root.amplitude / 1px;
+            x: 24;
+            y: root.height / 2px;
+        }
+    }
+}
+
+// The filled part of a `LinearProgress`.
+component Indicator inherits Rectangle {
+    in property <bool> wavy;
+    in property <length> stroke;
+    in property <brush> fill;
+    in property <length> start-radius;
+    in property <length> end-radius;
+    border-top-left-radius: start-radius;
+    border-bottom-left-radius: start-radius;
+    border-top-right-radius: end-radius;
+    border-bottom-right-radius: end-radius;
+    background: wavy ? transparent : fill;
+    clip: wavy;
+
+    if root.wavy: Wave {
+        width: 100%;
+        height: 100%;
+        stroke: root.stroke;
+        color: root.fill;
+    }
+}
+
+// A bar that fills up, with a gap to the rest and a dot at the end.
+export component LinearProgress inherits Rectangle {
+    // From 0 to 1.
+    in property <float> value;
+    in property <string> label;
+    // Whether how much is left is unknown; `value` is ignored then.
+    in property <bool> indeterminate;
+    in property <ProgressVariant> variant;
+    in property <ProgressSize> size;
+    in property <bool> stop-indicator: true;
+    in property <brush> indicator-color: Theme.colors.primary;
+    in property <brush> track-color: Theme.colors.surface-container-highest;
+
+    property <bool> wavy: variant == ProgressVariant.wavy;
+    property <float> shown: clamp(value, 0, 1);
+    property <bool> show-track: indeterminate || shown < 1;
+    property <bool> show-indicator: !indeterminate && shown > 0;
+    property <length> stroke: size == ProgressSize.small ? 3px : size == ProgressSize.medium ? 4px : 5px;
+    property <length> track-height: size == ProgressSize.small ? 4px : size == ProgressSize.medium ? 8px : wavy ? 12px : 20px;
+    // The large flat one has corners like a slider.
+    property <bool> squarish: size == ProgressSize.large && !wavy;
+    property <length> outer-radius: squarish ? Shape.small : root.height / 2;
+    property <length> inner-radius: squarish ? Shape.extra-small : root.height / 2;
+    // Not the width in pixels, or the bar would trail behind a window that
+    // changes its size.
+    property <float> moving-share: shown;
+    animate moving-share { duration: Motion.unless-reduced(300ms); easing: ease-out; }
+    property <length> filled: !show-indicator ? 0px : show-track ? max(0px, root.width * moving-share - 2px) : root.width;
+
+    // Two bars run through, the second after the first. Without animations one
+    // stands in the middle.
+    property <bool> running: indeterminate && !Theme.reduced-motion;
+    property <float> first: running ? min(1, Keyframes.loop(2.1s, 0ms) / 0.6) : 0;
+    property <float> first-eased: Keyframes.ease(first, 0.65, 0.815, 0.735, 0.395);
+    property <float> second: running ? min(1, Keyframes.loop(2.1s, 0.95s) / 0.6) : 0;
+    property <float> second-eased: Keyframes.ease(second, 0.165, 0.84, 0.44, 1);
+
+    height: !wavy ? track-height : size == ProgressSize.small ? 10px : size == ProgressSize.medium ? 16px : 20px;
+    min-width: 24px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    clip: true;
+
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: root.indeterminate ? "" : Math.round(root.shown * 100);
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+
+    if root.show-track: track := Rectangle {
+        x: root.show-indicator ? root.filled + 4px : 0px;
+        width: max(0px, root.width - self.x);
+        height: root.track-height;
+        border-top-left-radius: root.show-indicator ? root.inner-radius : root.outer-radius;
+        border-bottom-left-radius: self.border-top-left-radius;
+        border-top-right-radius: root.outer-radius;
+        border-bottom-right-radius: root.outer-radius;
+        background: root.track-color;
+
+        if root.stop-indicator && !root.indeterminate && root.shown < 0.99: stop := Rectangle {
+            x: parent.width - self.width - (root.squarish ? 6px : 0px);
+            width: 4px;
+            height: 4px;
+            border-radius: 2px;
+            background: root.indicator-color;
+        }
+    }
+
+    if root.show-indicator: indicator := Indicator {
+        x: 0px;
+        width: root.filled;
+        height: 100%;
+        start-radius: root.outer-radius;
+        end-radius: root.show-track ? root.inner-radius : root.outer-radius;
+        wavy: root.wavy;
+        stroke: root.stroke;
+        fill: root.indicator-color;
+    }
+
+    if root.indeterminate: Indicator {
+        x: root.width * (root.running ? -0.35 + 1.35 * root.first-eased : 0.3);
+        width: root.width * (root.running ? 0.35 + 0.55 * root.first-eased : 0.4);
+        height: 100%;
+        start-radius: root.outer-radius;
+        end-radius: root.outer-radius;
+        wavy: root.wavy;
+        stroke: root.stroke;
+        fill: root.indicator-color;
+    }
+
+    if root.running: Indicator {
+        x: root.width * (-2 + 3.07 * root.second-eased);
+        width: root.width * (2 - 1.99 * root.second-eased);
+        height: 100%;
+        start-radius: root.outer-radius;
+        end-radius: root.outer-radius;
+        wavy: root.wavy;
+        stroke: root.stroke;
+        fill: root.indicator-color;
     }
 }
