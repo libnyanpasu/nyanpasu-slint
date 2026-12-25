@@ -149,6 +149,10 @@ macro_rules! __apply_ripple {
                 tint: frame.tint,
             })
         });
+        $global.on_ripple_added($crate::ripple::add_wave);
+        $global.on_ripple_ended(|waves, id| {
+            $crate::ripple::remove_wave(&waves, |wave| wave.id == id);
+        });
         $global.set_ripple(true);
     };
 }

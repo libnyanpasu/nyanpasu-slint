@@ -1,53 +1,69 @@
-import { Theme } from "theme.slint";
+import { RippleWave, Theme } from "theme.slint";
 
-// The wave of a press, over a surface with rounded corners. It holds while
-// `held`, and a quick tap still shows the whole wave. It draws nothing unless
-// the crate's `ripple` feature is on. Set its size: it does not fill its parent
-// on its own, because of the image in it.
+// The waves of the presses on a surface with rounded corners. Every press adds
+// its own wave over the ones still running. The last one holds while `held`,
+// and a quick tap still shows the whole wave. It draws nothing unless the
+// crate's `ripple` feature is on. Set its size: it does not fill its parent on
+// its own, because of the images in it.
 export component Ripple {
     in property <color> tint;
     in property <length> corner-radius;
     in property <bool> held;
 
-    property <length> touch-x;
-    property <length> touch-y;
-    property <float> seed;
-    property <bool> rewinding;
-    property <float> entered;
-    animate entered { duration: rewinding ? 0ms : 450ms; }
-    property <bool> leaving: entered >= 1 && !held;
-    property <float> exited: leaving ? 1 : 0;
-    animate exited { duration: leaving ? 375ms : 0ms; }
+    property <[RippleWave]> waves;
+    property <int> last-id;
 
     public function start(x: length, y: length) {
         if (Theme.ripple) {
-            touch-x = x;
-            touch-y = y;
-            seed = animation-tick() / 1ms;
-            rewinding = true;
-            entered = 0;
-            rewinding = false;
-            entered = 1;
+            last-id += 1;
+            waves = Theme.ripple-added(waves, {
+                id: last-id,
+                touch-x: x,
+                touch-y: y,
+                seed: animation-tick() / 1ms,
+            });
         }
     }
 
-    if root.entered > 0 && root.exited < 1: Image {
+    for wave in root.waves: Rectangle {
+        property <float> entered;
+        animate entered { duration: 450ms; }
+        // A newer press lets go of this one.
+        property <bool> leaving: entered >= 1 && !(root.held && wave.id == root.last-id);
+        property <float> exited: leaving ? 1 : 0;
+        animate exited { duration: leaving ? 375ms : 0ms; }
+        property <bool> gone: exited >= 1;
+
         // With a position it leaves the size of the surface alone.
         x: 0px;
         y: 0px;
         width: root.width;
         height: root.height;
-        image-fit: fill;
-        source: Theme.ripple-frame({
-            width: root.width / 1phx,
-            height: root.height / 1phx,
-            corner-radius: root.corner-radius / 1phx,
-            touch-x: root.touch-x / 1phx,
-            touch-y: root.touch-y / 1phx,
-            entered: root.entered,
-            exited: root.exited,
-            seed: root.seed,
-            tint: root.tint,
-        });
+
+        init => {
+            entered = 1;
+        }
+        changed gone => {
+            if (gone) {
+                Theme.ripple-ended(root.waves, wave.id);
+            }
+        }
+
+        if entered > 0 && !gone: Image {
+            width: 100%;
+            height: 100%;
+            image-fit: fill;
+            source: Theme.ripple-frame({
+                width: root.width / 1phx,
+                height: root.height / 1phx,
+                corner-radius: root.corner-radius / 1phx,
+                touch-x: wave.touch-x / 1phx,
+                touch-y: wave.touch-y / 1phx,
+                entered: entered,
+                exited: exited,
+                seed: wave.seed,
+                tint: root.tint,
+            });
+        }
     }
 }

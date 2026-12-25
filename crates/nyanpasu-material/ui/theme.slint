@@ -29,7 +29,15 @@ export struct Tokens {
     inverse-on-surface: color,
 }
 
-// One frame of a `Ripple`, in physical pixels; see `src/ripple.rs`.
+// One press on a `Ripple`.
+export struct RippleWave {
+    id: int,
+    touch-x: length,
+    touch-y: length,
+    seed: float,
+}
+
+// One frame of a wave of a `Ripple`, in physical pixels; see `src/ripple.rs`.
 export struct RippleFrame {
     width: float,
     height: float,
@@ -62,6 +70,10 @@ export global Theme {
     // Set by `apply_theme!` when the crate's `ripple` feature is on.
     in property <bool> ripple;
     pure callback ripple-frame(frame: RippleFrame) -> image;
+    // Slint code cannot grow or shrink a model, so these do. The first returns
+    // the model to use from then on.
+    callback ripple-added(waves: [RippleWave], wave: RippleWave) -> [RippleWave];
+    callback ripple-ended(waves: [RippleWave], id: int);
 }
 
 // Kept apart from `Theme`, which the windows export to Rust: easings have no

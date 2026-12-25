@@ -7,7 +7,7 @@
 
 use std::f64::consts::PI;
 
-use slint::{Color, Image, Rgba8Pixel, SharedPixelBuffer};
+use slint::{Color, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
 
 /// Sparkle cell edge in physical pixels (AOSP `RippleShader` density scale).
 const NOISE_CELL_SIZE: f32 = 2.1;
@@ -44,6 +44,29 @@ pub struct Frame {
 #[must_use]
 pub fn render(frame: &Frame) -> Image {
     Image::from_rgba8_premultiplied(pixels(frame))
+}
+
+/// Adds `wave` to the running `waves` in place, so that those keep their
+/// animations. The empty model a `Ripple` starts with cannot grow, and a new
+/// one takes its place. Generic, because every UI generates its own type.
+#[doc(hidden)]
+#[must_use]
+pub fn add_wave<T: Clone + 'static>(waves: ModelRc<T>, wave: T) -> ModelRc<T> {
+    if let Some(model) = waves.as_any().downcast_ref::<VecModel<T>>() {
+        model.push(wave);
+        return waves;
+    }
+    ModelRc::new(VecModel::from(vec![wave]))
+}
+
+/// Removes the wave that `is_ended` finds.
+#[doc(hidden)]
+pub fn remove_wave<T: Clone + 'static>(waves: &ModelRc<T>, is_ended: impl FnMut(T) -> bool) {
+    if let Some(model) = waves.as_any().downcast_ref::<VecModel<T>>()
+        && let Some(index) = model.iter().position(is_ended)
+    {
+        model.remove(index);
+    }
 }
 
 fn pixels(frame: &Frame) -> SharedPixelBuffer<Rgba8Pixel> {
