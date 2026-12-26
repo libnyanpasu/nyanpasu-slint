@@ -1,12 +1,14 @@
-import { Shape, Theme } from "theme.slint";
+import { Motion, Shape, Theme } from "theme.slint";
 import { FloatingSurfaceVariant } from "types.slint";
 
 // What lies above the content of an ordinary window, and so has a shadow. Give
-// it a `border-radius`. Glass is what the web shows to those who asked for
-// less transparency: the renderers of the windows do not blur.
+// it a `border-radius`. On GPU renderers with transparency enabled, `glass`
+// applies Android 17 M3E frosted translucency (`76%` alpha + `24px` blur); on
+// the software renderer or with reduced transparency it stays solid.
 export component FloatingSurface inherits Rectangle {
     in property <FloatingSurfaceVariant> variant;
     property <bool> glass: variant == FloatingSurfaceVariant.glass;
+    property <bool> frosted: glass && Theme.gpu-renderer && !Theme.reduced-transparency;
     property <color> shade: Theme.colors.shadow.with-alpha(glass && Theme.is-dark ? 40% : 15%);
 
     // The web's shadow has two layers.
@@ -23,7 +25,10 @@ export component FloatingSurface inherits Rectangle {
         border-radius: root.border-radius;
         border-width: 1px;
         border-color: Theme.colors.outline-variant.with-alpha(root.glass ? 40% : 50%);
-        background: Theme.colors.surface-container-high;
+        background: root.frosted
+            ? Theme.colors.surface-container-high.with-alpha(76%)
+            : Theme.colors.surface-container-high;
+        backdrop-blur: root.frosted ? 24px : 0px;
         drop-shadow-offset-y: 10px;
         drop-shadow-blur: 15px;
         drop-shadow-spread: -3px;
@@ -41,6 +46,61 @@ export component GlassControlGroup inherits FloatingSurface {
     HorizontalLayout {
         padding: 5px;
         spacing: 4px;
+
+        @children
+    }
+}
+
+// The Android 17 M3E frosted glass surface for frameless native overlay
+// windows (tray menus, toasts, and floating widgets). Aligns its outer corner
+// radius to `Theme.glass-corner-radius` when OS-native glass enforces one
+// (such as 8px on Windows 11 Acrylic), and avoids double-blurring when the OS
+// compositor is already blurring behind the window.
+export component OverlaySurface inherits Rectangle {
+    in property <length> preferred-radius: Shape.large-increased;
+    in property <color> surface-color: Theme.colors.surface-container-high;
+    in property <bool> use-glass: true;
+    property <bool> frosted: use-glass && Theme.glass-active;
+
+    border-radius: Theme.effective-radius(root.preferred-radius);
+    border-width: 1px;
+    border-color: Theme.colors.outline-variant.with-alpha(root.frosted ? 40% : 50%);
+    background: root.frosted ? root.surface-color.with-alpha(76%) : root.surface-color;
+    backdrop-blur: root.use-glass && Theme.gpu-renderer && !Theme.native-glass && !Theme.reduced-transparency
+        ? 24px
+        : 0px;
+    clip: true;
+
+    @children
+}
+
+// Motion-like declarative presence wrapper for overlay windows and cascading
+// panels. Uses `Motion.popup-enter` (`standard-fast-spatial`, +0.15% overshoot)
+// so surfaces never clip flat inside zero-bleed windows, and `Motion.popup-exit`
+// (`fast-effects`) for fade-out. Scale transform is enabled only on GPU
+// renderers because Slint's software renderer ignores scale transforms.
+export component PopupReveal inherits Rectangle {
+    in property <bool> shown: true;
+    in property <length> slide-x: 0px;
+    in property <length> slide-y: 0px;
+    in property <bool> scale-on-gpu: true;
+
+    background: transparent;
+
+    content := Rectangle {
+        width: parent.width;
+        height: parent.height;
+        x: root.shown ? 0px : root.slide-x;
+        y: root.shown ? 0px : root.slide-y;
+        opacity: root.shown ? 1.0 : 0.0;
+        transform-scale-x: root.shown || !Theme.gpu-renderer || !root.scale-on-gpu ? 100% : 96%;
+        transform-scale-y: root.shown || !Theme.gpu-renderer || !root.scale-on-gpu ? 100% : 96%;
+
+        animate x { duration: Motion.popup-enter; easing: Motion.popup-enter-easing; }
+        animate y { duration: Motion.popup-enter; easing: Motion.popup-enter-easing; }
+        animate opacity { duration: Motion.popup-exit; easing: Motion.popup-exit-easing; }
+        animate transform-scale-x { duration: Motion.popup-enter; easing: Motion.popup-enter-easing; }
+        animate transform-scale-y { duration: Motion.popup-enter; easing: Motion.popup-enter-easing; }
 
         @children
     }

@@ -163,6 +163,35 @@ export global Theme {
     // moves then takes its place at once, and what repeats stands still.
     in property <bool> reduced-motion;
 
+    // Whether the user asked for less transparency in the system settings.
+    // Set by `apply_theme!`.
+    in property <bool> reduced-transparency;
+    // Whether the process uses a GPU renderer (WGPU or FemtoVG OpenGL) that
+    // supports `backdrop-blur`, scale transforms, and offscreen opacity.
+    // Set by `apply_theme!`.
+    in property <bool> gpu-renderer;
+    // Whether the OS compositor is actively blurring behind this window
+    // (macOS NSVisualEffectView or Windows 11 DWM Acrylic). Set by
+    // `apply_glass!`.
+    in property <bool> native-glass;
+    // When > 0px, the OS backdrop clips corners to this radius (e.g. 8px for
+    // Windows 11 `DWMWCP_ROUND`), so outer overlay surfaces align to it.
+    in property <length> glass-corner-radius: 0px;
+
+    // Android 17 M3E frosted glass tokens: active when transparency is allowed
+    // and either OS-native backdrop blur or GPU `backdrop-blur` is available.
+    out property <bool> glass-active: !reduced-transparency && (native-glass || gpu-renderer);
+    out property <color> glass-background: glass-active
+        ? colors.surface-container-high.with-alpha(76%)
+        : colors.surface-container-high;
+    out property <color> glass-border: colors.outline-variant.with-alpha(glass-active ? 40% : 50%);
+
+    // Clamps `preferred` to the OS compositor's backdrop corner radius when
+    // native glass enforces one (e.g. 8px on Windows 11 Acrylic).
+    public pure function effective-radius(preferred: length) -> length {
+        native-glass && glass-corner-radius > 0px ? min(preferred, glass-corner-radius) : preferred
+    }
+
     // Set by `apply_theme!` when the crate's `ripple` feature is on.
     in property <bool> ripple;
     pure callback ripple-frame(frame: RippleFrame) -> image;
@@ -228,6 +257,14 @@ export global Motion {
     // stiffness 800, damping 56.6
     out property <duration> slow-effects: Theme.reduced-motion ? 0ms : 222.14ms;
     out property <easing> slow-effects-easing: spring(-0.0006);
+
+    // Overlay window presence: `standard-fast-spatial` (+0.15% overshoot)
+    // avoids clipping inside tight zero-bleed frameless windows; exit uses
+    // critically damped `fast-effects`.
+    out property <duration> popup-enter: standard-fast-spatial;
+    out property <easing> popup-enter-easing: standard-fast-spatial-easing;
+    out property <duration> popup-exit: fast-effects;
+    out property <easing> popup-exit-easing: fast-effects-easing;
 }
 
 // How a filled surface and what is on it look under the pointer: with 5% less
