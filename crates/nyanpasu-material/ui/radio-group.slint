@@ -1,0 +1,391 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { RadioOption } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+
+component RadioCircle inherits Rectangle {
+    in property <bool> checked;
+    in property <color> line;
+    in property <color> dot;
+
+    // From 0 to 1 while the dot comes in.
+    property <float> grown: checked ? 1 : 0;
+    animate grown { duration: Motion.expressive-fast-spatial; easing: Motion.expressive-fast-spatial-easing; }
+
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: line;
+    animate border-color { duration: Motion.short; easing: Motion.standard; }
+
+    Rectangle {
+        width: 10px * root.grown;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: root.dot;
+        opacity: clamp(root.grown, 0, 1);
+    }
+}
+
+// What the two looks of an option have in common.
+component RadioBase inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled option fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    // Whether Tab stops here. In a group it only does at one of them.
+    in property <bool> tab-stop: true;
+    // Whether the arrow keys pass it.
+    in property <bool> skips;
+    // Whether the focus comes along when this becomes the stop.
+    in property <bool> moves;
+    out property <bool> has-focus: focus.has-focus;
+    out property <bool> hovered: enabled && touch.has-hover;
+    callback clicked;
+    callback focus-gained(reason: FocusReason);
+    // This became the stop, but it is to be passed.
+    callback skipped;
+    // This became the stop, and the focus came along if it was to.
+    callback arrived;
+    // The keys apart from Space.
+    callback key-pressed(event: KeyEvent) -> EventResult;
+
+    public pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    function stop() {
+        if (tab-stop) {
+            if (skips) {
+                skipped();
+            } else {
+                if (moves) {
+                    focus.focus();
+                    // As for Tab, since a key did it.
+                    focus-gained(FocusReason.tab-navigation);
+                }
+                arrived();
+            }
+        }
+    }
+
+    init => { self.stop(); }
+    changed tab-stop => { self.stop(); }
+    changed skips => { self.stop(); }
+
+    vertical-stretch: 0;
+    forward-focus: focus;
+
+    accessible-role: radio-button;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
+        focus-gained(reason) => { root.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == " ") {
+                if (!event.repeat) {
+                    root.clicked();
+                }
+                return accept;
+            }
+            root.key-pressed(event)
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+
+    @children
+}
+
+component RadioRow inherits RadioBase {
+    in property <string> text;
+    in property <string> label;
+    in property <TextWrap> wrap;
+
+    horizontal-stretch: 0;
+    min-height: 40px;
+    accessible-label: root.text == "" ? root.label : root.text;
+    focus-gained(reason) => { ring.focus-gained(reason); }
+
+    HorizontalLayout {
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        Rectangle {
+            width: 20px;
+            height: 20px;
+
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: !root.hovered ? transparent
+                    : root.checked ? Theme.colors.primary.with-alpha(8%)
+                    : Theme.colors.on-surface.with-alpha(8%);
+                animate background { duration: Motion.short; easing: Motion.standard; }
+            }
+
+            RadioCircle {
+                checked: root.checked;
+                line: root.shown(root.checked ? Theme.colors.primary : Theme.colors.outline);
+                dot: root.shown(Theme.colors.primary);
+            }
+
+            ring := FocusRing {
+                focused: root.has-focus && root.enabled;
+                corner-radius: 10px;
+            }
+        }
+
+        if root.text != "": Text {
+            min-height: 20px;
+            text: root.text;
+            color: root.shown(Theme.colors.on-surface);
+            font-size: 14px;
+            font-weight: 500;
+            wrap: root.wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// An option that says more about itself. What is inside stands before the
+// circle. In a `RadioGroup` with `cards` the arrow keys move between them; on
+// its own a card is a stop of Tab.
+export component RadioCard inherits RadioBase {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> description;
+
+    property <color> foreground: checked-color(Theme.colors.on-secondary-container, Theme.colors.on-surface);
+    property <color> quiet: checked-color(Theme.colors.on-secondary-container.mix(Theme.colors.secondary-container, 80%), Theme.colors.on-surface-variant);
+
+    pure function checked-color(on: color, off: color) -> color {
+        root.shown(root.checked ? on : off)
+    }
+
+    min-height: 56px;
+    horizontal-stretch: 1;
+    border-radius: Shape.large;
+    border-width: 1px;
+    border-color: checked-color(Theme.colors.primary, Theme.colors.outline-variant);
+    background: checked-color(Theme.colors.secondary-container, !root.hovered ? Theme.colors.card
+        : Theme.is-dark ? Theme.colors.surface-container-high
+        : Theme.colors.surface-container);
+    animate background, border-color { duration: Motion.short; easing: Motion.standard; }
+    accessible-label: root.title;
+    accessible-description: root.description;
+    focus-gained(reason) => { ring.focus-gained(reason); }
+
+    HorizontalLayout {
+        // With the border.
+        padding-left: 17px;
+        padding-right: 17px;
+        padding-top: 13px;
+        padding-bottom: 13px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        if root.icon.width > 0: Image {
+            width: 20px;
+            height: 20px;
+            source: root.icon;
+            colorize: root.checked-color(Theme.colors.on-secondary-container, Theme.colors.on-surface-variant);
+            accessible-role: none;
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+
+            if root.title != "": Text {
+                min-height: 20px;
+                text: root.title;
+                color: root.foreground;
+                font-size: 14px;
+                font-weight: 500;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+
+            if root.description != "": Text {
+                min-height: 16px;
+                text: root.description;
+                color: root.quiet;
+                font-size: 12px;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+
+        @children
+
+        RadioCircle {
+            checked: root.checked;
+            line: root.checked-color(Theme.colors.primary, Theme.colors.outline);
+            dot: root.shown(Theme.colors.primary);
+        }
+    }
+
+    ring := FocusRing {
+        focused: root.has-focus && root.enabled;
+        corner-radius: root.border-radius;
+    }
+}
+
+// One of a few options, all of them in sight. The arrow keys pick the next one.
+export component RadioGroup {
+    in property <[RadioOption]> options;
+    // Or -1.
+    in-out property <int> selected: -1;
+    // For screen readers.
+    in property <string> label;
+    // Shows each option as a `RadioCard`.
+    in property <bool> cards;
+    // Puts the options side by side, unless they are cards.
+    in property <bool> horizontal;
+    in property <bool> enabled: true;
+    // What is behind it. What is disabled fades into this color.
+    in property <color> surface: Theme.colors.canvas;
+    // `selected` has changed.
+    callback picked(index: int);
+
+    // The option that has the focus or gets it from Tab, and the way the last
+    // arrow key went, for passing those that are disabled.
+    property <int> current: max(0, selected);
+    property <int> step: 1;
+    property <int> passed;
+    // Whether the current one still has to take the focus.
+    property <bool> moves;
+
+    changed selected => {
+        passed = 0;
+        current = max(0, selected);
+    }
+
+    function pick(index: int) {
+        if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+        current = index;
+    }
+
+    function key(index: int, event: KeyEvent) -> EventResult {
+        if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+            step = -1;
+        } else if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+            step = 1;
+        } else {
+            return reject;
+        }
+        moves = true;
+        passed = 0;
+        current = mod(index + step, options.length);
+        accept
+    }
+
+    function arrive(index: int) {
+        passed = 0;
+        if (moves) {
+            moves = false;
+            pick(index);
+        }
+    }
+
+    // Goes on from one that is disabled, unless they all are.
+    function skip(index: int) {
+        passed += 1;
+        if (passed < options.length) {
+            current = mod(index + step, options.length);
+        } else {
+            moves = false;
+        }
+    }
+
+    accessible-role: groupbox;
+    accessible-label: root.label;
+
+    // Not one layout for all: in a flexbox nothing can wrap that is in a column.
+    VerticalLayout {
+        spacing: 8px;
+
+        for option[index] in (root.cards || root.horizontal ? [] : root.options): RadioRow {
+            text: option.text;
+            label: option.label;
+            wrap: word-wrap;
+            checked: root.selected == index;
+            enabled: root.enabled && !option.disabled;
+            surface: root.surface;
+            tab-stop: root.current == index;
+            skips: option.disabled;
+            moves: root.moves;
+            skipped => { root.skip(index); }
+            arrived => { root.arrive(index); }
+            key-pressed(event) => { root.key(index, event) }
+            clicked => { root.pick(index); }
+        }
+
+        for option[index] in (root.cards ? root.options : []): RadioCard {
+            title: option.text;
+            description: option.description;
+            icon: option.icon;
+            checked: root.selected == index;
+            enabled: root.enabled && !option.disabled;
+            surface: root.surface;
+            tab-stop: root.current == index;
+            skips: option.disabled;
+            moves: root.moves;
+            skipped => { root.skip(index); }
+            arrived => { root.arrive(index); }
+            key-pressed(event) => { root.key(index, event) }
+            clicked => { root.pick(index); }
+        }
+
+        if root.horizontal && !root.cards: FlexboxLayout {
+            flex-wrap: wrap;
+            // More than between a circle and its text.
+            spacing-horizontal: 24px;
+            spacing-vertical: 8px;
+
+            for option[index] in (root.options): RadioRow {
+                text: option.text;
+                label: option.label;
+                checked: root.selected == index;
+                enabled: root.enabled && !option.disabled;
+                surface: root.surface;
+                tab-stop: root.current == index;
+                skips: option.disabled;
+                moves: root.moves;
+                skipped => { root.skip(index); }
+                arrived => { root.arrive(index); }
+                key-pressed(event) => { root.key(index, event) }
+                clicked => { root.pick(index); }
+            }
+        }
+    }
+}

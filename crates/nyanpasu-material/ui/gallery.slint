@@ -2,8 +2,9 @@ import { Theme } from "theme.slint";
 import { Icons } from "icon.slint";
 import {
     Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, ButtonSize, CardVariant, ChipVariant,
-    EmptyStateSize, GroupPosition, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant,
-    SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepState
+    EmptyStateSize, GroupPosition, InputVariant, ItemLeadingVariant, ProgressSize, ProgressThickness, ProgressVariant,
+    SegmentedButtonSize, SegmentedButtonVariant, SeriesTone, SkeletonVariant, SliderSize, StatusIconKind, StepperVariant,
+    StepState
 } from "types.slint";
 import { ActionSwap, ActionSwapText } from "action-swap-text.slint";
 import { Alert } from "alert.slint";
@@ -12,18 +13,24 @@ import { Breadcrumb } from "breadcrumb.slint";
 import { Button, IconButton } from "button.slint";
 import { ConnectedButtonGroup, StandardButtonGroup } from "button-group.slint";
 import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
+import { Checkbox } from "checkbox.slint";
 import { AssistChip, ChipGroup, FilterChip, InputChip, SuggestionChip } from "chip.slint";
 import { CodeBlock, InlineCode } from "code-block.slint";
 import { CopyButton } from "copy-button.slint";
 import { EmptyState } from "empty-state.slint";
+import { Field, FieldControl, Label } from "field.slint";
 import { FloatingToolbar, FloatingToolbarContainer } from "floating-toolbar.slint";
 import { GlassControlGroup } from "glass-surface.slint";
 import { HighlightText } from "highlight-text.slint";
+import { Input, NumericInput, PasswordInput, Textarea } from "input.slint";
 import { ItemAction, ItemGroup, ItemSection, ItemSplitSwitch, ItemSwitch } from "item-group.slint";
 import { Kbd } from "kbd.slint";
 import { MaterialShape } from "material-shape.slint";
 import { NoticeActions, NoticeCard, NoticeStack } from "notice-card.slint";
+import { NumberStepper } from "number-stepper.slint";
 import { CircularProgress, LinearProgress } from "progress.slint";
+import { RadioGroup } from "radio-group.slint";
+import { SearchField } from "search-field.slint";
 import { Segmented } from "segmented.slint";
 import { SegmentedButton } from "segmented-button.slint";
 import { Separator, VerticalSeparator } from "separator.slint";
@@ -284,6 +291,69 @@ export component Gallery inherits Window {
                     }
                 }
                 NoticeCard { tone: AlertTone.success; icon: Icons.check; title: "Saved"; LinearProgress { value: 0.6; label: "Progress"; } }
+            }
+
+            SearchField { placeholder: "搜索 · 検索"; }
+
+            HorizontalLayout {
+                spacing: 12px;
+                Input { label: "Name"; }
+                Input { label: "名称 · 名前"; text: "日本語 中文"; icon: Icons.tune; suffix: "MB"; }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                Input { variant: InputVariant.filled; label: "Filled"; text: "Core"; }
+                Input { variant: InputVariant.filled; label: "Filled"; }
+                Input { variant: InputVariant.underlined; label: "Underlined"; text: "Core"; }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                PasswordInput { label: "Password"; text: "secret"; }
+                NumericInput { label: "Port"; value: 7890; minimum: 1; maximum: 65535; decimal-scale: 0; }
+            }
+
+            Field {
+                label: "Address";
+                description: "Where the core listens.";
+                error: "The port is taken.";
+                required: true;
+                invalid: true;
+                Input { text: "127.0.0.1:7890"; invalid: true; }
+            }
+
+            Textarea { label: "Notes"; text: "第一行\n二行目\nThe third line"; }
+
+            HorizontalLayout {
+                spacing: 24px;
+                NumberStepper { label: "Outlined"; value: 8; }
+                NumberStepper { label: "Filled"; value: 0; variant: StepperVariant.filled; }
+                NumberStepper { label: "Tonal"; value: 100; variant: StepperVariant.tonal; enabled: false; }
+            }
+
+            NumberStepper { label: "Font size"; value: 14; inline: true; }
+
+            HorizontalLayout {
+                spacing: 24px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Checkbox { text: "Checkbox"; checked: true; surface: root.background; }
+                Checkbox { text: "复选框"; surface: root.background; }
+                Checkbox { text: "Disabled"; checked: true; enabled: false; surface: root.background; }
+                FieldControl { Switch { label: "Switch"; surface: root.background; } Label { text: "Label"; } }
+            }
+
+            RadioGroup { label: "Radio"; horizontal: true; options: [{ text: "Rule" }, { text: "全局" }, { text: "Direct", disabled: true }]; selected: 0; surface: root.background; }
+
+            RadioGroup {
+                label: "Cards";
+                cards: true;
+                options: [
+                    { text: "TUN 模式", description: "Takes the traffic of every program.", icon: Icons.settings-ethernet },
+                    { text: "System proxy", description: "For programs that ask the system.", icon: Icons.network-ping },
+                ];
+                selected: 1;
             }
         }
     }

@@ -1,0 +1,533 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { InputVariant } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+import { TextLine } from "text-line.slint";
+
+// The part of a border that lies in this rectangle.
+component BorderPiece inherits Rectangle {
+    in property <length> line;
+    in property <color> line-color;
+    in property <length> whole-width;
+    in property <length> whole-height;
+
+    clip: true;
+
+    Rectangle {
+        x: -root.x;
+        y: -root.y;
+        width: root.whole-width;
+        height: root.whole-height;
+        border-radius: Shape.medium;
+        border-width: root.line;
+        border-color: root.line-color;
+    }
+}
+
+// A border with a gap in its upper edge. It is in pieces, so that what is
+// behind the gap shows.
+component NotchedBorder {
+    in property <length> line;
+    in property <color> line-color;
+    in property <length> notch-x;
+    in property <length> notch-width;
+
+    BorderPiece {
+        x: 0px;
+        y: 0px;
+        width: root.notch-width > 0 ? root.notch-x : root.width;
+        height: root.line;
+        line: root.line;
+        line-color: root.line-color;
+        whole-width: root.width;
+        whole-height: root.height;
+    }
+
+    if root.notch-width > 0: BorderPiece {
+        x: root.notch-x + root.notch-width;
+        y: 0px;
+        width: root.width - self.x;
+        height: root.line;
+        line: root.line;
+        line-color: root.line-color;
+        whole-width: root.width;
+        whole-height: root.height;
+    }
+
+    BorderPiece {
+        x: 0px;
+        y: root.line;
+        width: root.width;
+        height: root.height - root.line;
+        line: root.line;
+        line-color: root.line-color;
+        whole-width: root.width;
+        whole-height: root.height;
+    }
+}
+
+// The lines and the label around something to fill in.
+component FieldFrame inherits Rectangle {
+    in property <InputVariant> variant;
+    in property <string> label;
+    in property <bool> invalid;
+    in property <bool> focused;
+    // Whether there is something where the label rests, so that it goes above.
+    in property <bool> filled-in;
+
+    out property <bool> has-label: label != "";
+    out property <bool> outlined: variant == InputVariant.outlined;
+    out property <bool> underlined: variant == InputVariant.underlined;
+    // The label of an outlined field stands out above its border.
+    out property <length> overhang: outlined && has-label ? 8px : 0px;
+    out property <length> side: underlined ? 0px : 16px;
+    out property <bool> floated: filled-in || focused;
+    // From 0 to 1 while the label goes up.
+    out property <float> lift: floated ? 1 : 0;
+    animate lift { duration: Motion.short; easing: Motion.standard; }
+
+    property <color> active: invalid ? Theme.colors.error : Theme.colors.primary;
+    // Where the middle of the label is.
+    property <length> resting: underlined ? 24px : outlined ? 36px : 28px;
+    property <length> raised: underlined || outlined ? 8px : 14px;
+    property <float> glow: focused ? 1 : 0;
+    animate glow { duration: outlined ? Motion.short : Motion.unless-reduced(200ms); easing: Motion.standard; }
+
+    border-top-left-radius: outlined || underlined ? 0px : Shape.medium;
+    border-top-right-radius: self.border-top-left-radius;
+    background: outlined || underlined ? transparent : Theme.colors.surface-container-highest;
+
+    if root.outlined: NotchedBorder {
+        y: root.overhang;
+        width: root.width;
+        height: root.height - root.overhang;
+        line: 1px;
+        line-color: root.invalid ? Theme.colors.error : Theme.colors.outline-variant;
+        notch-x: 12px;
+        notch-width: root.floated && root.has-label ? small.preferred-width + 8px : 0px;
+    }
+
+    if root.outlined && root.glow > 0: NotchedBorder {
+        y: root.overhang;
+        width: root.width;
+        height: root.height - root.overhang;
+        opacity: root.glow;
+        line: 2px;
+        line-color: root.active;
+        notch-x: 12px;
+        notch-width: root.floated && root.has-label ? small.preferred-width + 8px : 0px;
+    }
+
+    // How wide the label is once it is up.
+    small := Text {
+        visible: false;
+        text: root.label;
+        font-size: 12px;
+        accessible-role: none;
+    }
+
+    @children
+
+    if root.has-label: Text {
+        x: root.side;
+        y: root.resting + (root.raised - root.resting) * root.lift - self.height / 2;
+        width: min(self.preferred-width, root.width - 2 * root.side);
+        text: root.label;
+        color: root.invalid ? Theme.colors.error : root.focused ? Theme.colors.primary : Theme.colors.on-surface-variant;
+        font-size: 16px - 4px * root.lift;
+        overflow: elide;
+        accessible-role: none;
+        animate color { duration: Motion.short; easing: Motion.standard; }
+    }
+
+    if root.variant == InputVariant.filled && root.focused: Rectangle {
+        border-top-left-radius: root.border-top-left-radius;
+        border-top-right-radius: root.border-top-right-radius;
+        border-width: 2px;
+        border-color: Theme.colors.primary;
+    }
+
+    if !root.outlined: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: root.invalid ? Theme.colors.error
+            : root.underlined ? Theme.colors.outline
+            : Theme.colors.outline-variant;
+    }
+
+    if !root.outlined && root.glow > 0: Rectangle {
+        y: parent.height - 2px;
+        width: parent.width * root.glow;
+        height: 2px;
+        background: root.active;
+        opacity: root.glow;
+    }
+}
+
+// What the fields of one line have in common. What is inside stands at the end.
+component InputBase inherits FieldFrame {
+    in-out property <string> text <=> line.text;
+    in property <string> placeholder;
+    in property <image> icon;
+    in property <string> prefix;
+    in property <string> suffix;
+    in property <InputType> input-type;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    out property <bool> has-focus: line.has-focus;
+    // The user has changed `text`.
+    callback typed;
+    // Return.
+    callback accepted(text: string);
+    callback key-pressed(event: KeyEvent) -> EventResult;
+
+    property <bool> led: icon.width > 0 || prefix != "";
+
+    public function select-all() {
+        line.select-all();
+    }
+
+    height: root.underlined ? 48px : 56px + root.overhang;
+    min-width: 64px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    focused: line.has-focus;
+    filled-in: line.text != "" || led;
+    forward-focus: line;
+
+    accessible-role: text-input;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-value: root.input-type == InputType.password ? "" : root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-read-only: root.read-only;
+    accessible-action-set-value(value) => {
+        if (root.enabled && !root.read-only) {
+            root.text = value;
+            root.typed();
+        }
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { line.focus(); }
+    }
+
+    HorizontalLayout {
+        y: root.overhang;
+        height: root.height - root.overhang;
+        padding-left: root.side;
+        padding-right: root.side;
+        cross-axis-alignment: center;
+
+        if root.led: HorizontalLayout {
+            padding-right: 8px;
+            spacing: 8px;
+            cross-axis-alignment: center;
+
+            if root.icon.width > 0: Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: Theme.colors.on-surface-variant;
+                accessible-role: none;
+            }
+
+            if root.prefix != "": Text {
+                text: root.prefix;
+                color: Theme.colors.on-surface-variant;
+                font-size: 16px;
+                accessible-role: none;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            // Below the label.
+            padding-top: root.outlined || !root.has-label ? 0px : 12px * root.lift;
+
+            line := TextLine {
+                placeholder: root.has-label && !root.floated ? "" : root.placeholder;
+                input-type: root.input-type;
+                enabled: root.enabled;
+                read-only: root.read-only;
+                edited => { root.typed(); }
+                accepted(text) => { root.accepted(text); }
+                key-pressed(event) => { root.key-pressed(event) }
+            }
+        }
+
+        if root.suffix != "": HorizontalLayout {
+            padding-left: 8px;
+
+            Text {
+                text: root.suffix;
+                color: Theme.colors.on-surface-variant;
+                font-size: 16px;
+                accessible-role: none;
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: end.preferred-width > 0px ? 8px : 0px;
+
+            end := HorizontalLayout {
+                spacing: 4px;
+                cross-axis-alignment: center;
+
+                @children
+            }
+        }
+    }
+}
+
+// A line of text to fill in. What is inside stands at its end, such as an
+// `IconButton`.
+export component Input inherits InputBase {
+    // The user has changed `text`.
+    callback edited(text: string);
+
+    typed => { root.edited(root.text); }
+}
+
+// Hides what is written, with a button to show it.
+export component PasswordInput inherits InputBase {
+    in-out property <bool> revealed;
+    // For screen readers.
+    in property <string> toggle-label: "Show password";
+    // The user has changed `text`.
+    callback edited(text: string);
+
+    typed => { root.edited(root.text); }
+    input-type: revealed ? InputType.text : InputType.password;
+
+    @children
+
+    Rectangle {
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: touch.has-hover && root.enabled ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+        animate background { duration: Motion.short; easing: Motion.standard; }
+
+        accessible-role: button;
+        accessible-label: root.toggle-label;
+        accessible-enabled: root.enabled;
+        accessible-checkable: true;
+        accessible-checked: root.revealed;
+        accessible-action-default => {
+            if (root.enabled) {
+                root.revealed = !root.revealed;
+            }
+        }
+
+        Image {
+            width: 20px;
+            height: 20px;
+            source: root.revealed ? Icons.visibility-off : Icons.visibility;
+            colorize: root.enabled ? Theme.colors.on-surface-variant : Theme.colors.on-surface-variant.with-alpha(38%);
+            accessible-role: none;
+        }
+
+        ring := FocusRing {
+            focused: focus.has-focus && root.enabled;
+            corner-radius: 16px;
+            gap: 0px;
+        }
+
+        focus := FocusScope {
+            enabled: root.enabled;
+            focus-gained(reason) => { ring.focus-gained(reason); }
+            key-pressed(event) => {
+                if (root.enabled && (event.text == " " || event.text == Key.Return)) {
+                    if (!event.repeat) {
+                        root.revealed = !root.revealed;
+                    }
+                    return accept;
+                }
+                reject
+            }
+        }
+
+        touch := TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { root.revealed = !root.revealed; }
+        }
+    }
+}
+
+// A number to fill in. While the user writes, `value` keeps to the limits and
+// the text does not; when the field loses the focus the text follows.
+export component NumericInput inherits InputBase {
+    in-out property <float> value;
+    // Whether there is no number. `value` keeps the last one then.
+    in-out property <bool> empty;
+    in property <float> minimum: -1000000000;
+    in property <float> maximum: 1000000000;
+    in property <bool> allow-negative: true;
+    // How many places after the point there may be, or -1 for any.
+    in property <int> decimal-scale: -1;
+    // The user has changed `value` or `empty`.
+    callback changed(value: float);
+
+    // The last text that could become a number.
+    property <string> accepted-text;
+
+    pure function limited(number: float) -> float {
+        let bounded = min(maximum, max(allow-negative ? minimum : max(0, minimum), number));
+        decimal-scale < 0 ? bounded : bounded.to-fixed(decimal-scale).to-float()
+    }
+
+    function report(number: float, is-empty: bool) {
+        if (empty != is-empty || value != number) {
+            empty = is-empty;
+            value = number;
+            changed(number);
+        }
+    }
+
+    function show() {
+        root.text = empty ? "" : "\{value}";
+        accepted-text = root.text;
+    }
+
+    init => { self.show(); }
+    changed value => {
+        if (!root.has-focus) {
+            self.show();
+        }
+    }
+    changed empty => {
+        if (!root.has-focus) {
+            self.show();
+        }
+    }
+    changed has-focus => {
+        if (!self.has-focus) {
+            self.show();
+        }
+    }
+
+    typed => {
+        if (root.text == "" || (root.text == "-" && root.allow-negative)) {
+            root.accepted-text = root.text;
+            root.report(root.value, true);
+        } else if (root.text.is-float()) {
+            root.accepted-text = root.text;
+            root.report(root.limited(root.text.to-float()), false);
+        } else {
+            root.text = root.accepted-text;
+        }
+    }
+
+    @children
+}
+
+// Several lines of text to fill in.
+export component Textarea inherits FieldFrame {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder;
+    // How many lines it is high. A layout can make it higher.
+    in property <int> rows: 3;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    out property <bool> has-focus: input.has-focus;
+    // The user has changed `text`.
+    callback edited(text: string);
+    callback key-pressed(event: KeyEvent) -> EventResult;
+
+    property <length> above: root.outlined ? (root.has-label ? 20px : 12px)
+        : root.underlined ? (root.has-label ? 20px : 8px)
+        : root.has-label ? 24px : 12px;
+    property <length> below: root.underlined ? 8px : 12px;
+
+    // Tab selects all in a `TextInput`, and the next key would replace every line.
+    property <bool> selects;
+
+    public function select-all() {
+        selects = true;
+        input.select-all();
+    }
+
+    min-height: above + rows * 26px + below;
+    min-width: 64px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    focused: input.has-focus;
+    filled-in: input.text != "";
+    forward-focus: input;
+
+    accessible-role: text-input;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-value: root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-read-only: root.read-only;
+    accessible-action-set-value(value) => {
+        if (root.enabled && !root.read-only) {
+            root.text = value;
+            root.edited(value);
+        }
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+
+    flick := Flickable {
+        x: root.side;
+        // The first line stands where the higher one of the web does.
+        y: root.above + 3px;
+        width: root.width - 2 * root.side;
+        height: root.height - root.above - root.below - 3px;
+        interactive: false;
+        content-width: self.width;
+        content-height: max(self.height, input.preferred-height);
+
+        if input.text == "" && input.preedit-text == "" && (root.floated || !root.has-label): Text {
+            x: 0px;
+            y: 0px;
+            width: flick.width;
+            text: root.placeholder;
+            color: Theme.colors.on-surface.with-alpha(54%);
+            font-size: 16px;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+
+        input := TextInput {
+            single-line: false;
+            wrap: word-wrap;
+            color: Theme.colors.on-surface;
+            font-size: 16px;
+            enabled: root.enabled;
+            read-only: root.read-only;
+            page-height: flick.height;
+            text-cursor-width: 1px;
+            selection-background-color: Theme.colors.primary;
+            selection-foreground-color: Theme.colors.on-primary;
+            accessible-role: none;
+
+            cursor-position-changed(cursor) => {
+                if (cursor.y + flick.content-y < 0px) {
+                    flick.content-y = -cursor.y;
+                } else if (cursor.y + flick.content-y > flick.height - 20px) {
+                    flick.content-y = flick.height - 20px - cursor.y;
+                }
+            }
+            edited => { root.edited(self.text); }
+            key-pressed(event) => { root.key-pressed(event) }
+            changed has-focus => {
+                if (!self.has-focus) {
+                    root.selects = false;
+                } else if (!root.selects) {
+                    self.clear-selection();
+                }
+            }
+        }
+    }
+}

@@ -21,7 +21,7 @@ const FEATURES_MARKER: &str = "// Each file below is a Cargo feature of the same
 /// Components that share their name with an element of Slint. A stand-in would
 /// lose to that element and compile, so without the feature the library does
 /// not have the name at all.
-pub const SLINT_ELEMENTS: [&str; 3] = ["Dialog", "RadioGroup", "Tooltip"];
+pub const SLINT_ELEMENTS: [&str; 2] = ["Dialog", "Tooltip"];
 
 /// Fills `library` with what the features that are `is_enabled` need, in the layout of
 /// `source` because the files name each other and the icons by relative paths.

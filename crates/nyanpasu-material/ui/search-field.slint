@@ -1,0 +1,167 @@
+import { Motion, Theme } from "theme.slint";
+import { FloatingSurfaceVariant } from "types.slint";
+import { FocusRing } from "focus-ring.slint";
+import { FloatingSurface } from "glass-surface.slint";
+import { Icons } from "icon.slint";
+import { TextLine } from "text-line.slint";
+
+// Looks for something. Escape and its button clear it.
+export component SearchField inherits Rectangle {
+    in-out property <string> text <=> line.text;
+    // Also its name for screen readers, unless there is a `label`.
+    in property <string> placeholder;
+    in property <string> label;
+    // Lies above the content of an ordinary window.
+    in property <bool> glass;
+    in property <bool> enabled: true;
+    in property <bool> read-only;
+    // For screen readers.
+    in property <string> clear-label: "Clear";
+    out property <bool> has-focus: line.has-focus;
+    // `text` has changed.
+    callback edited(text: string);
+    // Return.
+    callback accepted(text: string);
+
+    function clear() {
+        root.text = "";
+        root.edited("");
+    }
+
+    public function select-all() {
+        line.select-all();
+    }
+
+    height: glass ? 44px : 40px;
+    min-width: 96px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    border-radius: self.height / 2;
+    background: glass ? transparent : Theme.colors.surface-container-highest;
+    forward-focus: line;
+
+    accessible-role: text-input;
+    accessible-label: root.label == "" ? root.placeholder : root.label;
+    accessible-enabled: root.enabled;
+    accessible-value: root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-read-only: root.read-only;
+    accessible-action-set-value(value) => {
+        if (root.enabled && !root.read-only) {
+            root.text = value;
+            root.edited(value);
+        }
+    }
+
+    if root.glass: FloatingSurface {
+        width: 100%;
+        height: 100%;
+        border-radius: root.border-radius;
+        variant: FloatingSurfaceVariant.glass;
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.text;
+        clicked => { line.focus(); }
+    }
+
+    HorizontalLayout {
+        padding-left: root.glass ? 13px : 12px;
+        cross-axis-alignment: center;
+
+        Image {
+            width: 20px;
+            height: 20px;
+            source: Icons.search;
+            colorize: Theme.colors.on-surface-variant;
+            accessible-role: none;
+        }
+
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            padding-left: 12px;
+            padding-right: 12px;
+
+            line := TextLine {
+                placeholder: root.placeholder;
+                input-type: InputType.search;
+                font-size: 14px;
+                enabled: root.enabled;
+                read-only: root.read-only;
+                edited(text) => { root.edited(text); }
+                accepted(text) => { root.accepted(text); }
+                key-pressed(event) => {
+                    if (event.text == Key.Escape && root.text != "" && !root.read-only) {
+                        root.clear();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+
+        if root.text != "" && root.enabled && !root.read-only: HorizontalLayout {
+            padding-right: root.glass ? 5px : 4px;
+
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 16px;
+                background: touch.has-hover ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+
+                accessible-role: button;
+                accessible-label: root.clear-label;
+                accessible-action-default => {
+                    root.clear();
+                    line.focus();
+                }
+
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    source: Icons.close;
+                    colorize: Theme.colors.on-surface-variant;
+                    accessible-role: none;
+                }
+
+                ring := FocusRing {
+                    focused: focus.has-focus;
+                    corner-radius: 16px;
+                    gap: 0px;
+                }
+
+                focus := FocusScope {
+                    focus-gained(reason) => { ring.focus-gained(reason); }
+                    key-pressed(event) => {
+                        if (event.text == " " || event.text == Key.Return) {
+                            root.clear();
+                            line.focus();
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.clear();
+                        line.focus();
+                    }
+                }
+            }
+        }
+    }
+
+    // Unlike the ring of other controls it shows for the pointer too.
+    if root.has-focus: Rectangle {
+        x: -2px;
+        y: -2px;
+        width: root.width + 4px;
+        height: root.height + 4px;
+        border-radius: self.height / 2;
+        border-width: 2px;
+        border-color: Theme.colors.primary;
+    }
+}

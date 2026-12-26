@@ -104,7 +104,7 @@ export component SegmentedButton inherits Rectangle {
                 : Brightness.under(foreground, hovered && on && root.filled));
 
             function pass() {
-                if (is-current && root.enabled) {
+                if (is-current) {
                     if (option.disabled) {
                         root.skip(index);
                     } else if (root.moves) {

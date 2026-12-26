@@ -1,19 +1,21 @@
 import {
     ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge, BadgeDot, BadgeShape,
-    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonShape, ButtonSize, ButtonTone, Card,
-    CardContent, CardFooter, CardHeader, CardVariant, ChipGroup, ChipVariant, CircularProgress, CodeBlock,
-    CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, FilterChip,
-    FloatingSurface, FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup,
-    GroupPosition, HighlightText, IconButton, Icons, InlineCode, InputChip, Item, ItemAction, ItemGroup,
-    ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress, MaterialShape,
-    NoticeActions, NoticeCard, NoticeStack, ProgressSize, ProgressThickness, ProgressVariant, SegmentedButton,
+    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone, Card,
+    CardContent, CardFooter, CardHeader, CardVariant, Checkbox, ChipGroup, ChipVariant, CircularProgress,
+    CodeBlock, CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, Field,
+    FieldControl, FilterChip, FloatingSurface, FloatingSurfaceVariant, FloatingToolbar,
+    FloatingToolbarContainer, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons,
+    InlineCode, Input, InputChip, InputVariant, Item, ItemAction, ItemGroup, ItemLeadingVariant,
+    ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, Label, LinearProgress, MaterialShape, NoticeActions,
+    NoticeCard, NoticeStack, NumberStepper, NumericInput, PasswordInput, ProgressSize, ProgressThickness,
+    ProgressVariant, RadioCard, RadioGroup, RadioOption, SearchField, SegmentedButton,
     SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton, SkeletonVariant, Slider, SliderSize,
-    StandardButtonGroup, StorageBar, SuggestionChip, Switch, SwitchItem, TextMarquee, Theme, ToolbarVariant,
-    VerticalSeparator
+    StandardButtonGroup, StepperVariant, StorageBar, SuggestionChip, Switch, SwitchItem, TextMarquee,
+    Textarea, Theme, ToolbarVariant, VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
-component Label inherits Text {
+component Words inherits Text {
     x: 0px;
     y: 0px;
     text: "System proxy";
@@ -106,11 +108,16 @@ export component Specimens inherits Window {
     in property <string> canvas: "canvas";
     in property <bool> enabled: true;
     in property <string> text;
+    in-out property <string> long: "The quick brown fox jumps over the lazy dog";
+    out property <[RadioOption]> radio-options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
     callback changed(value: float);
+    callback written(text: string);
     callback released(value: float);
     callback toggled;
     callback opened;
     in property <bool> spinning;
+    // Turns on something that was off when it appeared.
+    in property <bool> late;
     // Whether copying works.
     in property <bool> copies: true;
 
@@ -124,9 +131,9 @@ export component Specimens inherits Window {
         width: root.width - 16px;
         height: root.height - 16px;
 
-        if specimen == "text-regular": Label { font-weight: 400; }
-        if specimen == "text-medium": Label { font-weight: 500; }
-        if specimen == "text-semibold": Label { font-weight: 600; }
+        if specimen == "text-regular": Words { font-weight: 400; }
+        if specimen == "text-medium": Words { font-weight: 500; }
+        if specimen == "text-semibold": Words { font-weight: 600; }
 
         if specimen == "switch-on": Switch {
             x: 0px;
@@ -688,6 +695,314 @@ export component Specimens inherits Window {
             FloatingToolbar { items: [{ text: "Sort" }]; }
             IconButton { label: "Apply"; icon: Icons.check; kind: ButtonKind.fab; size: ButtonSize.small; }
         }
+        if specimen == "checkbox-on": Checkbox {
+            x: 0px;
+            y: 0px;
+            width: 20px;
+            height: 20px;
+            label: "Checkbox";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "checkbox-off": Checkbox {
+            x: 0px;
+            y: 0px;
+            width: 20px;
+            height: 20px;
+            label: "Checkbox";
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "checkbox-text": Checkbox {
+            x: 0px;
+            y: 0px;
+            text: "Apply";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "radio-group": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                label: "Radio group";
+                options: root.radio-options;
+                selected: 1;
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "radio-group-horizontal": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                options: root.radio-options;
+                selected: 1;
+                horizontal: true;
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "radio-cards": VerticalLayout {
+            y: 0px;
+            height: self.preferred-height;
+            spacing: 8px;
+            RadioCard {
+                icon: Icons.check;
+                title: "Apply";
+                description: "Core";
+                checked: true;
+                enabled: root.enabled;
+                clicked => { root.changed(0); }
+            }
+            RadioCard {
+                title: "Run";
+                enabled: root.enabled;
+                clicked => { root.changed(1); }
+                Block { }
+            }
+        }
+        if specimen == "field": VerticalLayout {
+            alignment: start;
+
+            Field {
+                label: "Apply";
+                description: "Filter";
+                error: "Sort";
+                required: true;
+                invalid: root.enabled;
+                enabled: root.enabled;
+                Input {
+                    text: "Core";
+                    invalid: root.enabled;
+                    enabled: root.enabled;
+                }
+            }
+        }
+        if specimen == "field-control": VerticalLayout {
+            alignment: start;
+
+            FieldControl {
+                Checkbox {
+                    label: "Apply";
+                }
+                Label {
+                    text: "Apply";
+                }
+            }
+        }
+        if specimen == "input": Input {
+            y: 0px;
+            label: "Apply";
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+            accepted(text) => { root.opened(); }
+        }
+        if specimen == "input-value": Input {
+            y: 0px;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-plain": Input {
+            y: 0px;
+            placeholder: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-invalid": Input {
+            y: 0px;
+            label: "Apply";
+            text: "Core";
+            invalid: true;
+        }
+        if specimen == "input-filled": Input {
+            y: 0px;
+            variant: InputVariant.filled;
+            label: "Apply";
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+            accepted(text) => { root.opened(); }
+        }
+        if specimen == "input-filled-value": Input {
+            y: 0px;
+            variant: InputVariant.filled;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-filled-plain": Input {
+            y: 0px;
+            variant: InputVariant.filled;
+            placeholder: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-filled-invalid": Input {
+            y: 0px;
+            variant: InputVariant.filled;
+            label: "Apply";
+            text: "Core";
+            invalid: true;
+        }
+        if specimen == "input-underlined": Input {
+            y: 0px;
+            variant: InputVariant.underlined;
+            label: "Apply";
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+            accepted(text) => { root.opened(); }
+        }
+        if specimen == "input-underlined-value": Input {
+            y: 0px;
+            variant: InputVariant.underlined;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-underlined-plain": Input {
+            y: 0px;
+            variant: InputVariant.underlined;
+            placeholder: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "input-underlined-invalid": Input {
+            y: 0px;
+            variant: InputVariant.underlined;
+            label: "Apply";
+            text: "Core";
+            invalid: true;
+        }
+        if specimen == "input-adornments": Input {
+            y: 0px;
+            label: "Apply";
+            placeholder: "Core";
+            icon: Icons.check;
+            suffix: "Sort";
+        }
+        if specimen == "password-input": PasswordInput {
+            y: 0px;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+        }
+        if specimen == "password-input-revealed": PasswordInput {
+            y: 0px;
+            label: "Apply";
+            text: "Core";
+            revealed: true;
+            enabled: root.enabled;
+        }
+        if specimen == "numeric-input": NumericInput {
+            y: 0px;
+            label: "Port";
+            value: 7890;
+            minimum: 1;
+            maximum: 65535;
+            decimal-scale: 0;
+            enabled: root.enabled;
+            changed(value) => { root.changed(value); }
+        }
+        if specimen == "textarea": Textarea {
+            y: 0px;
+            label: "Apply";
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "textarea-value": Textarea {
+            y: 0px;
+            label: "Apply";
+            text: "Core\nSmall";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "textarea-filled": Textarea {
+            y: 0px;
+            variant: InputVariant.filled;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "textarea-underlined": Textarea {
+            y: 0px;
+            variant: InputVariant.underlined;
+            label: "Apply";
+            text: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "textarea-plain": Textarea {
+            y: 0px;
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "search-field": SearchField {
+            y: 0px;
+            placeholder: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+            accepted(text) => { root.opened(); }
+        }
+        if specimen == "search-field-value": SearchField {
+            y: 0px;
+            label: "Search";
+            text: "Core";
+            enabled: root.enabled;
+            edited(text) => { root.written(text); }
+        }
+        if specimen == "search-field-glass": SearchField {
+            y: 0px;
+            glass: true;
+            text: "Core";
+        }
+        if specimen == "number-stepper": VerticalLayout {
+            alignment: start;
+
+            NumberStepper {
+                label: "Core";
+                value: 42;
+                enabled: root.enabled;
+                changed(value) => { root.changed(value); }
+            }
+        }
+        if specimen == "number-stepper-filled": VerticalLayout {
+            alignment: start;
+
+            NumberStepper {
+                variant: StepperVariant.filled;
+                label: "Core";
+                value: 42;
+                enabled: root.enabled;
+                changed(value) => { root.changed(value); }
+            }
+        }
+        if specimen == "number-stepper-tonal": VerticalLayout {
+            alignment: start;
+
+            NumberStepper {
+                variant: StepperVariant.tonal;
+                label: "Core";
+                value: 42;
+                enabled: root.enabled;
+                changed(value) => { root.changed(value); }
+            }
+        }
+        if specimen == "number-stepper-inline": VerticalLayout {
+            alignment: start;
+
+            NumberStepper {
+                inline: true;
+                label: "Core";
+                value: 42;
+                enabled: root.enabled;
+                changed(value) => { root.changed(value); }
+            }
+        }
 
         // The rest is not on the web, but for other tests.
         if specimen == "wrapped": Plate {
@@ -749,6 +1064,45 @@ export component Specimens inherits Window {
             removable: true;
             clicked => { root.toggled(); }
             removed => { root.opened(); }
+        }
+        if specimen == "radio-group-gap": RadioGroup {
+            options: [{ text: "Apply" }, { text: "Run", disabled: true }, { text: "Sort", disabled: !root.enabled }];
+            selected: 0;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "radio-group-cards": VerticalLayout {
+            alignment: start;
+
+            RadioGroup {
+                cards: true;
+                options: [{ text: "Apply", description: root.text }, { text: "Run", icon: Icons.check }, { text: "Sort" }];
+                enabled: root.enabled;
+                picked(index) => { root.changed(index); }
+            }
+        }
+        if specimen == "late-groups": VerticalLayout {
+            property <[ButtonOption]> options: [{ text: "Apply", disabled: true }, { text: "Run" }];
+
+            alignment: start;
+
+            ConnectedButtonGroup { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
+            SegmentedButton { options: options; enabled: root.late; picked(index) => { root.changed(index); } }
+        }
+        if specimen == "late-radio-group": RadioGroup {
+            options: [{ text: "Apply", disabled: true }, { text: "Run" }];
+            enabled: root.late;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "field-error": VerticalLayout {
+            alignment: start;
+
+            Field { label: "Apply"; error: root.text; Block { } }
+        }
+        if specimen == "long-input": Input { y: 0px; text <=> root.long; }
+        if specimen == "stepper-limits": VerticalLayout {
+            alignment: start;
+
+            NumberStepper { label: "Core"; minimum: -1; maximum: 2; changed(value) => { root.changed(value); } }
         }
         if specimen == "spinning": MaterialShape { spinning: root.spinning; }
     }

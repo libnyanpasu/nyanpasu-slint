@@ -153,6 +153,12 @@ function measure({ root, parts = {} }) {
     const range = document.createRange()
     range.selectNodeContents(walker.currentNode)
     const rect = range.getBoundingClientRect()
+    // Not the copies of a label that only make room for it, nor what a text
+    // area starts with.
+    const visible = walker.currentNode.parentElement.checkVisibility({
+      visibilityProperty: true,
+    })
+    if (!visible || rect.width === 0) continue
     // Not the second copy of a marquee, before it moves into sight.
     if (rect.left < canvas.right) text.push(bounds(rect))
   }
