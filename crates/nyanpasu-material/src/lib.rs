@@ -13,8 +13,14 @@
 mod font;
 #[cfg(feature = "gallery")]
 mod gallery;
+#[cfg(feature = "highlight-text")]
+#[doc(hidden)]
+pub mod highlight;
 #[cfg(any(feature = "menu", feature = "toast"))]
 mod icon;
+#[cfg(feature = "material-shape")]
+#[doc(hidden)]
+pub mod material_shape;
 #[cfg(feature = "menu")]
 pub mod menu;
 pub mod placement;
@@ -25,6 +31,9 @@ pub mod progress;
 #[cfg(feature = "ripple")]
 #[doc(hidden)]
 pub mod ripple;
+#[cfg(feature = "storage-bar")]
+#[doc(hidden)]
+pub mod storage_bar;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod theme;

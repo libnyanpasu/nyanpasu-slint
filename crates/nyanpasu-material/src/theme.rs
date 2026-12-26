@@ -231,6 +231,9 @@ macro_rules! apply_theme {
         });
         $crate::__apply_ripple!(global);
         $crate::__apply_progress!(global);
+        $crate::__apply_highlight_text!(global, $ui);
+        $crate::__apply_material_shape!(global);
+        $crate::__apply_storage_bar!(global);
     }};
 }
 
@@ -295,5 +298,80 @@ macro_rules! __apply_progress {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __apply_progress {
+    ($global:ident) => {};
+}
+
+/// Lets `HighlightText` divide its text.
+#[cfg(feature = "highlight-text")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_highlight_text {
+    ($global:ident, $ui:ident) => {
+        $global.on_highlight(|text, search| {
+            $crate::highlight::pieces(&text, &search)
+                .into_iter()
+                .map(|piece| $ui::HighlightPiece {
+                    text: piece.text.into(),
+                    marked: piece.marked,
+                    starts: piece.starts,
+                    ends: piece.ends,
+                })
+                .collect::<::std::vec::Vec<_>>()
+                .as_slice()
+                .into()
+        });
+    };
+}
+
+#[cfg(not(feature = "highlight-text"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_highlight_text {
+    ($global:ident, $ui:ident) => {};
+}
+
+/// Lets `MaterialShape` compute its outline.
+#[cfg(feature = "material-shape")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_material_shape {
+    ($global:ident) => {
+        $global.on_petals(|petals, depth, squareness, turn| {
+            $crate::material_shape::outline(petals as f32, depth, squareness, turn).into()
+        });
+    };
+}
+
+#[cfg(not(feature = "material-shape"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_material_shape {
+    ($global:ident) => {};
+}
+
+/// Lets `StorageBar` divide its track.
+#[cfg(feature = "storage-bar")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_storage_bar {
+    ($global:ident) => {
+        $global.on_storage_shares(|segments, width| {
+            let values = ::slint::Model::iter(&segments)
+                .map(|segment| segment.value)
+                .collect::<::std::vec::Vec<_>>();
+            $crate::storage_bar::segments(&values, width)
+                .into_iter()
+                .flat_map(|(x, width)| [x, width])
+                .collect::<::std::vec::Vec<_>>()
+                .as_slice()
+                .into()
+        });
+    };
+}
+
+#[cfg(not(feature = "storage-bar"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_storage_bar {
     ($global:ident) => {};
 }

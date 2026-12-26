@@ -38,3 +38,33 @@ export enum SkeletonVariant { text, circular, rectangular, rounded }
 // Where something stands among its neighbors in a group. It cannot see that
 // itself.
 export enum GroupPosition { only, first, middle, last }
+
+export enum ItemLeadingVariant { plain, tonal }
+
+// The colors of a chart, or the one for what is left over.
+export enum SeriesTone { series-1, series-2, series-3, series-4, series-5, neutral }
+
+// A step of a `Breadcrumb`.
+export struct BreadcrumbItem {
+    text: string,
+    // Shows three dots, which stand for steps that were left out.
+    collapsed: bool,
+}
+
+// Part of a `HighlightText` that no line break divides. Rust makes them.
+export struct HighlightPiece {
+    text: string,
+    marked: bool,
+    // Whether the match starts or ends with it.
+    starts: bool,
+    ends: bool,
+}
+
+// A part of a `StorageBar`. It is as wide as its share of all values.
+export struct StorageSegment {
+    label: string,
+    value: float,
+    // The value for people, such as "1.2 GB".
+    value-text: string,
+    tone: SeriesTone,
+}

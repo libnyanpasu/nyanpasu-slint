@@ -40,11 +40,15 @@ full = [
 # file imports.
 alert = []
 badge = []
+breadcrumb = []
 button = []
 card = []
 empty-state = []
 glass-surface = []
+highlight-text = []
+item-group = ['switch']
 kbd = []
+material-shape = ['slint/software-renderer-path']
 progress = ['slint/software-renderer-path']
 segmented = []
 separator = []
@@ -52,23 +56,29 @@ skeleton = []
 slider = []
 status-icon = []
 step-mark = []
+storage-bar = []
 switch = ['progress']
+text-marquee = []
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
 actions = ['button', 'glass-surface', 'segmented', 'toggle-tile']
-expressive = ['progress']
+expressive = ['material-shape', 'progress']
 inputs = ['slider', 'switch']
-navigation = ['separator']
+navigation = ['breadcrumb', 'separator']
 overlays = ['alert']
 surfaces = [
   'badge',
   'card',
   'empty-state',
+  'highlight-text',
+  'item-group',
   'kbd',
   'skeleton',
   'status-icon',
   'step-mark',
+  'storage-bar',
+  'text-marquee',
 ]
 
 # Windows that cascade like the menus of the system.

@@ -16,6 +16,7 @@ export component Switch {
     // opacity its thumb would show the track through.
     in property <color> surface: Theme.colors.canvas;
     out property <bool> has-focus: focus.has-focus;
+    out property <bool> has-hover: touch.has-hover;
     callback toggled;
 
     property <color> track-color: shown(checked ? Theme.colors.primary : Theme.colors.surface-container-highest);

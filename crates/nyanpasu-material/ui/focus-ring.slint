@@ -7,10 +7,20 @@ export component FocusRing inherits Rectangle {
     in property <bool> focused;
     // The corner radius of what it surrounds.
     in property <length> corner-radius;
+    in property <length> top-left-radius: corner-radius;
+    in property <length> top-right-radius: corner-radius;
+    in property <length> bottom-right-radius: corner-radius;
+    in property <length> bottom-left-radius: corner-radius;
+    // Draws it at the inner edge, for what stands right beside its neighbors.
+    in property <bool> inset;
     property <bool> by-key;
     property <length> line: 2px;
     // The line and a gap of the same width.
-    property <length> outset: 2 * line;
+    property <length> outset: inset ? 0px : 2 * line;
+
+    pure function around(radius: length) -> length {
+        min(radius, min(root.width, root.height) / 2) + outset
+    }
 
     public function focus-gained(reason: FocusReason) {
         // A window that comes back finds its focus as it left it.
@@ -26,6 +36,9 @@ export component FocusRing inherits Rectangle {
         height: root.height + 2 * root.outset;
         border-width: root.line;
         border-color: Theme.colors.primary;
-        border-radius: min(root.corner-radius, min(root.width, root.height) / 2) + root.outset;
+        border-top-left-radius: root.around(root.top-left-radius);
+        border-top-right-radius: root.around(root.top-right-radius);
+        border-bottom-right-radius: root.around(root.bottom-right-radius);
+        border-bottom-left-radius: root.around(root.bottom-left-radius);
     }
 }

@@ -1,0 +1,126 @@
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+import { LineHeight, Motion, Shape, Theme } from "theme.slint";
+import { BreadcrumbItem } from "types.slint";
+
+component Link inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+
+    border-radius: Shape.extra-small;
+    forward-focus: focus;
+
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+
+    HorizontalLayout {
+        padding: 2px;
+        padding-left: 4px;
+        padding-right: 4px;
+
+        LineHeight { line: 20px; }
+
+        name := Text {
+            text: root.text;
+            color: touch.has-hover ? Theme.colors.on-surface : Theme.colors.on-surface-variant;
+            font-size: 14px;
+            vertical-alignment: center;
+            accessible-role: none;
+            animate color { duration: Motion.short; easing: Motion.standard; }
+
+            if touch.has-hover: Rectangle {
+                y: parent.height / 2 + 9px;
+                height: 1px;
+                background: name.color;
+            }
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus;
+        corner-radius: root.border-radius;
+    }
+
+    focus := FocusScope {
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            if (event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            focus.focus();
+            root.clicked();
+        }
+    }
+}
+
+// Where this page is, and the way back. The last of the `items` is this page.
+export component Breadcrumb inherits Rectangle {
+    in property <[BreadcrumbItem]> items;
+    // What a screen reader calls it.
+    in property <string> label: "Breadcrumb";
+    callback navigate(index: int);
+
+    accessible-role: navigation;
+    accessible-label: label;
+
+    FlexboxLayout {
+        spacing: 8px;
+        cross-axis-alignment: center;
+
+        for item[index] in root.items: HorizontalLayout {
+            spacing: 8px;
+            cross-axis-alignment: center;
+
+            if index > 0: Image {
+                width: 16px;
+                height: 16px;
+                source: Icons.chevron-right;
+                colorize: Theme.colors.on-surface-variant.with-alpha(70%);
+            }
+
+            if item.collapsed: Rectangle {
+                width: 28px;
+                height: 28px;
+                accessible-role: text;
+                accessible-label: item.text;
+
+                Image {
+                    width: 16px;
+                    height: 16px;
+                    source: Icons.more-horiz;
+                    colorize: Theme.colors.on-surface-variant;
+                }
+            }
+
+            if !item.collapsed && index < root.items.length - 1: Link {
+                text: item.text;
+                clicked => { root.navigate(index); }
+            }
+
+            if !item.collapsed && index == root.items.length - 1: HorizontalLayout {
+                padding: 2px;
+                padding-left: 4px;
+                padding-right: 4px;
+
+                LineHeight { line: 20px; }
+
+                Text {
+                    text: item.text;
+                    color: Theme.colors.on-surface;
+                    font-size: 14px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
