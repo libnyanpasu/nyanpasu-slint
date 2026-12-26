@@ -1,6 +1,10 @@
 //! Renders the menu windows with the software renderer, without an OS window.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use slint::ComponentHandle as _;
 
@@ -10,10 +14,18 @@ use super::{
 };
 use crate::{
     Appearance, AppearanceMode, WindowTheme,
+    motion::{POPUP_ENTER_DURATION, POPUP_EXIT_DURATION},
     placement::{Point, Rect},
     testing::{Snapshot, install_headless_platform},
     ui,
 };
+
+fn settle_enter(clock: &Cell<Duration>) {
+    // Fire the zero-delay reveal trigger, then advance past the entrance animation.
+    slint::platform::update_timers_and_animations();
+    clock.set(clock.get() + POPUP_ENTER_DURATION + Duration::from_millis(20));
+    slint::platform::update_timers_and_animations();
+}
 
 fn action(id: &str, label: &str, icon: MenuIcon) -> MenuItem {
     MenuItem::Action {
@@ -156,7 +168,7 @@ fn long_labels() -> MenuPage {
 }
 
 /// A cut label has other glyphs than one with room to spare.
-fn long_labels_are_whole(theme: &WindowTheme, name: &str) {
+fn long_labels_are_whole(theme: &WindowTheme, name: &str, clock: &Cell<Duration>) {
     let menu = Menu::new("Menu", *theme, |_| {});
     let draw = |page: MenuPage| {
         let width = f32::from(page.width);
@@ -172,15 +184,16 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str) {
             scale: 2.0,
         };
         menu.show(page, anchor).unwrap();
+        settle_enter(clock);
         let window = menu.level(0);
         let size = (width, window.get_panel_height());
         let shot = Snapshot::take(window.window(), size, 2.0);
         // Per tile and per segment, then per action.
         let columns = |count: usize, spacing: f32, inset: f32, y: (f32, f32)| {
-            let cell = (width - 20.0 + spacing) / count as f32;
+            let cell = (width - 12.0 + spacing) / count as f32;
             (0..count)
                 .map(|index| {
-                    let left = 10.0 + cell * index as f32;
+                    let left = 6.0 + cell * index as f32;
                     let background = shot.at(left + cell / 2.0, y.0);
                     shot.marks((left + inset, left + cell - spacing - 6.0), y, background)
                 })
@@ -188,7 +201,7 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str) {
         };
         let marks = [
             columns(2, 8.0, 40.0, (18.0, 54.0)),
-            columns(3, 2.0, 6.0, (76.0, 100.0)),
+            columns(3, 2.0, 10.0, (76.0, 100.0)),
             columns(1, 0.0, 6.0, (112.0, 142.0)),
             columns(1, 0.0, 6.0, (148.0, 178.0)),
         ]
@@ -198,10 +211,10 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str) {
     let (shot, fitted) = draw(long_labels().widened(384));
     shot.save(&format!("menu-long-labels-{name}"));
     let mut roomy = long_labels();
-    roomy.width = 600;
+    roomy.width = 604;
     let (_, whole) = draw(roomy);
     for (index, (fitted, whole)) in fitted.iter().zip(&whole).enumerate() {
-        assert!(*whole > 100, "label {index} is drawn");
+        assert!(*whole > 100, "label {index} is drawn (fitted={fitted}, whole={whole})");
         // The glyphs land on other fractions of a pixel.
         assert!(
             fitted.abs_diff(*whole) * 20 <= *whole,
@@ -212,7 +225,7 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str) {
 
 #[test]
 fn menus_cascade_and_render_in_both_modes() {
-    install_headless_platform();
+    let clock = install_headless_platform();
 
     for (mode, name) in [
         (AppearanceMode::Light, "light"),
@@ -227,7 +240,7 @@ fn menus_cascade_and_render_in_both_modes() {
             _ => theme.dark.surface,
         };
 
-        long_labels_are_whole(&theme, name);
+        long_labels_are_whole(&theme, name, &clock);
 
         let events = Rc::new(RefCell::new(Vec::new()));
         let menu = Menu::new("Menu", theme, {
@@ -249,11 +262,20 @@ fn menus_cascade_and_render_in_both_modes() {
                 },
             )
             .unwrap();
+            let window = menu.level(0);
+            assert!(!window.get_revealed(), "root starts unrevealed before tick");
+            assert!(
+                window.get_enter_y() < 0.0,
+                "root opening downward slides from above: {}",
+                window.get_enter_y()
+            );
+            settle_enter(&clock);
+            assert!(window.get_revealed(), "root reveals after enter tick");
+
             let shot = |window: &ui::MenuWindow| {
                 let size = (window.get_panel_width(), window.get_panel_height());
                 (Snapshot::take(window.window(), size, scale), size)
             };
-            let window = menu.level(0);
             let (snapshot, _) = shot(&window);
             snapshot.assert_corners_transparent();
             let background = snapshot.at(6.0, 100.0);
@@ -265,6 +287,12 @@ fn menus_cascade_and_render_in_both_modes() {
             // The proxy row opens the node list, which starts at its selection.
             window.invoke_row_activated(3, 0);
             let nodes = menu.level(1);
+            assert!(
+                nodes.get_enter_x() < 0.0,
+                "submenu opening to the right slides from left: {}",
+                nodes.get_enter_x()
+            );
+            settle_enter(&clock);
             assert_eq!(nodes.get_panel_height(), 684.0);
             let (snapshot, (width, height)) = shot(&nodes);
             snapshot.assert_corners_transparent();
@@ -289,6 +317,9 @@ fn menus_cascade_and_render_in_both_modes() {
             assert!(menu.is_open(), "a tile keeps the menu open");
             nodes.invoke_row_activated(7, 0);
             assert!(!menu.is_open(), "a choice closes it");
+            assert!(!window.get_revealed(), "closing starts exit fade");
+            clock.set(clock.get() + POPUP_EXIT_DURATION + Duration::from_millis(20));
+            slint::platform::update_timers_and_animations();
             assert_eq!(
                 events.take(),
                 [

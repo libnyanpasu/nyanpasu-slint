@@ -120,8 +120,6 @@ pub enum DetailTone {
 
 /// The padding of a panel, on every side.
 pub(super) const PANEL_PADDING: f32 = 6.0;
-/// The padding of a row of tiles or segments, on every side.
-const CELLS_PADDING: f32 = 4.0;
 
 impl MenuItem {
     /// The logical height of the row.
@@ -193,7 +191,7 @@ impl MenuItem {
         const LABEL_SIZE: f32 = 13.0;
         const SEGMENT_SIZE: f32 = 12.0;
         let side_by_side = |count: usize, widest: f32, spacing: f32| {
-            count as f32 * (widest + spacing) - spacing + 2.0 * CELLS_PADDING
+            count as f32 * (widest + spacing) - spacing
         };
         let widest = |widths: &mut dyn Iterator<Item = f32>| widths.fold(0.0, f32::max);
         let row = |label: &str, icon: bool, mark: bool| {
@@ -218,7 +216,7 @@ impl MenuItem {
                         .map(|segment| text_width(&segment.label, SEGMENT_SIZE) + 10.0),
                 ),
                 2.0,
-            ),
+            ) + 6.0,
             Self::Action { label, icon, .. } => row(label, *icon != MenuIcon::None, false),
             Self::Toggle { label, icon, .. } | Self::Submenu { label, icon, .. } => {
                 row(label, *icon != MenuIcon::None, true)

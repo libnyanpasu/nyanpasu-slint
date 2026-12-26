@@ -1,4 +1,5 @@
 import { Theme } from "theme.slint";
+import { OverlaySurface, PopupReveal } from "glass-surface.slint";
 import { IconName, NamedIcons } from "icon.slint";
 
 // A short message in a pill at the bottom of the screen. Rust sizes the
@@ -9,6 +10,9 @@ export component ToastWindow inherits Window {
     in property <string> detail;
     in property <IconName> symbol;
     in property <bool> failed;
+    // Presence animation state driven by `WindowPresence` on the Rust side.
+    in property <bool> revealed: true;
+    in property <length> enter-y: 0px;
     out property <length> toast-width: min(content.preferred-width, 420px);
     out property <length> toast-height: 56px;
     property <color> foreground: failed ? Theme.colors.on-error-container : Theme.colors.inverse-on-surface;
@@ -25,45 +29,54 @@ export component ToastWindow inherits Window {
     max-height: toast-height;
     preferred-height: toast-height;
 
-    Rectangle {
+    PopupReveal {
         width: root.toast-width;
         height: root.toast-height;
-        border-radius: self.height / 2;
-        background: root.failed ? Theme.colors.error-container : Theme.colors.inverse-surface;
-        accessible-role: text;
-        accessible-label: root.detail == "" ? root.label : root.label + " " + root.detail;
+        shown: root.revealed;
+        slide-y: root.enter-y;
 
-        content := HorizontalLayout {
-            padding-left: 20px;
-            padding-right: 24px;
-            spacing: 12px;
+        OverlaySurface {
+            width: parent.width;
+            height: parent.height;
+            preferred-radius: self.height / 2;
+            surface-color: root.failed ? Theme.colors.error-container : Theme.colors.inverse-surface;
+            accessible-role: text;
+            accessible-label: root.detail == "" ? root.label : root.label + " " + root.detail;
 
-            VerticalLayout {
-                alignment: center;
-                Image {
-                    width: 20px;
-                    height: 20px;
-                    source: NamedIcons.of(root.symbol);
-                    colorize: root.foreground;
+            content := HorizontalLayout {
+                width: parent.width;
+                height: parent.height;
+                padding-left: 20px;
+                padding-right: 24px;
+                spacing: 12px;
+
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: NamedIcons.of(root.symbol);
+                        colorize: root.foreground;
+                    }
                 }
-            }
 
-            Text {
-                min-width: 0px;
-                horizontal-stretch: 1;
-                text: root.label;
-                color: root.foreground;
-                font-size: 14px;
-                vertical-alignment: center;
-                overflow: elide;
-            }
+                Text {
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                    text: root.label;
+                    color: root.foreground;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
 
-            if root.detail != "": Text {
-                text: root.detail;
-                color: root.foreground;
-                font-size: 14px;
-                font-weight: 600;
-                vertical-alignment: center;
+                if root.detail != "": Text {
+                    text: root.detail;
+                    color: root.foreground;
+                    font-size: 14px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
             }
         }
     }

@@ -17,12 +17,15 @@ use super::{
     session::{MenuAnchor, MenuSession, Outcome},
 };
 use crate::{
-    WindowTheme, apply_theme,
-    placement::{Point, Rect},
-    platform::{WindowRole, activate, with_window_role},
+    WindowTheme, apply_glass, apply_theme,
+    motion::{MENU_SLIDE_DISTANCE, RevealDirection, WindowPresence},
+    placement::{Point, Rect, root_reveal_direction, submenu_reveal_direction},
+    platform::{WindowRole, activate, apply_window_glass, with_window_role},
     ui,
 };
 
+/// Preferred corner radius of a menu panel in logical pixels.
+const MENU_CORNER_RADIUS: f32 = 20.0;
 /// How long after a level lost the focus another one may take it before the
 /// menu counts as left. Moving the focus between two windows is two events,
 /// which X11 can deliver apart.
@@ -49,11 +52,32 @@ pub struct Menu {
     inner: Rc<Inner>,
 }
 
+/// Double-buffered slot for a single menu depth so switching between sibling
+/// submenus can fade out the retiring panel while sliding in the next one.
+#[derive(Clone)]
+struct LevelSlot {
+    active: Rc<LevelWindow>,
+    standby: Option<Rc<LevelWindow>>,
+}
+
+impl LevelSlot {
+    fn for_each(&self, mut f: impl FnMut(&Rc<LevelWindow>)) {
+        f(&self.active);
+        if let Some(standby) = &self.standby {
+            f(standby);
+        }
+    }
+
+    fn any(&self, mut f: impl FnMut(&Rc<LevelWindow>) -> bool) -> bool {
+        f(&self.active) || self.standby.as_ref().is_some_and(f)
+    }
+}
+
 struct Inner {
     title: SharedString,
     theme: RefCell<WindowTheme>,
     session: RefCell<Option<MenuSession>>,
-    windows: RefCell<Vec<Rc<LevelWindow>>>,
+    windows: RefCell<Vec<LevelSlot>>,
     /// Where the pointer was lately, oldest first.
     trail: RefCell<VecDeque<(Instant, Point)>>,
     timer: Timer,
@@ -76,6 +100,12 @@ struct LevelWindow {
     takes_focus: Cell<bool>,
     /// Whether it was put back where it belongs since it was shown.
     put_back: Cell<bool>,
+    /// Whether native OS glass has been configured for the current show cycle.
+    glass_applied: Cell<bool>,
+    /// Presence animation lifecycle for enter/exit transitions.
+    presence: Cell<WindowPresence>,
+    reveal_timer: Timer,
+    exit_timer: Timer,
     shown: Cell<bool>,
     focused: Cell<bool>,
 }
@@ -105,8 +135,13 @@ impl Menu {
     }
 
     pub fn set_theme(&self, theme: WindowTheme) {
-        for level in self.inner.windows.borrow().iter() {
-            apply_theme!(&level.window, ui, &theme);
+        for slot in self.inner.windows.borrow().iter() {
+            slot.for_each(|level| {
+                apply_theme!(&level.window, ui, &theme);
+                if level.shown.get() {
+                    level.apply_glass();
+                }
+            });
         }
         self.inner.theme.replace(theme);
     }
@@ -120,7 +155,7 @@ impl Menu {
                 .windows
                 .borrow()
                 .iter()
-                .any(|level| level.shown.get() && level.focused.get()),
+                .any(|slot| slot.any(|level| level.shown.get() && level.focused.get())),
         );
         self.inner.trail.borrow_mut().clear();
         self.inner
@@ -129,7 +164,7 @@ impl Menu {
         // A level left open by the menu before moves on its own.
         self.inner.sync()?;
         if let Some(root) = self.inner.windows.borrow().first() {
-            root.focus();
+            root.active.focus();
         }
         Ok(())
     }
@@ -158,13 +193,16 @@ impl Menu {
 
     #[cfg(all(test, feature = "testing"))]
     pub(super) fn level(&self, level: usize) -> ui::MenuWindow {
-        self.inner.windows.borrow()[level].window.clone_strong()
+        self.inner.windows.borrow()[level]
+            .active
+            .window
+            .clone_strong()
     }
 }
 
 impl Drop for Menu {
     fn drop(&mut self) {
-        self.inner.hide_from(0);
+        self.inner.hide_now_from(0);
     }
 }
 
@@ -175,27 +213,33 @@ impl Inner {
         }
         self.timer.stop();
         self.focus_timer.stop();
-        self.hide_from(0);
+        self.begin_hide_from(0);
         (self.on_event)(MenuEvent::Closed);
     }
 
-    fn hide_from(&self, level: usize) {
+    fn begin_hide_from(&self, level: usize) {
         // The deepest first, so that the focus never falls back to a level
         // that closes too.
-        for level in self.windows.borrow().iter().skip(level).rev() {
-            level.hide();
+        for slot in self.windows.borrow().iter().skip(level).rev() {
+            slot.for_each(|window| window.begin_hide());
+        }
+    }
+
+    fn hide_now_from(&self, level: usize) {
+        for slot in self.windows.borrow().iter().skip(level).rev() {
+            slot.for_each(|window| window.hide_now());
         }
     }
 
     fn read_scroll(&self, session: &mut MenuSession) {
-        for (index, level) in self
+        for (index, slot) in self
             .windows
             .borrow()
             .iter()
             .enumerate()
             .take(session.depth())
         {
-            session.set_scrolled(index, -level.window.get_scroll_y());
+            session.set_scrolled(index, -slot.active.window.get_scroll_y());
         }
     }
 
@@ -292,6 +336,10 @@ impl Inner {
     }
 
     fn focus_changed(self: &Rc<Self>, level: &LevelWindow, focused: bool) {
+        if !level.presence.get().is_active() {
+            level.focused.set(false);
+            return;
+        }
         level.focused.set(focused);
         if focused {
             self.had_focus.set(true);
@@ -315,11 +363,11 @@ impl Inner {
                 let Some(inner) = inner.upgrade() else {
                     return;
                 };
-                let focused = inner
-                    .windows
-                    .borrow()
-                    .iter()
-                    .any(|level| level.shown.get() && level.focused.get());
+                let focused = inner.windows.borrow().iter().any(|slot| {
+                    slot.any(|level| {
+                        level.shown.get() && level.presence.get().is_active() && level.focused.get()
+                    })
+                });
                 if !focused {
                     inner.close();
                 }
@@ -330,52 +378,94 @@ impl Inner {
     fn sync(self: &Rc<Self>) -> Result<(), PlatformError> {
         let depth = self.session.borrow().as_ref().map_or(0, MenuSession::depth);
         while self.windows.borrow().len() < depth {
-            let level = self.create_window()?;
-            self.windows.borrow_mut().push(level);
+            let index = self.windows.borrow().len();
+            let level = self.create_window(index)?;
+            self.windows.borrow_mut().push(LevelSlot {
+                active: level,
+                standby: None,
+            });
         }
-        let windows = self.windows.borrow().clone();
 
         // The focus goes back to the parent before its submenu disappears;
         // otherwise the system may hand it to another application.
-        let loses_focus = windows
+        let loses_focus = self
+            .windows
+            .borrow()
             .iter()
             .skip(depth)
-            .any(|level| level.shown.get() && level.focused.get());
-        if loses_focus && let Some(parent) = depth.checked_sub(1).and_then(|last| windows.get(last))
+            .any(|slot| slot.any(|level| level.shown.get() && level.focused.get()));
+        if loses_focus
+            && let Some(parent) = depth
+                .checked_sub(1)
+                .and_then(|last| self.windows.borrow().get(last).map(|s| s.active.clone()))
         {
             parent.focus();
         }
-        self.hide_from(depth);
+        self.begin_hide_from(depth);
 
-        for (index, level) in windows.iter().enumerate().take(depth) {
+        for index in 0..depth {
             // Setting properties can run Slint callbacks, so the session is
             // only borrowed to read it.
-            let view = {
+            let (view, page) = {
                 let session = self.session.borrow();
                 let Some(session) = session.as_ref() else {
                     return Ok(());
                 };
-                LevelView {
-                    rect: session.rect(index),
-                    scale: session.scale(),
-                    scrolled: session.scrolled(index),
-                    highlight: session.highlight(index),
-                    keyboard: session.is_keyboard(),
-                }
+                let rect = session.rect(index);
+                let direction = if index == 0 {
+                    root_reveal_direction(session.anchor_pointer(), rect)
+                } else {
+                    submenu_reveal_direction(session.rect(index - 1), rect)
+                };
+                (
+                    LevelView {
+                        rect,
+                        scale: session.scale(),
+                        scrolled: session.scrolled(index),
+                        highlight: session.highlight(index),
+                        keyboard: session.is_keyboard(),
+                        direction,
+                    },
+                    session.page(index).clone(),
+                )
             };
-            {
-                let session = self.session.borrow();
-                let Some(session) = session.as_ref() else {
-                    return Ok(());
+
+            // When switching to a different sibling submenu at `index >= 1`,
+            // swap in the standby window so the previous submenu can fade out
+            // cleanly while the new one slides in.
+            let should_swap = {
+                let slots = self.windows.borrow();
+                let active = &slots[index].active;
+                index > 0
+                    && active.presence.get().is_active()
+                    && !Rc::ptr_eq(&active.page.borrow(), &page)
+                    && active.place.get().is_some_and(|(prev, _)| prev != view.rect)
+            };
+            if should_swap {
+                let needs_standby = self.windows.borrow()[index].standby.is_none();
+                if needs_standby {
+                    let standby = self.create_window(index)?;
+                    self.windows.borrow_mut()[index].standby = Some(standby);
+                }
+                let retiring = {
+                    let mut slots = self.windows.borrow_mut();
+                    let slot = &mut slots[index];
+                    let standby = slot.standby.take().expect("standby created above");
+                    let retiring = std::mem::replace(&mut slot.active, standby);
+                    slot.standby = Some(retiring.clone());
+                    retiring
                 };
-                level.fill(session.page(index));
+                retiring.begin_hide();
             }
+
+            let level = self.windows.borrow()[index].active.clone();
+            level.fill(&page);
             level.show(view)?;
         }
         Ok(())
     }
 
-    fn create_window(self: &Rc<Self>) -> Result<Rc<LevelWindow>, PlatformError> {
+    fn create_window(self: &Rc<Self>, index: usize) -> Result<Rc<LevelWindow>, PlatformError> {
         let window = with_window_role(WindowRole::Menu, || {
             let window = ui::MenuWindow::new()?;
             window.set_window_title(self.title.clone());
@@ -390,6 +480,10 @@ impl Inner {
             place: Cell::new(None),
             takes_focus: Cell::new(false),
             put_back: Cell::new(false),
+            glass_applied: Cell::new(false),
+            presence: Cell::new(WindowPresence::new()),
+            reveal_timer: Timer::default(),
+            exit_timer: Timer::default(),
             shown: Cell::new(false),
             focused: Cell::new(false),
             window,
@@ -401,31 +495,50 @@ impl Inner {
             .window
             .set_scroll_rows(ModelRc::from(level.scroll.clone()));
 
-        let index = self.windows.borrow().len();
         let inner = Rc::downgrade(self);
+        let weak_level = Rc::downgrade(&level);
         level.window.on_row_hovered({
             let inner = inner.clone();
-            move |row, cell| with_spot(&inner, row, cell, |inner, spot| inner.hovered(index, spot))
+            let weak_level = weak_level.clone();
+            move |row, cell| {
+                if weak_level
+                    .upgrade()
+                    .is_some_and(|l| l.presence.get().is_active())
+                {
+                    with_spot(&inner, row, cell, |inner, spot| inner.hovered(index, spot));
+                }
+            }
         });
         level.window.on_row_activated({
             let inner = inner.clone();
+            let weak_level = weak_level.clone();
             move |row, cell| {
-                with_spot(&inner, row, cell, |inner, spot| {
-                    inner.handle(Input::Click { level: index, spot });
-                });
+                if weak_level
+                    .upgrade()
+                    .is_some_and(|l| l.presence.get().is_active())
+                {
+                    with_spot(&inner, row, cell, |inner, spot| {
+                        inner.handle(Input::Click { level: index, spot });
+                    });
+                }
             }
         });
         level.window.on_key({
             let inner = inner.clone();
+            let weak_level = weak_level.clone();
             move |text| {
-                let (Some(inner), Some(key)) = (inner.upgrade(), key(&text)) else {
+                let (Some(inner), Some(level), Some(key)) =
+                    (inner.upgrade(), weak_level.upgrade(), key(&text))
+                else {
                     return false;
                 };
+                if !level.presence.get().is_active() {
+                    return false;
+                }
                 inner.handle(Input::Key(key));
                 true
             }
         });
-        let weak_level = Rc::downgrade(&level);
         level
             .window
             .window()
@@ -434,10 +547,14 @@ impl Inner {
                     level.settle(event);
                     match event {
                         WindowEvent::Focused(focused) => inner.focus_changed(&level, *focused),
-                        WindowEvent::CursorMoved { position, .. } => {
+                        WindowEvent::CursorMoved { position, .. }
+                            if level.presence.get().is_active() =>
+                        {
                             inner.pointer_moved(index, position.x, position.y);
                         }
-                        WindowEvent::CursorLeft { .. } => inner.pointer_left(),
+                        WindowEvent::CursorLeft { .. } if level.presence.get().is_active() => {
+                            inner.pointer_left();
+                        }
                         _ => {}
                     }
                 }
@@ -453,6 +570,7 @@ struct LevelView {
     scrolled: f32,
     highlight: Option<Spot>,
     keyboard: bool,
+    direction: RevealDirection,
 }
 
 impl LevelWindow {
@@ -470,7 +588,7 @@ impl LevelWindow {
         update_rows(&self.scroll, &previous.scroll, &page.scroll);
     }
 
-    fn show(&self, view: LevelView) -> Result<(), PlatformError> {
+    fn show(self: &Rc<Self>, view: LevelView) -> Result<(), PlatformError> {
         let window = &self.window;
         let (width, height) = (
             view.rect.width as f32 / view.scale,
@@ -491,13 +609,54 @@ impl LevelWindow {
                 .window()
                 .set_size(slint::LogicalSize::new(width, height));
         }
-        if !self.shown.get() {
-            self.put_back.set(false);
-            window.show()?;
-            self.shown.set(true);
-            window.invoke_take_focus();
+
+        if !self.presence.get().is_active() {
+            self.exit_timer.stop();
+            self.reveal_timer.stop();
+            let mut presence = self.presence.get();
+            let generation = presence.begin_enter();
+            self.presence.set(presence);
+
+            let (dx, dy) = view.direction.slide_offset(MENU_SLIDE_DISTANCE);
+            window.set_enter_x(dx);
+            window.set_enter_y(dy);
+            window.set_revealed(false);
+
+            if !self.shown.get() {
+                self.put_back.set(false);
+                self.glass_applied.set(false);
+                window.show()?;
+                self.shown.set(true);
+                window.invoke_take_focus();
+            }
+            self.apply_glass();
+
+            let weak = Rc::downgrade(self);
+            self.reveal_timer
+                .start(TimerMode::SingleShot, Duration::ZERO, move || {
+                    let Some(level) = weak.upgrade() else {
+                        return;
+                    };
+                    let mut presence = level.presence.get();
+                    if presence.mark_visible(generation) {
+                        level.presence.set(presence);
+                        level.window.set_revealed(true);
+                    }
+                });
         }
         Ok(())
+    }
+
+    fn apply_glass(&self) {
+        let dark = self.window.global::<ui::Theme>().get_is_dark();
+        if let Some(outcome) = self
+            .window
+            .window()
+            .with_winit_window(|window| apply_window_glass(window, dark, MENU_CORNER_RADIUS))
+        {
+            self.glass_applied.set(true);
+            apply_glass!(&self.window, ui, outcome);
+        }
     }
 
     /// Finishes showing the window: Slint has winit create it only after
@@ -505,6 +664,9 @@ impl LevelWindow {
     fn settle(&self, event: &WindowEvent) {
         if !self.shown.get() {
             return;
+        }
+        if !self.glass_applied.get() {
+            self.apply_glass();
         }
         if self.takes_focus.take() {
             self.focus();
@@ -520,11 +682,49 @@ impl LevelWindow {
         }
     }
 
-    fn hide(&self) {
+    fn begin_hide(self: &Rc<Self>) {
+        self.reveal_timer.stop();
+        let reduced_motion = self.window.global::<ui::Theme>().get_reduced_motion();
+        let mut presence = self.presence.get();
+        let Some((generation, delay)) = presence.begin_exit(reduced_motion) else {
+            return;
+        };
+        self.presence.set(presence);
+        self.focused.set(false);
+        self.takes_focus.set(false);
+
+        if delay.is_zero() {
+            self.hide_now();
+            return;
+        }
+
+        self.window.set_revealed(false);
+        let weak = Rc::downgrade(self);
+        self.exit_timer
+            .start(TimerMode::SingleShot, delay, move || {
+                let Some(level) = weak.upgrade() else {
+                    return;
+                };
+                let mut presence = level.presence.get();
+                if presence.finish_exit(generation) {
+                    level.presence.set(presence);
+                    level.hide_now();
+                }
+            });
+    }
+
+    fn hide_now(&self) {
+        self.reveal_timer.stop();
+        self.exit_timer.stop();
+        let mut presence = self.presence.get();
+        presence.force_hidden();
+        self.presence.set(presence);
+        self.window.set_revealed(false);
         if self.shown.replace(false) {
             self.focused.set(false);
             self.takes_focus.set(false);
             self.place.set(None);
+            self.glass_applied.set(false);
             if let Err(error) = self.window.hide() {
                 eprintln!("Failed to hide a menu level: {error}");
             }

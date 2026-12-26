@@ -141,9 +141,9 @@ surfaces = [
 ]
 
 # Windows that cascade like the menus of the system.
-menu = ['segmented', 'toggle-tile']
+menu = ['glass-surface', 'segmented', 'toggle-tile']
 # A message window at the bottom of the screen.
-toast = []
+toast = ['glass-surface']
 # Hardware-accelerated FemtoVG renderer over WGPU, selectable at runtime via
 # `BackendOptions { renderer: RendererPreference::Wgpu, .. }`.
 renderer-wgpu = ['i-slint-backend-winit/renderer-femtovg-wgpu']
