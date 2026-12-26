@@ -16,6 +16,8 @@ export component FocusRing inherits Rectangle {
     in property <bool> inset;
     // Between it and the control.
     in property <length> gap: 2px;
+    // Whether it is there: the focus came by a key.
+    out property <bool> shown: focused && by-key;
     property <bool> by-key;
     property <length> line: 2px;
     property <length> outset: inset ? 0px : gap + line;
@@ -31,7 +33,7 @@ export component FocusRing inherits Rectangle {
         }
     }
 
-    if root.focused && root.by-key: Rectangle {
+    if root.shown: Rectangle {
         x: -root.outset;
         y: -root.outset;
         width: root.width + 2 * root.outset;

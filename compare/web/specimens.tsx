@@ -2,7 +2,12 @@
 // `crates/nyanpasu-material-compare/ui/specimens.slint`.
 import type { ComponentProps, CSSProperties, FC, ReactNode } from 'react'
 import CheckRounded from '~icons/material-symbols/check-rounded'
+import ExpandMoreRounded from '~icons/material-symbols/expand-more-rounded'
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
   ActionSwap,
   ActionSwapText,
   Alert,
@@ -10,9 +15,18 @@ import {
   AlertContent,
   AlertDescription,
   AlertTitle,
+  AnimatedTabs,
+  AnimatedTabsItem,
+  AppBar,
+  AppBarActions,
+  AppBarExpandedTitle,
+  AppBarLeading,
+  AppBarTitle,
   AssistChip,
   Badge,
   BadgeDot,
+  BottomNavigationBar,
+  BottomNavigationItem,
   Breadcrumb,
   BreadcrumbEllipsis,
   BreadcrumbItem,
@@ -29,6 +43,9 @@ import {
   ChipGroup,
   CircularProgress,
   CodeBlock,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   ConnectedButtonGroup,
   ConnectedButtonGroupItem,
   CopyButton,
@@ -67,6 +84,16 @@ import {
   Label,
   LinearProgress,
   MaterialShape,
+  NavigationList,
+  NavigationListGroup,
+  NavigationListItem,
+  NavigationListItemIcon,
+  NavigationListItemText,
+  NavigationListItemTrailing,
+  NavigationSidebar,
+  NavigationSidebarContent,
+  NavigationSidebarItem,
+  NavigationSidebarToggle,
   NoticeCard,
   NoticeStack,
   NumberStepper,
@@ -75,12 +102,19 @@ import {
   RadioCard,
   RadioGroup,
   RadioGroupItem,
+  ScrollArea,
   SearchField,
   SegmentedButton,
   SegmentedButtonItem,
   Separator,
+  Sidebar,
+  SidebarContent,
+  SidebarLabelItem,
+  SidebarProvider,
+  SidebarToggleButton,
   Skeleton,
   Slider,
+  SliderSidebar,
   StandardButtonGroup,
   StandardButtonGroupItem,
   StorageBar,
@@ -1041,5 +1075,295 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         {...props}
       />
     </div>
+  ),
+  accordion: ({ disabled }) => (
+    <Accordion defaultValue="run" className="w-full">
+      <AccordionItem value="apply">
+        <AccordionTrigger disabled={disabled}>Core</AccordionTrigger>
+        <AccordionContent>Sort</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="run">
+        <AccordionTrigger disabled={disabled}>Pause</AccordionTrigger>
+        <AccordionContent>
+          <div className="bg-primary h-9 w-full" />
+          <div className="bg-primary h-9 w-full" />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+  collapsible: ({ disabled }) => (
+    <Collapsible className="w-full" defaultOpen disabled={disabled}>
+      <CollapsibleTrigger>
+        <span className="text-sm font-medium">Apply</span>
+        <ExpandMoreRounded className="text-on-surface-variant size-5 rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="bg-primary h-9 w-full" />
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  'collapsible-content': () => (
+    <Collapsible className="w-full" defaultOpen>
+      <ExpandMoreRounded className="text-on-surface-variant size-6 rotate-180" />
+      <CollapsibleContent>
+        <div className="bg-primary h-9 w-full" />
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+  'animated-tabs': () => (
+    <AnimatedTabs className="w-full" defaultTab="run">
+      <AnimatedTabsItem value="apply">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="run">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="sort">Apply</AnimatedTabsItem>
+    </AnimatedTabs>
+  ),
+  'animated-tabs-small': () => (
+    <AnimatedTabs className="w-full" size="sm" defaultTab="run">
+      <AnimatedTabsItem value="apply">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="run">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="sort">Apply</AnimatedTabsItem>
+    </AnimatedTabs>
+  ),
+  'animated-tabs-large': () => (
+    <AnimatedTabs className="w-full" size="lg" defaultTab="run">
+      <AnimatedTabsItem value="apply">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="run">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="sort">Apply</AnimatedTabsItem>
+    </AnimatedTabs>
+  ),
+  'animated-tabs-segment': () => (
+    <AnimatedTabs className="w-full" variant="segment" defaultTab="run">
+      <AnimatedTabsItem value="apply">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="run">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="sort">Apply</AnimatedTabsItem>
+    </AnimatedTabs>
+  ),
+  'animated-tabs-selected': () => (
+    <AnimatedTabs className="w-full" variant="segment" defaultTab="apply">
+      <AnimatedTabsItem value="apply">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="run">Apply</AnimatedTabsItem>
+      <AnimatedTabsItem value="sort">Apply</AnimatedTabsItem>
+    </AnimatedTabs>
+  ),
+  'bottom-navigation': () => (
+    <BottomNavigationBar defaultValue="run">
+      <BottomNavigationItem
+        value="apply"
+        icon={<CheckRounded className="size-6" />}
+      >
+        Filter
+      </BottomNavigationItem>
+      <BottomNavigationItem
+        value="run"
+        icon={<CheckRounded className="size-6" />}
+        badge={42}
+      >
+        Sort
+      </BottomNavigationItem>
+      <BottomNavigationItem
+        value="sort"
+        icon={<CheckRounded className="size-6" />}
+        badge
+      >
+        Filter
+      </BottomNavigationItem>
+      <BottomNavigationItem
+        value="save"
+        icon={<CheckRounded className="size-6" />}
+        disabled
+      >
+        Sort
+      </BottomNavigationItem>
+    </BottomNavigationBar>
+  ),
+  'navigation-list': ({ disabled }) => (
+    <NavigationList className="w-full">
+      <NavigationListGroup
+        label="Apply"
+        action={
+          <Button icon aria-label="Add">
+            <CheckRounded className="size-5" />
+          </Button>
+        }
+      >
+        <NavigationListItem active={false} disabled={disabled}>
+          <NavigationListItemIcon color="blue">
+            <CheckRounded />
+          </NavigationListItemIcon>
+          <NavigationListItemText headline="Run" supporting="Filter" />
+          <NavigationListItemTrailing>
+            <div className="bg-primary h-9 w-10" />
+          </NavigationListItemTrailing>
+        </NavigationListItem>
+        <NavigationListItem active disabled={disabled}>
+          <NavigationListItemIcon color="red">
+            <CheckRounded />
+          </NavigationListItemIcon>
+          <NavigationListItemText headline="Sort" supporting="Filter" />
+        </NavigationListItem>
+        <NavigationListItem active={false} disabled={disabled}>
+          <NavigationListItemIcon color="neutral">
+            <CheckRounded />
+          </NavigationListItemIcon>
+          <NavigationListItemText headline="Save" supporting="Filter" />
+        </NavigationListItem>
+      </NavigationListGroup>
+    </NavigationList>
+  ),
+  'navigation-list-item': () => (
+    <NavigationListItem active={false}>
+      <NavigationListItemIcon color="green">
+        <CheckRounded />
+      </NavigationListItemIcon>
+      <NavigationListItemText headline="Run" supporting="Filter" />
+    </NavigationListItem>
+  ),
+  'navigation-sidebar': () => (
+    <SidebarProvider defaultOpen>
+      <div className="flex h-[300px]">
+        <NavigationSidebar>
+          <NavigationSidebarContent>
+            <NavigationSidebarItem active icon={<CheckRounded />}>
+              Apply
+            </NavigationSidebarItem>
+            <NavigationSidebarItem active={false} icon={<CheckRounded />}>
+              Run
+            </NavigationSidebarItem>
+          </NavigationSidebarContent>
+          <NavigationSidebarToggle>Save</NavigationSidebarToggle>
+        </NavigationSidebar>
+      </div>
+    </SidebarProvider>
+  ),
+  'navigation-sidebar-closed': () => (
+    <SidebarProvider>
+      <div className="flex h-[300px]">
+        <NavigationSidebar>
+          <NavigationSidebarContent>
+            <NavigationSidebarItem active icon={<CheckRounded />}>
+              Filter
+            </NavigationSidebarItem>
+            <NavigationSidebarItem active={false} icon={<CheckRounded />}>
+              Sort
+            </NavigationSidebarItem>
+          </NavigationSidebarContent>
+          <NavigationSidebarToggle>Save</NavigationSidebarToggle>
+        </NavigationSidebar>
+      </div>
+    </SidebarProvider>
+  ),
+  'slider-sidebar-toggle': () => (
+    <SidebarProvider>
+      <SidebarToggleButton />
+    </SidebarProvider>
+  ),
+  'slider-sidebar': () => (
+    <SidebarProvider defaultOpen>
+      <div id="plate" className="flex h-[100px] w-full">
+        <SliderSidebar>
+          <SidebarLabelItem className="inline-block leading-6">Core</SidebarLabelItem>
+        </SliderSidebar>
+      </div>
+    </SidebarProvider>
+  ),
+  'app-bar': () => (
+    <AppBar>
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+    </AppBar>
+  ),
+  'app-bar-scrolled': () => (
+    <AppBar scrolled>
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+    </AppBar>
+  ),
+  'app-bar-glass': () => (
+    <AppBar scrolled surface="glass">
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+    </AppBar>
+  ),
+  'app-bar-medium': () => (
+    <AppBar variant="medium">
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+      <AppBarExpandedTitle>Pause</AppBarExpandedTitle>
+    </AppBar>
+  ),
+  'app-bar-large': () => (
+    <AppBar variant="large">
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+      <AppBarExpandedTitle>Pause</AppBarExpandedTitle>
+    </AppBar>
+  ),
+  'app-bar-large-scrolled': () => (
+    <AppBar variant="large" scrolled>
+      <AppBarLeading>
+        <Button icon aria-label="Back">
+          <CheckRounded className="size-5" />
+        </Button>
+      </AppBarLeading>
+      <AppBarTitle>Pause</AppBarTitle>
+      <AppBarActions>
+        <div className="bg-primary h-9 w-10" />
+        <div className="bg-primary h-9 w-10" />
+      </AppBarActions>
+      <AppBarExpandedTitle>Pause</AppBarExpandedTitle>
+    </AppBar>
+  ),
+  'scroll-area-fade': () => (
+    <ScrollArea fade="vertical" className="h-[100px] w-full">
+      <div className="bg-primary h-[300px] w-full" />
+    </ScrollArea>
+  ),
+  sidebar: () => (
+    <Sidebar className="h-[100px] w-full">
+      <SidebarContent>
+        <div className="bg-primary h-9 w-full" />
+      </SidebarContent>
+      <div className="bg-secondary h-full flex-1" />
+    </Sidebar>
   ),
 }

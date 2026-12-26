@@ -1,0 +1,15 @@
+import { ScrollArea } from "scroll-area.slint";
+
+// A pane beside the content that scrolls on its own. It takes its width from the
+// `window-width`: none below 600px, a share of it below 900px, and `wide-width`
+// above.
+export component Sidebar inherits ScrollArea {
+    in property <length> window-width;
+    in property <length> wide-width: 256px;
+    // Whether the window is too narrow for it. Then its page takes the window.
+    out property <bool> collapsed: window-width < 600px;
+
+    width: collapsed ? 0px : window-width < 900px ? clamp(window-width * 0.36, 232px, 288px) : clamp(wide-width, 256px, 384px);
+    visible: !collapsed;
+    horizontal-stretch: 0;
+}

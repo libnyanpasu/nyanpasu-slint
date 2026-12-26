@@ -1,0 +1,209 @@
+import { Motion, Theme } from "theme.slint";
+import { ScrollDirections, ScrollFade } from "types.slint";
+
+component ScrollBar inherits Rectangle {
+    in property <bool> horizontal;
+    // Of the view and of what is in it.
+    in property <length> view;
+    in property <length> content;
+    in property <length> position;
+    out property <bool> used: touch.has-hover || touch.pressed;
+    callback scroll-to(position: length);
+
+    property <length> track: (horizontal ? self.width : self.height) - 12px;
+    property <length> thumb: max(18px, track * (view / max(1px, content)));
+    property <length> start: 6px + (track - thumb) * clamp(position / max(1px, content - view), 0, 1);
+    property <length> pointer: horizontal ? touch.mouse-x : touch.mouse-y;
+    // Where on the thumb the pointer holds it.
+    property <length> grip;
+
+    function drag() {
+        root.scroll-to((pointer - grip - 6px) / max(1px, track - thumb) * (content - view));
+    }
+
+    Rectangle {
+        x: root.horizontal ? root.start : 4px;
+        y: root.horizontal ? 4px : root.start;
+        width: root.horizontal ? root.thumb : 7px;
+        height: root.horizontal ? 7px : root.thumb;
+        border-radius: 3.5px;
+        background: Theme.colors.on-surface-variant.with-alpha(touch.pressed || (touch.has-hover && root.pointer >= root.start && root.pointer < root.start + root.thumb) ? 60% : 40%);
+    }
+
+    touch := TouchArea {
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                let on-thumb = root.pointer >= root.start && root.pointer < root.start + root.thumb;
+                root.grip = on-thumb ? root.pointer - root.start : root.thumb / 2;
+                root.drag();
+            }
+        }
+        moved => { root.drag(); }
+    }
+}
+
+// Covers what is about to leave the view with the color behind it.
+component Fade inherits Rectangle {
+    in property <color> surface;
+    in property <length> cleared;
+    in property <length> span;
+    in property <bool> at-end;
+
+    height: cleared + span;
+
+    Rectangle {
+        y: root.at-end ? root.span : 0px;
+        height: root.cleared;
+        background: root.surface;
+    }
+
+    Rectangle {
+        y: root.at-end ? 0px : root.cleared;
+        height: root.span;
+        background: @linear-gradient(root.at-end ? 0deg : 180deg,
+            root.surface 0%, root.surface.with-alpha(72%) 40%,
+            root.surface.with-alpha(28%) 75%, root.surface.with-alpha(0%) 100%);
+    }
+}
+
+// Scrolls what is inside, which is a column. Its bars only show while it
+// scrolls.
+export component ScrollArea inherits Rectangle {
+    in property <ScrollDirections> directions;
+    // Where what leaves the view fades into `surface`.
+    in property <ScrollFade> fade;
+    in property <length> fade-size: 32px;
+    // How much is hidden before it fades, for a header or a bar that lies above
+    // it.
+    in property <length> fade-top-offset;
+    in property <length> fade-bottom-offset;
+    // What is behind it.
+    in property <color> surface: Theme.colors.canvas;
+    in property <bool> hide-scrollbar;
+
+    // How far it has scrolled.
+    out property <length> scroll-x: -flick.content-x;
+    out property <length> scroll-y: -flick.content-y;
+    out property <bool> at-top: scroll-y <= 0;
+    // Or almost, for loading more.
+    out property <bool> at-bottom: flick.content-height - scroll-y - self.height < 50px;
+    // Whether the title of a page has left the view, for `AppBar.scrolled`.
+    out property <bool> past-header: scroll-y > 40px;
+
+    property <bool> recent;
+    property <float> bar-opacity: recent || down.used || across.used ? 1 : 0;
+    animate bar-opacity { duration: Motion.unless-reduced(300ms); easing: ease-out; }
+    property <length> top-span: fade-top-offset > 0px ? fade-size : clamp(scroll-y, 0px, fade-size);
+    property <length> bottom-span: fade-bottom-offset > 0px ? fade-size : clamp(flick.content-height - self.height - scroll-y, 0px, fade-size);
+
+    public function scroll-to(x: length, y: length) {
+        flick.content-x = -clamp(x, 0px, flick.content-width - flick.width);
+        flick.content-y = -clamp(y, 0px, flick.content-height - flick.height);
+    }
+
+    function moved() {
+        recent = true;
+        rest.restart();
+    }
+
+    changed scroll-x => { self.moved(); }
+    changed scroll-y => { self.moved(); }
+
+    min-width: 0px;
+    min-height: 0px;
+    preferred-width: content.preferred-width;
+    preferred-height: content.preferred-height;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+
+    rest := Timer {
+        interval: 600ms;
+        running: root.recent;
+        triggered => { root.recent = false; }
+    }
+
+    // The keys that nothing inside has used.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            let page = root.height - 40px;
+            if (event.text == Key.UpArrow) {
+                root.scroll-to(root.scroll-x, root.scroll-y - 40px);
+            } else if (event.text == Key.DownArrow) {
+                root.scroll-to(root.scroll-x, root.scroll-y + 40px);
+            } else if (event.text == Key.LeftArrow && root.directions != ScrollDirections.vertical) {
+                root.scroll-to(root.scroll-x - 40px, root.scroll-y);
+            } else if (event.text == Key.RightArrow && root.directions != ScrollDirections.vertical) {
+                root.scroll-to(root.scroll-x + 40px, root.scroll-y);
+            } else if (event.text == Key.PageUp) {
+                root.scroll-to(root.scroll-x, root.scroll-y - page);
+            } else if (event.text == Key.PageDown) {
+                root.scroll-to(root.scroll-x, root.scroll-y + page);
+            } else if (event.text == Key.Home) {
+                root.scroll-to(root.scroll-x, 0px);
+            } else if (event.text == Key.End) {
+                root.scroll-to(root.scroll-x, flick.content-height);
+            } else {
+                return reject;
+            }
+            accept
+        }
+
+        flick := Flickable {
+            width: root.width;
+            height: root.height;
+            // A drag of the mouse would also hold every press back.
+            mouse-drag-pan-enabled: false;
+            content-width: content.width;
+            content-height: content.height;
+
+            content := VerticalLayout {
+                width: root.directions == ScrollDirections.vertical ? root.width : max(root.width, self.preferred-width);
+                height: root.directions == ScrollDirections.horizontal ? root.height : max(root.height, self.preferred-height);
+
+                @children
+            }
+        }
+    }
+
+    if root.fade == ScrollFade.top || root.fade == ScrollFade.vertical: Fade {
+        y: 0px;
+        surface: root.surface;
+        cleared: root.fade-top-offset;
+        span: Theme.reduced-motion ? 0px : root.top-span;
+    }
+
+    if root.fade == ScrollFade.bottom || root.fade == ScrollFade.vertical: Fade {
+        y: root.height - self.height;
+        at-end: true;
+        surface: root.surface;
+        cleared: root.fade-bottom-offset;
+        span: Theme.reduced-motion ? 0px : root.bottom-span;
+    }
+
+    down := ScrollBar {
+        x: root.width - self.width;
+        width: 14px;
+        height: root.height - (across.visible ? 14px : 0px);
+        visible: !root.hide-scrollbar && root.bar-opacity > 0 && root.directions != ScrollDirections.horizontal && self.content > self.view;
+        opacity: root.bar-opacity;
+        view: root.height;
+        content: flick.content-height;
+        position: root.scroll-y;
+        scroll-to(y) => { root.scroll-to(root.scroll-x, y); }
+    }
+
+    across := ScrollBar {
+        horizontal: true;
+        y: root.height - self.height;
+        width: root.width - (down.visible ? 14px : 0px);
+        height: 14px;
+        visible: !root.hide-scrollbar && root.bar-opacity > 0 && root.directions != ScrollDirections.vertical && self.content > self.view;
+        opacity: root.bar-opacity;
+        view: root.width;
+        content: flick.content-width;
+        position: root.scroll-x;
+        scroll-to(x) => { root.scroll-to(x, root.scroll-y); }
+    }
+}

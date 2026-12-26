@@ -10,9 +10,13 @@ together with the changes that bring it in line.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
+| `Accordion`, `AccordionItem` | `accordion` | `accordion` | yes |
 | `ActionSwapText`, `ActionSwap` | `action-swap-text` | `action-swap-text` | yes |
 | `Alert` | `alert` | `alert` | yes |
+| `AnimatedTabs` | `animated-tabs` | `animated-tabs` | yes |
+| `AppBar` | `app-bar` | `app-bar` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
+| `BottomNavigation` | `bottom-navigation` | `bottom-navigation` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
 | `Button`, `IconButton` | `button` | `button` | yes |
 | `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
@@ -20,6 +24,7 @@ together with the changes that bring it in line.
 | `Checkbox` | `checkbox` | `checkbox` | yes |
 | `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
 | `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
+| `Collapsible`, `CollapsibleContent`, `Chevron` | `collapsible` | `collapsible` | yes |
 | `CopyButton` | `copy-button` | `copy-button` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
 | `Field`, `FieldControl`, `Label` | `field` | `field` | yes |
@@ -30,16 +35,21 @@ together with the changes that bring it in line.
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
+| `NavigationList`, `NavigationListGroup`, `NavigationListItem` | `navigation-list` | `navigation-list` | yes |
+| `NavigationSidebar` | `navigation-sidebar` | `navigation-sidebar` | yes |
 | `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
 | `NumberStepper` | `number-stepper` | `number-stepper` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `RadioGroup`, `RadioCard` | `radio-group` | `radio-group` | yes |
+| `ScrollArea` | `scroll-area` | `scroll-area` | yes |
 | `SearchField` | `search-field` | `search-field` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
+| `Sidebar` | `sidebar` | `sidebar` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
+| `SliderSidebar`, `SliderSidebarLabel`, `SliderSidebarToggle` | `slider-sidebar` | `slider-sidebar` | yes |
 | `StatusIcon` | `status-icon` | none | *not compared* |
 | `StepMark` | `step-mark` | none | none to compare with |
 | `StorageBar` | `storage-bar` | `storage-bar` | yes |
@@ -47,9 +57,10 @@ together with the changes that bring it in line.
 | `TextMarquee` | `text-marquee` | `text-marquee` | yes |
 | `ToggleTile` | `toggle-tile` | none | none to compare with |
 
-`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer`, `TextLine` and `Ripple`
-are always there, for components of your own. `TextLine` is a line of text to write with nothing
-around it.
+`Theme`, `Motion`, `Shape`, `Icons`, `FocusRing`, `StateLayer`, `TextLine`, `Pressable` and
+`Ripple` are always there, for components of your own. `TextLine` is a line of text to write with
+nothing around it. A `Pressable` is a surface that the pointer, Space and Return press, with the
+ripple and the focus ring; its background, its corners and what a screen reader says are up to you.
 
 Four differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
 not have. The web sets a line height, which Slint does not have. One line of text takes the height
@@ -375,6 +386,182 @@ Breadcrumb {
 
 The last of the `items` is the page itself. A `collapsed` one shows three dots, and a screen reader
 says its text. The steps wrap if they do not fit.
+
+## AnimatedTabs
+
+```slint
+import { AnimatedTabs, TabsVariant } from "@nyanpasu-material";
+
+AnimatedTabs {
+    tabs: [{ text: "Overview" }, { text: "Rules" }, { text: "Logs", disabled: true }];
+    selected <=> root.page;
+}
+```
+
+Moves between a few pages of the same rank; the page below follows `selected`. It is the `pill` by
+default, or a `segment` with lines between the tabs. The arrow keys, Home and End go to a tab and
+show it at once, unlike those of a `SegmentedButton`, which only move the focus.
+
+The tabs are as wide as their texts and share what room there is beyond that. Those of the web are
+all as wide as the widest.
+
+Differences:
+
+- The gap inside the focus ring shows what is behind it. The web leaves it white in both modes,
+  because the class names no offset color.
+- The focus ring lies inside the tab. The web's lies around it, where the bar cuts most of it off.
+  This is so for a `segment`.
+
+## AppBar
+
+```slint
+import { AppBar, AppBarVariant, IconButton, Icons } from "@nyanpasu-material";
+
+VerticalLayout {
+    AppBar {
+        variant: AppBarVariant.medium;
+        title: "Profiles";
+        scrolled: list.past-header;
+        IconButton { icon: Icons.add; label: "Add"; }
+    }
+    list := ScrollArea { /* … */ }
+}
+```
+
+What a page is called and what can be done with it. What is inside are the actions. With a
+`leading-icon` there is a button before the title. `medium` and `large` have the title a second time
+and larger, below, until the page is `scrolled`; `expanded-title` makes that another text.
+
+Set `window-width` if the bar is not as wide as its window: the edges are wider from 900px on.
+
+`glass` is what the web shows to those who asked for less transparency, as with a `FloatingSurface`:
+an opaque bar with a line below it.
+
+## NavigationSidebar and BottomNavigation
+
+```slint
+import { BottomNavigation, Destination, NavigationSidebar } from "@nyanpasu-material";
+
+NavigationSidebar {
+    items: [{ text: "Proxies", icon: root.proxies }, { text: "Rules", icon: root.rules }];
+    selected <=> root.page;
+    open <=> root.sidebar-open;
+    toggle-text: "Collapse";
+}
+BottomNavigation { items: root.places; selected <=> root.page; }
+```
+
+The places that an application consists of, as a rail that can open, or for a narrow window along
+its bottom. Both take the same `Destination`s. An `active-icon` replaces the icon of the selected
+one. Only `BottomNavigation` shows the `badge`, a short text, and the `dot`. Write "99+" yourself for
+more than that.
+
+Without a `toggle-text` the sidebar has no button at its bottom. `floats` lets it lie above the page
+while it is open, for a window without the room; put it after the page then.
+
+Differences:
+
+- The keyboard shows a ring around the focused place. The web means to, but its `outline-none` hides
+  it. This is so for `BottomNavigation`.
+- The rail does not add the free space at the bottom of a phone, which windows do not have.
+
+## NavigationList
+
+```slint
+import { GroupPosition, Icons, NavigationColor, NavigationList, NavigationListGroup, NavigationListItem } from "@nyanpasu-material";
+
+NavigationList {
+    NavigationListGroup {
+        label: "Profiles";
+        action-icon: Icons.add;
+        action-label: "Add";
+        action => { root.add(); }
+
+        for profile[index] in root.profiles: NavigationListItem {
+            position: root.profiles.length == 1 ? GroupPosition.only
+                : index == 0 ? GroupPosition.first
+                : index == root.profiles.length - 1 ? GroupPosition.last
+                : GroupPosition.middle;
+            headline: profile.name;
+            supporting: profile.updated;
+            icon: Icons.tune;
+            color-name: NavigationColor.blue;
+            active: root.current == index;
+            clicked => { root.open(index); }
+        }
+    }
+}
+```
+
+The pane that leads to the pages of a section. A `Badge` or the like inside an item stands at its
+end. `picture` replaces the icon by an image that keeps its colors. The `supporting` text moves if it
+does not fit. A disabled item looks like any other, as on the web. Items cannot be dragged yet.
+
+## Sidebar and SliderSidebar
+
+```slint
+import { Sidebar, SliderSidebar, SliderSidebarLabel, SliderSidebarToggle } from "@nyanpasu-material";
+
+HorizontalLayout {
+    pane := Sidebar { window-width: root.width; NavigationList { /* … */ } }
+    /* the page; without the pane if `pane.collapsed` */
+}
+```
+
+A `Sidebar` is a pane that scrolls on its own. It takes 36% of a window below 900px, within 232px and
+288px, and `wide-width` above. Below 600px it is `collapsed`: show either the pane or its page.
+
+A `SliderSidebar` is `open-width` wide while it is `open` and `closed-width` otherwise. What is in it
+is up to you; a `SliderSidebarLabel` makes room when it closes, and a `SliderSidebarToggle` opens
+and closes it. `NavigationSidebar` is made of it.
+
+Differences:
+
+- The keyboard shows a ring around the focused button. The web means to, but its
+  `focus:outline-hidden` hides it.
+
+## ScrollArea
+
+```slint
+import { ScrollArea, ScrollFade } from "@nyanpasu-material";
+
+ScrollArea { fade: ScrollFade.vertical; surface: Theme.colors.card; /* … */ }
+```
+
+A column that scrolls, with bars that show only while it does. `directions` lets it scroll to the
+side as well. The wheel and a finger move it, and so do the arrow keys, Page Up, Page Down, Home and
+End as long as nothing inside uses them. Tab brings what it goes to into sight.
+
+`fade` hides what leaves the view behind the `surface`, the color behind the area; the web makes the
+content itself transparent. `fade-top-offset` and `fade-bottom-offset` keep free what a bar covers
+that lies above the content. `at-top`, `at-bottom` and `past-header` tell where it is. `at-bottom` is
+true from 50px before the end.
+
+The web's `AppContentScrollArea` only differs in how it fills its parent, so it is this as well.
+Everything inside exists all the time: use a `ListView` for thousands of rows.
+
+## Accordion and Collapsible
+
+```slint
+import { Accordion, AccordionItem, Collapsible, CollapsibleContent } from "@nyanpasu-material";
+
+Accordion {
+    AccordionItem { index: 0; current <=> root.section; title: "Network"; /* … */ }
+    AccordionItem { index: 1; current <=> root.section; title: "Advanced"; /* … */ }
+}
+Collapsible { text: "Details"; open <=> root.details; /* … */ }
+```
+
+At most one section of an `Accordion` is open: the one whose `index` is `current`, or none for -1.
+A `Collapsible` stands alone. For a line of your own, put a `CollapsibleContent` below it, and a
+`Chevron` on it. What is folded away stays as it was, and neither Tab nor a screen reader finds it.
+
+Differences:
+
+- The keyboard shows a ring around the focused heading. The web means to, but its `outline-none`
+  hides it.
+- The keyboard shows a ring around the focused line. The web means to, but its `outline-none` hides
+  it.
 
 ## HighlightText and TextMarquee
 

@@ -1,0 +1,81 @@
+import { Motion, Theme } from "theme.slint";
+import { ButtonKind, ButtonShape, ButtonSize } from "types.slint";
+import { ButtonBase } from "button.slint";
+import { Icons } from "icon.slint";
+
+// A pane at the side that is wide while `open` and narrow otherwise.
+export component SliderSidebar {
+    in-out property <bool> open;
+    in property <length> open-width: 280px;
+    in property <length> closed-width: 64px;
+    in property <brush> background: Theme.colors.surface-container;
+    // Takes only the narrow width, and lies above what is beside it while it is
+    // open, for a narrow window. Put it last then, so that it is on top.
+    in property <bool> floats;
+
+    // Through all of it, with an animation.
+    out property <length> current-width: open ? open-width : closed-width;
+    // stiffness 300, damping 30
+    animate current-width { duration: Motion.unless-reduced(362.76ms); easing: spring(0.134); }
+
+    width: floats ? closed-width : current-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 1;
+
+    Rectangle {
+        x: 0px;
+        width: root.current-width;
+        height: 100%;
+        background: root.background;
+        clip: true;
+
+        @children
+    }
+}
+
+// A text in a `SliderSidebar` that makes room when that is closed.
+export component SliderSidebarLabel inherits Rectangle {
+    in property <string> text;
+    in property <bool> open;
+    in property <color> text-color: Theme.colors.on-surface;
+
+    property <float> shown: open ? 1 : 0;
+    animate shown { duration: Motion.unless-reduced(200ms); easing: ease-out; }
+
+    width: whole.preferred-width * shown;
+    min-height: 24px;
+    clip: true;
+
+    whole := Text {
+        x: 0px;
+        text: root.text;
+        color: root.text-color;
+        font-size: 16px;
+    }
+}
+
+// Opens and closes a `SliderSidebar`.
+export component SliderSidebarToggle inherits ButtonBase {
+    in-out property <bool> open;
+    // For screen readers.
+    in property <string> label;
+
+    kind: ButtonKind.raised;
+    // For the corners.
+    size: ButtonSize.medium;
+    shape: ButtonShape.square;
+    width: 48px;
+    height: 48px;
+    accessible-label: root.label;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    clicked => { root.open = !root.open; }
+
+    Image {
+        width: 24px;
+        height: 24px;
+        source: Icons.menu-open;
+        colorize: root.content-color;
+        accessible-role: none;
+    }
+}

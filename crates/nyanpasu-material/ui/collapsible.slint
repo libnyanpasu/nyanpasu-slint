@@ -1,0 +1,140 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { Pressable } from "pressable.slint";
+
+// Points down, and up while `open`. It is drawn as lines, because the software
+// renderer does not turn images.
+export component Chevron {
+    in property <bool> open;
+    in property <color> color;
+    in property <length> size: 24px;
+
+    property <angle> turn: open ? 180deg : 0deg;
+    animate turn { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+
+    // Where a point of the icon, seen from its middle, goes.
+    pure function turned-x(x: float, y: float) -> float {
+        12 + x * cos(turn) - y * sin(turn)
+    }
+    pure function turned-y(x: float, y: float) -> float {
+        12 + x * sin(turn) + y * cos(turn)
+    }
+
+    width: size;
+    height: size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        stroke: root.color;
+        stroke-width: root.size / 12;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+
+        MoveTo { x: root.turned-x(-4.6, -2.65); y: root.turned-y(-4.6, -2.65); }
+        LineTo { x: root.turned-x(0, 1.95); y: root.turned-y(0, 1.95); }
+        LineTo { x: root.turned-x(4.6, -2.65); y: root.turned-y(4.6, -2.65); }
+    }
+}
+
+// Shows what is inside only while it is `open`. Tab does not stop in what is
+// not shown.
+export component CollapsibleContent inherits Rectangle {
+    in property <bool> open;
+    in property <duration> duration: Motion.standard-default-spatial;
+    in property <easing> easing: Motion.standard-default-spatial-easing;
+
+    property <float> unfolded: open ? 1 : 0;
+    property <float> seen: open ? 1 : 0;
+    animate unfolded { duration: root.duration; easing: root.easing; }
+    animate seen { duration: Motion.fast-effects; easing: Motion.fast-effects-easing; }
+
+    height: max(0px, inner.preferred-height * unfolded);
+    vertical-stretch: 0;
+    clip: true;
+
+    inner := VerticalLayout {
+        y: 0px;
+        width: 100%;
+        height: self.preferred-height;
+        visible: root.unfolded > 0;
+        opacity: root.seen;
+
+        @children
+    }
+}
+
+// A line that shows or hides what is inside. For a line of your own put a
+// `CollapsibleContent` below it.
+export component Collapsible inherits VerticalLayout {
+    in property <string> text;
+    in-out property <bool> open;
+    in property <bool> enabled: true;
+    // The user has changed `open`.
+    callback toggled;
+
+    function toggle() {
+        open = !open;
+        toggled();
+    }
+
+    vertical-stretch: 0;
+
+    Pressable {
+        enabled: root.enabled;
+        corner-radius: Shape.large;
+        background: self.hovered ? Theme.colors.on-surface.with-alpha(8%) : transparent;
+        animate background { duration: Motion.short; easing: Motion.standard; }
+        clicked => { root.toggle(); }
+
+        accessible-role: button;
+        accessible-label: root.text;
+        accessible-enabled: root.enabled;
+        accessible-expandable: true;
+        accessible-expanded: root.open;
+        accessible-action-default => {
+            if (root.enabled) {
+                root.toggle();
+            }
+        }
+        accessible-action-expand => {
+            if (root.enabled) {
+                root.toggle();
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            spacing: 8px;
+            cross-axis-alignment: center;
+
+            Text {
+                horizontal-stretch: 1;
+                min-height: 20px;
+                text: root.text;
+                color: root.enabled ? Theme.colors.on-surface : Theme.colors.on-surface.with-alpha(38%);
+                font-size: 14px;
+                font-weight: 500;
+                overflow: elide;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+
+            Chevron {
+                size: 20px;
+                open: root.open;
+                color: Theme.colors.on-surface-variant.with-alpha(root.enabled ? 1 : 0.38);
+            }
+        }
+    }
+
+    CollapsibleContent {
+        open: root.open;
+
+        @children
+    }
+}

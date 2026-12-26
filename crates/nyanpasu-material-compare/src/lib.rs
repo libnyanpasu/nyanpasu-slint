@@ -136,6 +136,15 @@ impl Stage {
         });
     }
 
+    /// Turns the wheel above a point. What is below comes up with less than 0.
+    pub fn scroll(&self, x: f32, y: f32, delta_y: f32) {
+        self.send(WindowEvent::PointerScrolled {
+            position: LogicalPosition::new(x, y),
+            delta_x: 0.0,
+            delta_y,
+        });
+    }
+
     pub fn key_down(&self, key: impl Into<SharedString>) {
         self.send(WindowEvent::KeyPressed { text: key.into() });
     }

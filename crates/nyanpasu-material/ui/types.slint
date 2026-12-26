@@ -140,3 +140,30 @@ export struct RadioOption {
     label: string,
     disabled: bool,
 }
+
+export enum TabsVariant { pill, segment }
+
+export enum TabsSize { small, medium, large }
+
+export enum AppBarVariant { small, medium, large }
+
+// Which ways a `ScrollArea` scrolls.
+export enum ScrollDirections { vertical, horizontal, both }
+
+export enum ScrollFade { none, top, bottom, vertical }
+
+// The surface behind the icon of a `NavigationListItem`.
+export enum NavigationColor { neutral, red, orange, yellow, green, cyan, blue, purple, pink }
+
+// A place that the navigation of an application leads to.
+export struct Destination {
+    text: string,
+    icon: image,
+    // Shown in place of the icon while it is selected, such as a filled one.
+    active-icon: image,
+    // A count or the like at the icon. Only `BottomNavigation` shows it, as
+    // the dot, which is for something new without a count.
+    badge: string,
+    dot: bool,
+    disabled: bool,
+}

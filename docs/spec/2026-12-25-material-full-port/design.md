@@ -162,7 +162,7 @@ duration = 2π / √stiffness      bounce = 1 − damping / (2 √stiffness)
 - 状态由使用方持有的，和标准控件一样用 `in-out property` 加回调；网页的“受控 / 非受控”两种写法不照搬。
 - 网页靠 React context 和 `:first-child` 联动的组件，在 Slint 里分两种写法：
   - 子项结构相同的，用数组属性传入，组件自己算首尾圆角、滑动指示条、兄弟让位和方向键：`ConnectedButtonGroup`、`StandardButtonGroup`、`SegmentedButton`、`AnimatedTabs`、`BottomNavigation`、`Breadcrumb`、`StorageBar`、`RadioGroup`，以及选择器和菜单的列表项。
-  - 内容任意的容器保留 `@children`，子部件用属性说明自己的位置（`GroupPosition`：`only`、`first`、`middle`、`last`）和状态（`open`、`invalid` 等），由使用方绑定：`ItemGroup`、`LauncherMenuGroup`、`NavigationListGroup`、`Card`、`Accordion`、`RadioCard`、`Field`、`NavigationSidebar`。
+  - 内容任意的容器保留 `@children`，子部件用属性说明自己的位置（`GroupPosition`：`only`、`first`、`middle`、`last`）和状态（`open`、`invalid` 等），由使用方绑定：`ItemGroup`、`LauncherMenuGroup`、`NavigationListGroup`、`Card`、`Accordion`、`RadioCard`、`Field`。
 - 每个可交互组件有 `accessible-role`、`accessible-label`、状态和默认动作；数值类有 `accessible-value*` 与增减动作。
 - 键盘行为以网页实际行为为准（Radix、原生 `input`）。
 
@@ -433,7 +433,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | `radio-group` | 移植 | RadioGroup、RadioCard | 3 | T | — |
 | `ripple` | 已有，补齐 | Ripple | 0 | — | 增加四角半径等参数，见 §3.2 |
 | `ripple-shader` | 已有 | `src/ripple.rs` | 0 | — | 已在 CPU 上重写 |
-| `scroll-area` | 移植 | ScrollArea、AppContentScrollArea | 4 | M | — |
+| `scroll-area` | 移植 | ScrollArea | 4 | M | `AppContentScrollArea` 与它只差在父级里怎么撑开，合并成一个；边缘渐隐用背后的颜色盖住 |
 | `search-field` | 移植 | SearchField | 3 | B | — |
 | `segmented-button` | 已有，改造 | SegmentedButton | 2 | T | 现有 `Segmented` 保留给菜单 |
 | `select` | 移植 | Select | 6b | T、B、P、S | — |
@@ -466,10 +466,11 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 
 | feature | 依赖 |
 | ------- | ---- |
+| `accordion` | `collapsible` |
 | `activity-entry-button` | `badge`、`button` |
 | `adaptive-dialog` | `button`、`dialog`、`drawer` |
 | `alert-dialog` | `button`、`modal` |
-| `app-bar` | `glass-surface` |
+| `app-bar` | `button` |
 | `button` | `glass-surface`、`progress` |
 | `button-group` | `button` |
 | `code-block` | `copy-button` |
@@ -492,7 +493,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | `menubar` | `menu-surface` |
 | `modal` | `button` |
 | `navigation-list` | `button`、`material-shape`、`text-marquee` |
-| `navigation-sidebar` | `button`、`slider-sidebar` |
+| `navigation-sidebar` | `slider-sidebar` |
 | `notice-card` | `badge`、`button`、`glass-surface` |
 | `number-stepper` | `button` |
 | `popover` | `glass-surface` |
