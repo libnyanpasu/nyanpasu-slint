@@ -202,9 +202,12 @@ const server = await createServer({
   server: { port: 0 },
 })
 await server.listen()
-const browser = await chromium.launch().catch(() => {
+// Without this the width of every letter is rounded to a whole pixel, which no
+// browser with a window does.
+const options = { args: ['--font-render-hinting=none'] }
+const browser = await chromium.launch(options).catch(() => {
   run('pnpm', 'exec', 'playwright', 'install', 'chromium')
-  return chromium.launch()
+  return chromium.launch(options)
 })
 
 try {
@@ -231,6 +234,7 @@ try {
     if (wanted.length && !wanted.includes(id)) continue
     await page.emulateMedia({
       reducedMotion: specimen['reduced-motion'] ? 'reduce' : 'no-preference',
+      contrast: specimen.contrast ? 'more' : 'no-preference',
     })
     const [width, height] = size
     const [x, y] = specimen.pointer ?? [width / 2, height / 2]

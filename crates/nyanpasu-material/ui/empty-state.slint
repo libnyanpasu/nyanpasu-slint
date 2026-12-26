@@ -1,0 +1,77 @@
+import { Icons } from "icon.slint";
+import { LineHeight, Theme } from "theme.slint";
+import { EmptyStateSize } from "types.slint";
+
+// Says that there is nothing here. What is inside, such as a button that
+// changes it, stands below.
+export component EmptyState inherits Rectangle {
+    in property <string> message;
+    in property <string> description;
+    in property <image> icon: Icons.box;
+    in property <EmptyStateSize> size;
+
+    property <bool> compact: size == EmptyStateSize.compact;
+    property <length> gap: compact ? 8px : 16px;
+
+    accessible-role: groupbox;
+    accessible-label: message;
+    accessible-live-region: polite;
+
+    VerticalLayout {
+        padding: root.compact ? 12px : 24px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            padding-bottom: root.gap;
+
+            Image {
+                width: root.compact ? 32px : 64px;
+                height: self.width;
+                source: root.icon;
+                colorize: Theme.colors.on-surface-variant;
+            }
+        }
+
+        HorizontalLayout {
+            LineHeight { line: root.compact ? 16px : 20px; }
+
+            Text {
+                text: root.message;
+                color: Theme.colors.on-surface-variant;
+                font-size: root.compact ? 12px : 14px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.description != "": HorizontalLayout {
+            padding-top: root.gap;
+
+            LineHeight { line: 16px; }
+
+            Text {
+                text: root.description;
+                color: Theme.colors.on-surface-variant;
+                font-size: 12px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+
+        HorizontalLayout {
+            // There is no gap without children.
+            padding-top: actions.preferred-width > 0px ? root.gap : 0px;
+
+            actions := FlexboxLayout {
+                alignment: center;
+                cross-axis-alignment: center;
+                spacing: 8px;
+
+                @children
+            }
+        }
+    }
+}

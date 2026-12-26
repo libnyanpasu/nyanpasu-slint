@@ -27,6 +27,8 @@ full = [
   'actions',
   'expressive',
   'inputs',
+  'navigation',
+  'overlays',
   'surfaces',
   'inter',
   'menu',
@@ -36,9 +38,17 @@ full = [
 
 # Components. Each is named like its file in `ui/`, and enables the ones its
 # file imports.
+alert = []
+badge = []
 button = []
+card = []
+empty-state = []
+glass-surface = []
+kbd = []
 progress = ['slint/software-renderer-path']
 segmented = []
+separator = []
+skeleton = []
 slider = []
 status-icon = []
 step-mark = []
@@ -46,10 +56,20 @@ switch = ['progress']
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
-actions = ['button', 'segmented', 'toggle-tile']
+actions = ['button', 'glass-surface', 'segmented', 'toggle-tile']
 expressive = ['progress']
 inputs = ['slider', 'switch']
-surfaces = ['status-icon', 'step-mark']
+navigation = ['separator']
+overlays = ['alert']
+surfaces = [
+  'badge',
+  'card',
+  'empty-state',
+  'kbd',
+  'skeleton',
+  'status-icon',
+  'step-mark',
+]
 
 # Windows that cascade like the menus of the system.
 menu = ['segmented', 'toggle-tile']

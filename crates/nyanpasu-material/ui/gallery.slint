@@ -1,9 +1,20 @@
 import { Theme } from "theme.slint";
-import { IconName } from "icon.slint";
-import { Accent, ButtonKind, ProgressSize, ProgressThickness, ProgressVariant, SliderSize, StatusKind, StepState } from "types.slint";
+import { IconName, Icons } from "icon.slint";
+import {
+    Accent, AlertTone, AlertVariant, BadgeShape, BadgeSize, BadgeVariant, ButtonKind, CardVariant, EmptyStateSize,
+    GroupPosition, ProgressSize, ProgressThickness, ProgressVariant, SkeletonVariant, SliderSize, StatusKind, StepState
+} from "types.slint";
+import { Alert } from "alert.slint";
+import { Badge, BadgeDot } from "badge.slint";
 import { Button, IconButton } from "button.slint";
+import { Card, CardContent, CardFooter, CardHeader } from "card.slint";
+import { EmptyState } from "empty-state.slint";
+import { GlassControlGroup } from "glass-surface.slint";
+import { Kbd } from "kbd.slint";
 import { CircularProgress, LinearProgress, Progress } from "progress.slint";
 import { Segmented } from "segmented.slint";
+import { Separator, VerticalSeparator } from "separator.slint";
+import { Skeleton } from "skeleton.slint";
 import { Slider } from "slider.slint";
 import { StatusShape } from "status-icon.slint";
 import { StepMark } from "step-mark.slint";
@@ -14,87 +25,146 @@ import { ToggleTile } from "toggle-tile.slint";
 export component Gallery inherits Window {
     title: "nyanpasu-material gallery";
     preferred-width: 560px;
-    preferred-height: 530px;
+    preferred-height: 800px;
     background: Theme.colors.surface-container-high;
     default-font-family: Theme.font-family;
 
-    VerticalLayout {
-        padding: 24px;
-        spacing: 20px;
-        alignment: start;
+    Flickable {
+        // The wheel scrolls it. A drag would also hold every press back.
+        interactive: false;
+        viewport-width: self.width;
+        viewport-height: page.preferred-height;
 
-        HorizontalLayout {
-            spacing: 8px;
+        page := VerticalLayout {
+            padding: 24px;
+            spacing: 20px;
             alignment: start;
-            Button { text: "Filled"; }
-            Button { text: "Tonal"; kind: ButtonKind.tonal; icon: IconName.content-copy; }
-            Button { text: "Text"; kind: ButtonKind.text; }
-            Button { text: "Danger"; kind: ButtonKind.danger; }
-            Button { text: "Disabled"; enabled: false; }
-        }
 
-        HorizontalLayout {
-            spacing: 8px;
-            ToggleTile { text: "System proxy"; icon: IconName.network-ping; checked: true; horizontal-stretch: 1; }
-            ToggleTile { text: "TUN mode"; detail: "系统代理 · 日本語"; icon: IconName.settings-ethernet; checked: true; accent: Accent.tertiary; horizontal-stretch: 1; }
-            ToggleTile { text: "Off"; icon: IconName.shield; focused: true; horizontal-stretch: 1; }
-        }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Button { text: "Filled"; }
+                Button { text: "Tonal"; kind: ButtonKind.tonal; icon: IconName.content-copy; }
+                Button { text: "Text"; kind: ButtonKind.text; }
+                Button { text: "Danger"; kind: ButtonKind.danger; }
+                Button { text: "Disabled"; enabled: false; }
+            }
 
-        Segmented { options: ["规则", "全局", "直连"]; selected: 0; }
+            HorizontalLayout {
+                spacing: 8px;
+                ToggleTile { text: "System proxy"; icon: IconName.network-ping; checked: true; horizontal-stretch: 1; }
+                ToggleTile { text: "TUN mode"; detail: "系统代理 · 日本語"; icon: IconName.settings-ethernet; checked: true; accent: Accent.tertiary; horizontal-stretch: 1; }
+                ToggleTile { text: "Off"; icon: IconName.shield; focused: true; horizontal-stretch: 1; }
+            }
 
-        HorizontalLayout {
-            spacing: 12px;
-            alignment: start;
-            StatusShape { kind: StatusKind.info; icon: IconName.drive-file-move; }
-            StatusShape { kind: StatusKind.warning; icon: IconName.warning; }
-            StatusShape { kind: StatusKind.error; icon: IconName.bug-report; }
-            VerticalLayout {
-                alignment: center;
-                HorizontalLayout {
-                    spacing: 12px;
-                    StepMark { state: StepState.done; }
-                    StepMark { state: StepState.running; }
-                    StepMark { state: StepState.waiting; }
-                    StepMark { state: StepState.failed; }
+            Segmented { options: ["规则", "全局", "直连"]; selected: 0; }
+
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: start;
+                StatusShape { kind: StatusKind.info; icon: IconName.drive-file-move; }
+                StatusShape { kind: StatusKind.warning; icon: IconName.warning; }
+                StatusShape { kind: StatusKind.error; icon: IconName.bug-report; }
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        spacing: 12px;
+                        StepMark { state: StepState.done; }
+                        StepMark { state: StepState.running; }
+                        StepMark { state: StepState.waiting; }
+                        StepMark { state: StepState.failed; }
+                        IconButton { label: "Close"; icon: IconName.close; }
+                    }
+                }
+            }
+
+            Progress { value: 0.6; label: "Progress"; }
+
+            HorizontalLayout {
+                spacing: 16px;
+                CircularProgress { value: 0.6; label: "Ring"; Text { text: "60"; color: Theme.colors.on-surface; font-size: 12px; } }
+                CircularProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
+                CircularProgress { value: 0.7; label: "Wavy"; variant: ProgressVariant.wavy; thickness: ProgressThickness.thick; }
+                VerticalLayout {
+                    alignment: space-between;
+                    LinearProgress { value: 0.4; label: "Small"; }
+                    LinearProgress { value: 0.6; label: "Wavy"; size: ProgressSize.medium; variant: ProgressVariant.wavy; }
+                    LinearProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                SwitchItem { text: "TUN 模式 · ネットワーク"; checked: true; loading: true; horizontal-stretch: 1; }
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Switch { label: "Off"; surface: root.background; }
+                        Switch { label: "Disabled"; checked: true; enabled: false; surface: root.background; }
+                        Switch { label: "Disabled and off"; enabled: false; surface: root.background; }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 16px;
+                Slider { label: "Medium"; value: 40; surface: root.background; }
+                Slider { label: "Small"; size: SliderSize.small; value: 70; surface: root.background; }
+                Slider { label: "Disabled"; value: 30; enabled: false; surface: root.background; }
+            }
+
+            Separator { }
+
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Badge { text: "Beta"; }
+                Badge { text: "推荐"; icon: Icons.check; variant: BadgeVariant.primary; }
+                Badge { text: "Small"; size: BadgeSize.small; shape: BadgeShape.rounded; variant: BadgeVariant.tertiary; }
+                Badge { text: "Outline"; variant: BadgeVariant.outline; }
+                Badge { text: "12"; size: BadgeSize.count; variant: BadgeVariant.error; label: "12 updates"; }
+                BadgeDot { }
+                VerticalSeparator { height: 24px; }
+                Kbd { text: "Ctrl"; }
+                Kbd { text: "C"; }
+                GlassControlGroup {
                     IconButton { label: "Close"; icon: IconName.close; }
+                    IconButton { label: "Copy"; icon: IconName.content-copy; }
                 }
             }
-        }
 
-        Progress { value: 0.6; label: "Progress"; }
-
-        HorizontalLayout {
-            spacing: 16px;
-            CircularProgress { value: 0.6; label: "Ring"; Text { text: "60"; color: Theme.colors.on-surface; font-size: 12px; } }
-            CircularProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
-            CircularProgress { value: 0.7; label: "Wavy"; variant: ProgressVariant.wavy; thickness: ProgressThickness.thick; }
-            VerticalLayout {
-                alignment: space-between;
-                LinearProgress { value: 0.4; label: "Small"; }
-                LinearProgress { value: 0.6; label: "Wavy"; size: ProgressSize.medium; variant: ProgressVariant.wavy; }
-                LinearProgress { indeterminate: true; label: "Running"; size: ProgressSize.medium; }
+            Alert {
+                tone: AlertTone.warning;
+                icon: Icons.warning;
+                title: "端口已被占用";
+                description: "ポート 7890 は別のプログラムが使用しています。Another program listens on it.";
+                Button { text: "Change"; kind: ButtonKind.text; }
             }
-        }
 
-        HorizontalLayout {
-            spacing: 12px;
-            SwitchItem { text: "TUN 模式 · ネットワーク"; checked: true; loading: true; horizontal-stretch: 1; }
-            VerticalLayout {
-                alignment: center;
-                HorizontalLayout {
-                    spacing: 8px;
-                    Switch { label: "Off"; surface: root.background; }
-                    Switch { label: "Disabled"; checked: true; enabled: false; surface: root.background; }
-                    Switch { label: "Disabled and off"; enabled: false; surface: root.background; }
+            Alert { tone: AlertTone.error; variant: AlertVariant.outline; icon: Icons.bug-report; title: "The core stopped"; }
+
+            HorizontalLayout {
+                spacing: 12px;
+                Card {
+                    horizontal-stretch: 1;
+                    CardHeader { text: "Core"; divider: true; IconButton { label: "Settings"; icon: IconName.tune; } }
+                    CardContent {
+                        Skeleton { variant: SkeletonVariant.text; }
+                        Skeleton { variant: SkeletonVariant.circular; }
+                    }
+                    CardFooter { Button { text: "Cancel"; kind: ButtonKind.text; } Button { text: "Restart"; } }
+                }
+                Card {
+                    horizontal-stretch: 1;
+                    variant: CardVariant.outline;
+                    CardContent {
+                        position: GroupPosition.only;
+                        EmptyState { size: EmptyStateSize.compact; message: "没有连接"; description: "The core is not running."; Button { text: "Start"; kind: ButtonKind.tonal; } }
+                    }
                 }
             }
-        }
-
-        HorizontalLayout {
-            spacing: 16px;
-            Slider { label: "Medium"; value: 40; surface: root.background; }
-            Slider { label: "Small"; size: SliderSize.small; value: 70; surface: root.background; }
-            Slider { label: "Disabled"; value: 30; enabled: false; surface: root.background; }
         }
     }
 }

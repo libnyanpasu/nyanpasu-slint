@@ -10,10 +10,18 @@ together with the changes that bring it in line.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
+| `Alert` | `alert` | `alert` | yes |
+| `Badge`, `BadgeDot` | `badge` | `badge` | yes |
 | `Button`, `IconButton` | `button` | `button` | *not compared* |
+| `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
+| `EmptyState` | `empty-state` | `empty-state` | yes |
+| `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
+| `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `Progress` | `progress` | `progress` | no: `LinearProgress` replaces it |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
+| `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
+| `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
 | `StatusShape` | `status-icon` | none | *not compared* |
 | `StepMark` | `step-mark` | none | none to compare with |
@@ -22,6 +30,94 @@ together with the changes that bring it in line.
 
 `Theme`, `Motion`, `Shape`, `Icon`, `Icons`, `FocusRing`, `StateLayer` and `Ripple` are always
 there, for components of your own.
+
+Two differences are everywhere. The corners are arcs. The web's are superellipses, which Slint does
+not have. And the web sets a line height, which Slint does not have. One line of text takes the
+height it has on the web, but where a text wraps, its lines stand closer.
+
+## Card
+
+```slint
+import { Button, Card, CardContent, CardFooter, CardHeader, GroupPosition } from "@nyanpasu-material";
+
+Card {
+    CardHeader { text: "Core"; divider: true; }
+    CardContent { position: GroupPosition.last; Text { text: "Running"; } }
+    CardFooter { Button { text: "Restart"; } }
+}
+```
+
+The parts are optional and stand below each other. `CardContent` cannot see what is around it: say
+`only`, `first` or `last` where it has no header above or no footer below, for the wider margin at
+the edge. What is inside `CardHeader` comes after the text.
+
+`variant` is `basic`, `raised` or `outline`. The web hands the `divider` of the card on to its
+header and footer; here each of them has its own.
+
+The buttons of `CardFooter` stand in the order they are written, and the last one is at the end. The
+web reverses them.
+
+## Alert and EmptyState
+
+```slint
+import { Alert, AlertTone, Button, EmptyState, Icons } from "@nyanpasu-material";
+
+Alert {
+    tone: AlertTone.warning;
+    icon: Icons.warning;
+    title: "The port is taken";
+    description: "Another program listens on 7890.";
+    Button { text: "Change"; }
+}
+EmptyState { message: "No connections"; description: "The core is not running."; }
+```
+
+What is inside an `Alert` stands at its end, and what is inside an `EmptyState` below its text. Both
+tell a screen reader when they appear; an `error` interrupts it.
+
+The web's `tone` of `EmptyState` is missing, because both of its values look the same.
+
+## Badge and Kbd
+
+```slint
+import { Badge, BadgeDot, BadgeSize, BadgeVariant, Kbd } from "@nyanpasu-material";
+
+Badge { text: "Beta"; variant: BadgeVariant.primary; }
+Badge { text: "12"; size: BadgeSize.count; variant: BadgeVariant.error; label: "12 updates"; }
+BadgeDot { label: "There is an update"; }
+Kbd { text: "Ctrl"; }
+```
+
+None of them gets narrower than its text. The web's size `dot` is `BadgeDot` here. Screen readers
+pass over a dot without a `label`.
+
+`Kbd` is in `Theme.mono-font-family`, the first of the web's list that the system has.
+
+## Skeleton and Separator
+
+```slint
+import { Separator, Skeleton, SkeletonVariant, VerticalSeparator } from "@nyanpasu-material";
+
+Skeleton { variant: SkeletonVariant.circular; height: 32px; }
+Skeleton { variant: SkeletonVariant.text; }
+Separator { }
+```
+
+Both fill the width of their parent, and `VerticalSeparator` its height. Only a circle is as wide as
+it is high. Without animations a `Skeleton` stands still.
+
+## FloatingSurface and GlassControlGroup
+
+```slint
+import { FloatingSurface, GlassControlGroup, IconButton, Icons, Shape } from "@nyanpasu-material";
+
+FloatingSurface { border-radius: Shape.large; Text { text: "Above the content"; } }
+GlassControlGroup { IconButton { label: "Close"; } }
+```
+
+They are for what floats inside an ordinary window: a transparent window of its own has no shadow,
+see [design.md](design.md). The renderers cannot blur what is behind, so `glass` is opaque, as the web
+shows it to those who ask for more contrast.
 
 ## Switch
 

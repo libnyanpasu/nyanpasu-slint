@@ -94,7 +94,7 @@ impl Stage {
     /// that repeats.
     pub fn loop_at(&self, millis: u64) {
         /// The periods 900, 1000, 1400, 2000, 2100 and 5332 ms all divide it.
-        const COMMON_PERIOD: u128 = 83_979_000;
+        const COMMON_PERIOD: u128 = 167_958_000;
         let past = self.clock.get().as_millis() / COMMON_PERIOD;
         let start =
             u64::try_from((past + 1) * COMMON_PERIOD).expect("the clock is far from its end");

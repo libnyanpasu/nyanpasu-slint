@@ -1,0 +1,104 @@
+import { LineHeight, Shape, Theme } from "theme.slint";
+import { CardVariant, GroupPosition } from "types.slint";
+
+// Holds what belongs together: a `CardHeader`, a `CardContent`, a `CardFooter`
+// or anything else, below each other.
+export component Card inherits Rectangle {
+    in property <CardVariant> variant;
+
+    border-radius: Shape.extra-large;
+    border-width: variant == CardVariant.outline ? 1px : 0px;
+    border-color: Theme.colors.outline-variant;
+    background: variant == CardVariant.basic ? Theme.colors.card
+        : variant == CardVariant.raised ? Theme.colors.surface-container-high
+        : Theme.colors.background;
+
+    Rectangle {
+        border-radius: root.border-radius;
+        clip: true;
+
+        VerticalLayout {
+            padding: root.border-width;
+
+            @children
+        }
+    }
+}
+
+// The title of a card. What is inside comes after the text.
+export component CardHeader inherits Rectangle {
+    in property <string> text;
+    // Draws a line below.
+    in property <bool> divider;
+
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding: 16px;
+            padding-bottom: 8px;
+
+            LineHeight { line: 28px; }
+
+            HorizontalLayout {
+                spacing: 16px;
+                cross-axis-alignment: center;
+
+                Text {
+                    text: root.text;
+                    color: Theme.colors.on-surface;
+                    font-size: 20px;
+                    wrap: word-wrap;
+                    horizontal-stretch: 1;
+                }
+
+                @children
+            }
+        }
+
+        if root.divider: Rectangle {
+            height: 1px;
+            background: Theme.colors.outline-variant;
+        }
+    }
+}
+
+// The body of a card, whose children stand below each other.
+export component CardContent inherits Rectangle {
+    // The first and the last thing in a card keep farther from its edge.
+    in property <GroupPosition> position: GroupPosition.middle;
+
+    VerticalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: root.position == GroupPosition.only || root.position == GroupPosition.first ? 16px : 8px;
+        padding-bottom: root.position == GroupPosition.only || root.position == GroupPosition.last ? 16px : 8px;
+        spacing: 16px;
+
+        @children
+    }
+}
+
+// The buttons of a card, at its end.
+export component CardFooter inherits Rectangle {
+    // Draws a line above.
+    in property <bool> divider;
+
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        if root.divider: Rectangle {
+            height: 1px;
+            background: Theme.colors.outline-variant;
+        }
+
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 8px;
+            alignment: end;
+            cross-axis-alignment: center;
+
+            @children
+        }
+    }
+}

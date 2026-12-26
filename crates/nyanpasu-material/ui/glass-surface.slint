@@ -1,0 +1,47 @@
+import { Shape, Theme } from "theme.slint";
+import { FloatingSurfaceVariant } from "types.slint";
+
+// What lies above the content of an ordinary window, and so has a shadow. Give
+// it a `border-radius`. Glass is what the web shows to those who asked for
+// less transparency: the renderers of the windows do not blur.
+export component FloatingSurface inherits Rectangle {
+    in property <FloatingSurfaceVariant> variant;
+    property <bool> glass: variant == FloatingSurfaceVariant.glass;
+    property <color> shade: Theme.colors.shadow.with-alpha(glass && Theme.is-dark ? 40% : 15%);
+
+    // The web's shadow has two layers.
+    Rectangle {
+        border-radius: root.border-radius;
+        background: face.background;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-blur: 6px;
+        drop-shadow-spread: -4px;
+        drop-shadow-color: root.shade;
+    }
+
+    face := Rectangle {
+        border-radius: root.border-radius;
+        border-width: 1px;
+        border-color: Theme.colors.outline-variant.with-alpha(root.glass ? 40% : 50%);
+        background: Theme.colors.surface-container-high;
+        drop-shadow-offset-y: 10px;
+        drop-shadow-blur: 15px;
+        drop-shadow-spread: -3px;
+        drop-shadow-color: root.shade;
+    }
+
+    @children
+}
+
+// A pill around controls that belong together, each 36px high.
+export component GlassControlGroup inherits FloatingSurface {
+    variant: FloatingSurfaceVariant.glass;
+    border-radius: self.height / 2;
+
+    HorizontalLayout {
+        padding: 5px;
+        spacing: 4px;
+
+        @children
+    }
+}

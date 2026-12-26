@@ -41,11 +41,12 @@ fn specimens() -> Vec<Value> {
 
 #[test]
 fn every_component_has_a_specimen() {
-    let shown = read("ui/specimens.slint");
+    let window = read("ui/specimens.slint");
+    let (shown, _) = window.split_once("// The rest is not on the web").unwrap();
     let components = components();
     assert!(components.iter().any(|name| name == "Switch"));
     for name in &components {
-        let compared = shown.contains(&format!(": {name} {{"));
+        let compared = shown.contains(&format!(" {name} {{"));
         let excused = NOT_COMPARED.contains(&name.as_str());
         assert!(compared != excused, "{name}: is it compared?");
     }

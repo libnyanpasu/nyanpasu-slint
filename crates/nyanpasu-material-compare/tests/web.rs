@@ -9,6 +9,8 @@ use std::{
     fs::{self, File},
     io::BufReader,
     path::Path,
+    sync::atomic::{AtomicUsize, Ordering},
+    thread,
 };
 
 use nyanpasu_material::AppearanceMode;
@@ -58,6 +60,10 @@ struct Specimen {
     /// For what would never come to rest.
     #[serde(default, rename = "reduced-motion")]
     reduced_motion: bool,
+    /// Takes the web as those see it who ask for more contrast: its glass is
+    /// opaque then, as it always is here.
+    #[serde(default, rename = "contrast")]
+    _contrast: bool,
     /// The moment of an animation that repeats, in milliseconds.
     time: Option<u64>,
     /// Where the pointer goes, if not to the middle.
@@ -510,86 +516,121 @@ impl Case<'_> {
     }
 }
 
+/// Compares every state of a specimen. Returns its part of the report and what
+/// is too far off.
+fn check(
+    specimen: &Specimen,
+    measurements: &BTreeMap<String, Measured>,
+    report_dir: &Path,
+) -> (String, Vec<String>) {
+    let mut report = String::new();
+    let sheet = Picture::read(&compare_file(&format!("reference/{}.png", specimen.id)));
+    let [width, height] = specimen.size.map(|length| (length * SCALE) as usize);
+    assert_eq!(
+        (sheet.width, sheet.height),
+        (width * specimen.states.len(), height * 2),
+        "{}: run `pnpm capture`",
+        specimen.id
+    );
+    let mut slint_sheet = Picture::filled(sheet.width, sheet.height, [0; 3]);
+    let mut difference_sheet = slint_sheet.clone();
+    let mut found = Vec::new();
+    for (row, (mode, mode_name)) in [
+        (AppearanceMode::Light, "light"),
+        (AppearanceMode::Dark, "dark"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for (column, state) in specimen.states.iter().enumerate() {
+            let (left, top) = (column * width, row * height);
+            let (slint, stage) = render(specimen, state, mode);
+            let measured = &measurements[state];
+            assert_eq!(
+                measured.parts.keys().collect::<Vec<_>>(),
+                specimen.parts.keys().collect::<Vec<_>>(),
+                "{}: run `pnpm capture`",
+                specimen.id
+            );
+            let case = Case {
+                specimen,
+                state,
+                mode: mode_name,
+                web: sheet.cut(left, top, width, height),
+                slint,
+                measured,
+            };
+            slint_sheet.paste(&case.slint, left, top);
+            difference_sheet.paste(&case.difference(), left, top);
+            for problem in case.problems(&stage) {
+                found.push(format!("{} {state} {mode_name}: {problem}", specimen.id));
+            }
+        }
+    }
+    write!(
+        report,
+        "<h2>{}</h2><p>{}</p><ul>",
+        specimen.id,
+        specimen.states.join(", ")
+    )
+    .unwrap();
+    for difference in &specimen.differences {
+        write!(report, "<p>Known: {}</p>", difference.reason).unwrap();
+    }
+    for problem in &found {
+        write!(report, "<li>{problem}</li>").unwrap();
+    }
+    report += "</ul>";
+    for (name, picture) in [
+        ("web", &sheet),
+        ("slint", &slint_sheet),
+        ("difference", &difference_sheet),
+    ] {
+        let file = format!("{}-{name}.png", specimen.id);
+        picture.write(&report_dir.join(&file));
+        write!(report, "<p>{name}</p><img src='{file}'>").unwrap();
+    }
+    (report, found)
+}
+
 #[test]
 fn the_components_look_like_the_web() {
     let specimens = read_json::<Vec<Specimen>>("specimens.json");
     let measurements = read_json::<Measurements>("reference/measurements.json").specimens;
     let report_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("compare");
     fs::create_dir_all(&report_dir).unwrap();
+
+    // Every thread has a Slint platform of its own.
+    let next = AtomicUsize::new(0);
+    let threads = thread::available_parallelism().map_or(1, usize::from);
+    let mut checked = thread::scope(|scope| {
+        let work = || {
+            let mut checked = Vec::new();
+            loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                let Some(specimen) = specimens.get(index) else {
+                    return checked;
+                };
+                let result = check(specimen, &measurements[&specimen.id], &report_dir);
+                checked.push((index, result));
+            }
+        };
+        let running = (0..threads).map(|_| scope.spawn(work)).collect::<Vec<_>>();
+        running
+            .into_iter()
+            .flat_map(|thread| thread.join().unwrap())
+            .collect::<Vec<_>>()
+    });
+    checked.sort_by_key(|(index, _)| *index);
+
     let mut report = String::from(
         "<!doctype html><meta charset=utf-8><title>nyanpasu-material</title>\
          <style>body{font:14px system-ui;background:#808080}img{max-width:100%;display:block}\
          li{color:#600}</style>",
     );
     let mut problems = Vec::new();
-
-    for specimen in &specimens {
-        let sheet = Picture::read(&compare_file(&format!("reference/{}.png", specimen.id)));
-        let [width, height] = specimen.size.map(|length| (length * SCALE) as usize);
-        assert_eq!(
-            (sheet.width, sheet.height),
-            (width * specimen.states.len(), height * 2),
-            "{}: run `pnpm capture`",
-            specimen.id
-        );
-        let mut slint_sheet = Picture::filled(sheet.width, sheet.height, [0; 3]);
-        let mut difference_sheet = slint_sheet.clone();
-        let mut found = Vec::new();
-        for (row, (mode, mode_name)) in [
-            (AppearanceMode::Light, "light"),
-            (AppearanceMode::Dark, "dark"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            for (column, state) in specimen.states.iter().enumerate() {
-                let (left, top) = (column * width, row * height);
-                let (slint, stage) = render(specimen, state, mode);
-                let measured = &measurements[&specimen.id][state];
-                assert_eq!(
-                    measured.parts.keys().collect::<Vec<_>>(),
-                    specimen.parts.keys().collect::<Vec<_>>(),
-                    "{}: run `pnpm capture`",
-                    specimen.id
-                );
-                let case = Case {
-                    specimen,
-                    state,
-                    mode: mode_name,
-                    web: sheet.cut(left, top, width, height),
-                    slint,
-                    measured,
-                };
-                slint_sheet.paste(&case.slint, left, top);
-                difference_sheet.paste(&case.difference(), left, top);
-                for problem in case.problems(&stage) {
-                    found.push(format!("{} {state} {mode_name}: {problem}", specimen.id));
-                }
-            }
-        }
-        write!(
-            report,
-            "<h2>{}</h2><p>{}</p><ul>",
-            specimen.id,
-            specimen.states.join(", ")
-        )
-        .unwrap();
-        for difference in &specimen.differences {
-            write!(report, "<p>Known: {}</p>", difference.reason).unwrap();
-        }
-        for problem in &found {
-            write!(report, "<li>{problem}</li>").unwrap();
-        }
-        report += "</ul>";
-        for (name, picture) in [
-            ("web", &sheet),
-            ("slint", &slint_sheet),
-            ("difference", &difference_sheet),
-        ] {
-            let file = format!("{}-{name}.png", specimen.id);
-            picture.write(&report_dir.join(&file));
-            write!(report, "<p>{name}</p><img src='{file}'>").unwrap();
-        }
+    for (_, (part, found)) in checked {
+        report += &part;
         problems.extend(found);
     }
 

@@ -1,4 +1,4 @@
-use slint::fontique_012::fontique::{Collection, FallbackKey, Script};
+use slint::fontique_012::fontique::{Collection, FallbackKey, GenericFamily, Script};
 
 #[cfg(feature = "inter")]
 mod inter {
@@ -52,6 +52,35 @@ pub fn font_family() -> &'static str {
     return inter::family();
     #[cfg(not(feature = "inter"))]
     ""
+}
+
+/// Families with letters of one width, in the order of the web.
+const MONO_FAMILIES: [&str; 9] = [
+    "Cascadia Mono",
+    "Fira Code",
+    "SF Mono",
+    "Menlo",
+    "Monaco",
+    "Consolas",
+    "Liberation Mono",
+    "Courier New",
+    "Sarasa Mono SC",
+];
+
+/// The family for `Theme.mono-font-family`: the first the system has. Slint
+/// takes one name, so a list as on the web would match nothing.
+#[doc(hidden)]
+#[must_use]
+pub fn mono_font_family() -> String {
+    let mut collection = slint::fontique_012::shared_collection();
+    let named = MONO_FAMILIES
+        .iter()
+        .find_map(|name| collection.family_id(name));
+    let family = named.or_else(|| collection.generic_families(GenericFamily::Monospace).next());
+    family
+        .and_then(|family| collection.family_name(family))
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// UI families for one form of the Han script and what is written with it.
