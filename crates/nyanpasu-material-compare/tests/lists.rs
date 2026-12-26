@@ -6,15 +6,7 @@ use nyanpasu_material_compare::compare_file;
 use serde_json::Value;
 
 /// These are older than the comparison. Take them out as they get specimens.
-const NOT_COMPARED: [&str; 7] = [
-    "Button",
-    "IconButton",
-    "Progress",
-    "Segmented",
-    "StatusShape",
-    "StepMark",
-    "ToggleTile",
-];
+const NOT_COMPARED: [&str; 4] = ["Segmented", "StatusIcon", "StepMark", "ToggleTile"];
 
 fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

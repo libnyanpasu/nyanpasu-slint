@@ -1,6 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Icon, IconName } from "icon.slint";
+import { IconName, Icons, NamedIcons } from "icon.slint";
 import { Accent } from "types.slint";
 import { Segmented } from "segmented.slint";
 import { StateLayer } from "state-layer.slint";
@@ -82,7 +82,7 @@ component MenuRowItem inherits Rectangle {
             horizontal-stretch: 1;
             text: cell.label;
             detail: cell.detail;
-            icon: cell.icon;
+            icon: NamedIcons.of(cell.icon);
             checked: cell.checked;
             enabled: cell.enabled;
             accent: cell.accent;
@@ -142,9 +142,11 @@ component MenuRowItem inherits Rectangle {
             // Choices keep a column for the check mark.
             if entry.kind == MenuRowKind.choice || entry.icon != IconName.none: VerticalLayout {
                 alignment: center;
-                Icon {
-                    name: entry.kind == MenuRowKind.choice ? (entry.checked ? IconName.check : IconName.none) : entry.icon;
-                    color: entry.checked ? Theme.colors.primary : Theme.colors.on-surface-variant;
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    source: NamedIcons.of(entry.kind == MenuRowKind.choice ? (entry.checked ? IconName.check : IconName.none) : entry.icon);
+                    colorize: entry.checked ? Theme.colors.primary : Theme.colors.on-surface-variant;
                 }
             }
 
@@ -173,28 +175,31 @@ component MenuRowItem inherits Rectangle {
 
             if entry.value-icon != IconName.none: VerticalLayout {
                 alignment: center;
-                Icon {
-                    name: entry.value-icon;
+                Image {
                     width: 16px;
-                    color: root.value-color;
+                    height: 16px;
+                    source: NamedIcons.of(entry.value-icon);
+                    colorize: root.value-color;
                 }
             }
 
             if entry.kind == MenuRowKind.toggle && entry.checked: VerticalLayout {
                 alignment: center;
-                Icon {
-                    name: IconName.check;
+                Image {
                     width: 18px;
-                    color: Theme.colors.primary;
+                    height: 18px;
+                    source: Icons.check;
+                    colorize: Theme.colors.primary;
                 }
             }
 
             if entry.kind == MenuRowKind.submenu: VerticalLayout {
                 alignment: center;
-                Icon {
-                    name: IconName.chevron-right;
+                Image {
                     width: 18px;
-                    color: Theme.colors.on-surface-variant;
+                    height: 18px;
+                    source: Icons.chevron-right;
+                    colorize: Theme.colors.on-surface-variant;
                 }
             }
         }

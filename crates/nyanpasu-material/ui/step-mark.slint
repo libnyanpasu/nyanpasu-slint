@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { StepState } from "types.slint";
-import { Icon, IconName } from "icon.slint";
+import { Icons } from "icon.slint";
 
 // The state of one step of a task.
 export component StepMark inherits Rectangle {
@@ -13,10 +13,11 @@ export component StepMark inherits Rectangle {
         : state == StepState.running ? Theme.colors.primary-container
         : Theme.colors.surface-container-highest;
 
-    if root.state == StepState.done || root.state == StepState.failed: Icon {
+    if root.state == StepState.done || root.state == StepState.failed: Image {
         width: 16px;
-        name: root.state == StepState.done ? IconName.check : IconName.close;
-        color: root.state == StepState.done ? Theme.colors.on-primary : Theme.colors.on-error;
+        height: 16px;
+        source: root.state == StepState.done ? Icons.check : Icons.close;
+        colorize: root.state == StepState.done ? Theme.colors.on-primary : Theme.colors.on-error;
     }
 
     if root.state == StepState.running || root.state == StepState.waiting: Rectangle {

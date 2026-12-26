@@ -1,53 +1,6 @@
 import { Keyframes, Motion, Shape, Theme } from "theme.slint";
 import { ProgressSize, ProgressThickness, ProgressVariant } from "types.slint";
 
-// The bar from before there was `LinearProgress`, which replaces it.
-export component Progress {
-    // From 0 to 1.
-    in property <float> value;
-    in property <string> label;
-    // Whether how much is left is unknown; `value` is ignored then.
-    in property <bool> indeterminate;
-    property <float> shown: indeterminate ? 0.3 : clamp(value, 0, 1);
-    property <length> gap: shown > 0 && shown < 1 ? 4px : 0px;
-    property <float> phase: indeterminate ? Keyframes.loop(1.6s, 0ms) : 0;
-    height: 6px;
-    horizontal-stretch: 1;
-    vertical-stretch: 0;
-
-    accessible-role: progress-indicator;
-    accessible-label: root.label;
-    accessible-value: root.indeterminate ? "" : Math.round(root.shown * 100) + "%";
-    animate shown { duration: Motion.medium; easing: Motion.emphasized; }
-
-    if root.indeterminate: Rectangle {
-        border-radius: self.height / 2;
-        background: Theme.colors.secondary-container;
-        clip: true;
-
-        Rectangle {
-            x: parent.width * (root.phase * (1 + root.shown) - root.shown);
-            width: parent.width * root.shown;
-            border-radius: self.height / 2;
-            background: Theme.colors.primary;
-        }
-    }
-
-    active := Rectangle {
-        x: 0px;
-        width: root.indeterminate ? 0px : parent.width * root.shown;
-        border-radius: self.height / 2;
-        background: Theme.colors.primary;
-    }
-
-    if !root.indeterminate: Rectangle {
-        x: active.width + root.gap;
-        width: max(0px, parent.width - self.x);
-        border-radius: self.height / 2;
-        background: Theme.colors.secondary-container;
-    }
-}
-
 // Part of a circle, in turns from the top. Its units are hundredths of the size.
 component Arc {
     in property <float> start;

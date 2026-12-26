@@ -17,6 +17,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
+  Button,
   Card,
   CardContent,
   CardFooter,
@@ -88,10 +89,13 @@ const Plate: FC<{ children: ReactNode }> = ({ children }) => (
 )
 
 /** Badges side by side, each where the width of the others does not move it. */
-const Badges: FC<{ children: ReactNode }> = ({ children }) => (
+const Badges: FC<{ columns?: string; children: ReactNode }> = ({
+  columns = 'auto-cols-[80px]',
+  children,
+}) => (
   <div
     id="plate"
-    className="bg-surface-container-lowest dark:bg-surface-container grid h-full w-full auto-cols-[80px] grid-flow-col items-center justify-items-start p-2"
+    className={`bg-surface-container-lowest dark:bg-surface-container grid h-full w-full grid-flow-col items-center justify-items-start p-2 ${columns}`}
   >
     {children}
   </div>
@@ -394,5 +398,148 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         ))}
       </ItemGroup>
     </ItemSection>
+  ),
+  'button-flat': (props) => (
+    <Button variant="flat" {...props}>
+      Save
+    </Button>
+  ),
+  'button-tonal': (props) => (
+    <Button variant="tonal" {...props}>
+      Save
+    </Button>
+  ),
+  'button-fab': (props) => (
+    <Button variant="fab" {...props}>
+      Save
+    </Button>
+  ),
+  'button-raised': (props) => (
+    <Button variant="raised" {...props}>
+      Save
+    </Button>
+  ),
+  'button-stroked': (props) => (
+    <Button variant="stroked" {...props}>
+      Save
+    </Button>
+  ),
+  'button-basic': (props) => (
+    <Button variant="basic" {...props}>
+      Save
+    </Button>
+  ),
+  'button-glass': (props) => (
+    <Button variant="glass" {...props}>
+      Save
+    </Button>
+  ),
+  'button-icon': () => (
+    <Button variant="tonal">
+      <CheckRounded className="size-4" />
+      Save
+    </Button>
+  ),
+  'button-extra-small': () => (
+    <Button variant="tonal" size="xs">
+      Save
+    </Button>
+  ),
+  'button-medium': () => (
+    <Button variant="tonal" size="md">
+      Core
+    </Button>
+  ),
+  'button-large': () => (
+    <Button variant="tonal" size="lg">
+      Save
+    </Button>
+  ),
+  'button-extra-large': () => (
+    <Button variant="tonal" size="xl">
+      Filter
+    </Button>
+  ),
+  'button-square': () => (
+    <Button variant="tonal" shape="square">
+      Save
+    </Button>
+  ),
+  'button-checked': () => (
+    <Button variant="tonal" size="md" selected>
+      Core
+    </Button>
+  ),
+  'button-pressed': () => <Button variant="tonal">Save</Button>,
+  'button-loading': () => (
+    <Button variant="tonal" loading>
+      Save
+    </Button>
+  ),
+  // The classes of `AlertDialogAction`, which needs a dialog around it.
+  'button-destructive': () => (
+    <Badges columns="auto-cols-[96px]">
+      <Button variant="flat" className="bg-error text-on-error">
+        Save
+      </Button>
+      <Button
+        variant="tonal"
+        className="bg-error-container text-on-error-container"
+      >
+        Save
+      </Button>
+      <Button variant="stroked" className="border-error text-error">
+        Save
+      </Button>
+      <Button variant="basic" className="text-error">
+        Save
+      </Button>
+    </Badges>
+  ),
+  // The size and color that most of them have, among them those in a
+  // `GlassControlGroup`.
+  'icon-button': ({ disabled }) => (
+    <Button
+      icon
+      className={`size-9 ${disabled ? '' : 'text-on-surface-variant'}`}
+      disabled={disabled}
+    >
+      <CheckRounded className="size-5" />
+    </Button>
+  ),
+  'icon-button-sizes': () => (
+    <Plate>
+      <div className="flex items-center gap-2">
+        <Button icon variant="tonal" size="xs">
+          <CheckRounded className="size-4" />
+        </Button>
+        <Button icon variant="tonal">
+          <CheckRounded className="size-5" />
+        </Button>
+        <Button icon variant="fab">
+          <CheckRounded className="size-6" />
+        </Button>
+        <Button icon variant="tonal" size="md">
+          <CheckRounded className="size-6" />
+        </Button>
+        <Button icon variant="tonal" size="lg">
+          <CheckRounded className="size-8" />
+        </Button>
+        <Button icon variant="tonal" size="xl">
+          <CheckRounded className="size-10" />
+        </Button>
+      </div>
+    </Plate>
+  ),
+  'button-compact': () => (
+    <GlassControlGroup>
+      <Button variant="glass">
+        <CheckRounded className="size-4" />
+        Save
+      </Button>
+      <Button variant="glass" icon className="text-on-surface-variant size-9">
+        <CheckRounded className="size-5" />
+      </Button>
+    </GlassControlGroup>
   ),
 }

@@ -30,5 +30,7 @@ export component StateLayer inherits Rectangle {
         tint: root.tint;
         corner-radius: root.border-radius;
         held: root.pressed;
+        // This layer already shows the press.
+        still-opacity: 0;
     }
 }

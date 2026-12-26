@@ -1,5 +1,8 @@
-// Material Symbols (Rounded), tinted with `color`. The SVG is rasterized at
-// the window's physical size, so it stays sharp at any scale factor.
+// Material Symbols (Rounded). An SVG is rasterized at the window's physical
+// size, so it stays sharp at any scale factor.
+
+// How Rust names an icon in the rows of a menu and in a toast. Everything else
+// takes an image.
 export enum IconName {
     none,
     alt-route,
@@ -29,14 +32,10 @@ export enum IconName {
     warning,
 }
 
-export component Icon inherits Image {
-    in property <IconName> name;
-    in property <color> color;
-    width: 20px;
-    height: self.width;
-    visible: name != IconName.none;
-    colorize: color;
-    source: name == IconName.alt-route ? @image-url("../assets/icons/alt-route.svg")
+// `IconName` as an image. A window that uses it embeds every icon.
+export global NamedIcons {
+    public pure function of(name: IconName) -> image {
+        name == IconName.alt-route ? @image-url("../assets/icons/alt-route.svg")
         : name == IconName.bolt ? @image-url("../assets/icons/bolt.svg")
         : name == IconName.bug-report ? @image-url("../assets/icons/bug-report.svg")
         : name == IconName.check ? @image-url("../assets/icons/check.svg")
@@ -61,11 +60,11 @@ export component Icon inherits Image {
         : name == IconName.terminal ? @image-url("../assets/icons/terminal.svg")
         : name == IconName.tune ? @image-url("../assets/icons/tune.svg")
         : name == IconName.warning ? @image-url("../assets/icons/warning.svg")
-        : @image-url("");
+        : @image-url("")
+    }
 }
 
-// The same icons as images, for components that take any image. A window only
-// embeds the ones it names, while an `Icon` embeds them all.
+// The icons as images. A window only embeds the ones it names.
 export global Icons {
     out property <image> alt-route: @image-url("../assets/icons/alt-route.svg");
     out property <image> bolt: @image-url("../assets/icons/bolt.svg");
