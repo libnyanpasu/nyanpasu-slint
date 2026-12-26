@@ -439,7 +439,10 @@ impl Inner {
                 index > 0
                     && active.presence.get().is_active()
                     && !Rc::ptr_eq(&active.page.borrow(), &page)
-                    && active.place.get().is_some_and(|(prev, _)| prev != view.rect)
+                    && active
+                        .place
+                        .get()
+                        .is_some_and(|(prev, _)| prev != view.rect)
             };
             if should_swap {
                 let needs_standby = self.windows.borrow()[index].standby.is_none();

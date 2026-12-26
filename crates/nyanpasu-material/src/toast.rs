@@ -326,7 +326,10 @@ mod tests {
             "toast starts hidden before reveal tick"
         );
         settle_enter(clock);
-        assert!(toast.window().get_revealed(), "toast reveals after enter tick");
+        assert!(
+            toast.window().get_revealed(),
+            "toast reveals after enter tick"
+        );
         let short = shot("toast");
         clock.set(clock.get() + TOAST_DURATION / 2);
         slint::platform::update_timers_and_animations();

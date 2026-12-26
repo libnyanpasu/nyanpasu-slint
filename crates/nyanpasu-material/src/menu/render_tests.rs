@@ -214,7 +214,10 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str, clock: &Cell<Duration>
     roomy.width = 604;
     let (_, whole) = draw(roomy);
     for (index, (fitted, whole)) in fitted.iter().zip(&whole).enumerate() {
-        assert!(*whole > 100, "label {index} is drawn (fitted={fitted}, whole={whole})");
+        assert!(
+            *whole > 100,
+            "label {index} is drawn (fitted={fitted}, whole={whole})"
+        );
         // The glyphs land on other fractions of a pixel.
         assert!(
             fitted.abs_diff(*whole) * 20 <= *whole,
