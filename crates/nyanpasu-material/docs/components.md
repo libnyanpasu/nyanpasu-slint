@@ -6,7 +6,9 @@ interface. The web's side is `frontend/ui/src` of
 [design.md](design.md) says how to use them together.
 
 A component marked *not compared* is older than the comparison with the web, and gets its specimens
-together with the changes that bring it in line.
+together with the changes that bring it in line. Whenever a component is added or changed (including
+new variants, states or icons), update its specimen in both
+[`nyanpasu-gallery`](../../nyanpasu-gallery/README.md) and `ui/gallery.slint` in the same change.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |

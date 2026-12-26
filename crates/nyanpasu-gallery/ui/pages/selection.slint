@@ -1,19 +1,207 @@
-import { Accent, Icons, Segmented, ToggleTile } from "@nyanpasu-material";
-import { Grid, Page, Specimen } from "../parts.slint";
+import {
+    Accent, AssistChip, Badge, BadgeVariant, Button, ButtonKind, ButtonSize, Checkbox, ChipGroup,
+    ChipVariant, FilterChip, GlassControlGroup, Icons, InputChip, RadioCard, RadioGroup,
+    Segmented, SegmentedButton, SegmentedButtonSize, SegmentedButtonVariant, SuggestionChip,
+    Switch, SwitchItem, Theme, ToggleTile
+} from "@nyanpasu-material";
+import { Grid, Label, Page, Specimen } from "../parts.slint";
 
 export component SelectionPage inherits Page {
     title: "Selection";
-    summary: "Controls that keep a choice.";
+    summary: "Controls that toggle a setting or keep a choice.";
     property <length> tile-width: Grid.tile-width(root.specimen-width, 180px, 8px);
+    property <bool> auto-start: true;
+    property <bool> switch-loading;
+    property <bool> check-silent: true;
+    property <bool> check-telemetry;
+    property <int> radio-mode: 0;
+    property <int> radio-card-mode: 1;
+    property <int> custom-card: 0;
+    property <int> seg-filled: 0;
+    property <int> seg-tabs: 0;
+    property <int> seg-glass: 1;
     property <int> language;
     property <int> routing;
     property <bool> system-proxy: true;
     property <bool> tun: true;
     property <bool> firewall;
+    property <bool> filter-running: true;
+    property <bool> filter-udp;
+    property <bool> domain-kept: true;
+    property <string> chip-status: "Click or remove a chip.";
+
+    Specimen {
+        title: "Switch and SwitchItem";
+        note: "Switch is the control alone; SwitchItem is a row with a title and optional details below.";
+        code: "SwitchItem { text: \"Start with the system\"; checked <=> root.auto-start; }";
+
+        SwitchItem {
+            text: "Start with the system · 开机自启";
+            checked <=> root.auto-start;
+            loading: root.switch-loading;
+            Label { text: "Launch Clash Nyanpasu automatically when signing in."; }
+        }
+
+        FlexboxLayout {
+            spacing: 12px;
+            Switch { label: "Loading toggle"; checked <=> root.switch-loading; surface: Theme.colors.card; }
+            Label { text: "Toggle loading ring above"; }
+            Switch { label: "Disabled on"; checked: true; enabled: false; surface: Theme.colors.card; }
+            Switch { label: "Disabled off"; enabled: false; surface: Theme.colors.card; }
+        }
+    }
+
+    Specimen {
+        title: "Checkbox";
+        note: "Space toggles it. Without text, pass label for screen readers.";
+        code: "Checkbox { text: \"Do not ask again\"; checked <=> root.silent; }";
+
+        FlexboxLayout {
+            spacing: 20px;
+            Checkbox { text: "Do not ask again"; checked <=> root.check-silent; surface: Theme.colors.card; }
+            Checkbox { text: "复选框 · チェックボックス"; checked <=> root.check-telemetry; surface: Theme.colors.card; }
+            Checkbox { text: "Disabled on"; checked: true; enabled: false; surface: Theme.colors.card; }
+            Checkbox { text: "Disabled off"; enabled: false; surface: Theme.colors.card; }
+        }
+    }
+
+    Specimen {
+        title: "RadioGroup and RadioCard";
+        note: "Arrow keys pick the next enabled option. Use cards: true or standalone RadioCard for richer choices.";
+        code: "RadioGroup {\n    label: \"Mode\";\n    cards: true;\n    options: [{ text: \"Rule\", description: \"Decides by rules.\", icon: Icons.tune }];\n    selected <=> root.mode;\n}";
+
+        RadioGroup {
+            label: "Routing mode";
+            horizontal: true;
+            options: [{ text: "Rule" }, { text: "全局" }, { text: "Direct", disabled: true }];
+            selected <=> root.radio-mode;
+            surface: Theme.colors.card;
+        }
+
+        RadioGroup {
+            label: "Proxy cards";
+            cards: true;
+            options: [
+                { text: "TUN 模式", description: "Takes the traffic of every program.", icon: Icons.settings-ethernet },
+                { text: "System proxy", description: "For programs that ask the system.", icon: Icons.network-ping },
+            ];
+            selected <=> root.radio-card-mode;
+            surface: Theme.colors.card;
+        }
+
+        FlexboxLayout {
+            spacing: 8px;
+            RadioCard {
+                width: Grid.tile-width(root.specimen-width, 220px, 8px);
+                title: "Standalone RadioCard";
+                description: "Accepts custom trailing children.";
+                icon: Icons.bolt;
+                checked: root.custom-card == 0;
+                surface: Theme.colors.card;
+                clicked => { root.custom-card = 0; }
+                Badge { text: "Fast"; variant: BadgeVariant.primary; }
+            }
+            RadioCard {
+                width: Grid.tile-width(root.specimen-width, 220px, 8px);
+                title: "Fallback core";
+                description: "Disabled card state.";
+                icon: Icons.shield;
+                checked: root.custom-card == 1;
+                enabled: false;
+                surface: Theme.colors.card;
+                clicked => { root.custom-card = 1; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "SegmentedButton";
+        note: "Filled with check indicator, sliding tabs pill, or glass inside a GlassControlGroup.";
+        code: "SegmentedButton {\n    variant: SegmentedButtonVariant.tabs;\n    options: [{ text: \"Proxies\" }, { text: \"Rules\" }];\n    selected <=> root.page;\n}";
+
+        SegmentedButton {
+            options: [{ text: "代理" }, { text: "Rules" }, { text: "Logs" }];
+            selected <=> root.seg-filled;
+            surface: Theme.colors.card;
+        }
+
+        FlexboxLayout {
+            spacing: 12px;
+            SegmentedButton {
+                variant: SegmentedButtonVariant.tabs;
+                options: [{ text: "Proxies" }, { text: "Rules" }];
+                selected <=> root.seg-tabs;
+                surface: Theme.colors.card;
+            }
+            GlassControlGroup {
+                SegmentedButton {
+                    variant: SegmentedButtonVariant.glass;
+                    size: SegmentedButtonSize.small;
+                    options: [{ text: "Day" }, { text: "Week" }, { text: "Month" }];
+                    selected <=> root.seg-glass;
+                }
+            }
+            SegmentedButton {
+                options: [{ text: "Locked" }, { text: "Off" }];
+                selected: 0;
+                enabled: false;
+                surface: Theme.colors.card;
+            }
+        }
+    }
+
+    Specimen {
+        title: "Chips";
+        note: "FilterChip narrows a list, AssistChip triggers a helper, SuggestionChip offers a query, and InputChip represents an entered tag.";
+        code: "ChipGroup {\n    label: \"Filters\";\n    FilterChip { text: \"Running\"; checked <=> root.only-running; }\n    InputChip { text: \"example.com\"; clickable: false; removable: true; removed => { … } }\n}";
+
+        ChipGroup {
+            label: "Chips";
+            FilterChip { text: "Running"; checked <=> root.filter-running; surface: Theme.colors.card; }
+            FilterChip { text: "UDP"; variant: ChipVariant.elevated; checked <=> root.filter-udp; surface: Theme.colors.card; }
+            AssistChip {
+                text: "Ping all";
+                icon: Icons.network-ping;
+                variant: ChipVariant.elevated;
+                surface: Theme.colors.card;
+                clicked => { root.chip-status = "Triggered AssistChip: Ping all"; }
+            }
+            SuggestionChip {
+                text: "日本語";
+                surface: Theme.colors.card;
+                clicked => { root.chip-status = "Picked SuggestionChip: 日本語"; }
+            }
+            if root.domain-kept: InputChip {
+                text: "example.com";
+                clickable: false;
+                removable: true;
+                surface: Theme.colors.card;
+                removed => {
+                    root.domain-kept = false;
+                    root.chip-status = "Removed example.com";
+                }
+            }
+            InputChip { text: "Disabled"; enabled: false; surface: Theme.colors.card; }
+        }
+
+        FlexboxLayout {
+            spacing: 8px;
+            Label { text: root.chip-status; }
+            if !root.domain-kept: Button {
+                text: "Restore tag";
+                kind: ButtonKind.basic;
+                size: ButtonSize.extra-small;
+                clicked => {
+                    root.domain-kept = true;
+                    root.chip-status = "Restored example.com";
+                }
+            }
+        }
+    }
 
     Specimen {
         title: "Segmented";
-        note: "A few choices on a shared track. With takes-focus, the left and right keys pick.";
+        note: "A few choices on a shared track, used in compact tray menus. With takes-focus, the left and right keys pick.";
         code: "Segmented { options: [\"规则\", \"全局\", \"直连\"]; selected: root.routing; takes-focus: true; picked(index) => { root.routing = index; } }";
 
         Segmented {
@@ -65,15 +253,14 @@ export component SelectionPage inherits Page {
                 checked: root.firewall;
                 toggled => { root.firewall = !root.firewall; }
             }
-        }
-    }
 
-    Specimen {
-        title: "ToggleTile, disabled";
-        FlexboxLayout {
-            spacing: 8px;
-            ToggleTile { width: root.tile-width; text: "On"; icon: Icons.bolt; checked: true; enabled: false; }
-            ToggleTile { width: root.tile-width; text: "Off"; icon: Icons.bolt; enabled: false; }
+            ToggleTile {
+                width: root.tile-width;
+                text: "Disabled";
+                icon: Icons.bolt;
+                checked: true;
+                enabled: false;
+            }
         }
     }
 }

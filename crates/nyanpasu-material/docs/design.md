@@ -160,8 +160,9 @@ Use `released` of a slider to save its value and `changed` to preview it.
 ## Components first
 
 [Look for a component][build-ui-from-project-components] before drawing something. Text fields are
-`outlined` unless their surroundings are not. If a component is missing, add it to the library with
-its specimen.
+`outlined` unless their surroundings are not. Whenever a component is added or changed (including
+new variants, states, icons or tokens), update its specimen in both `crates/nyanpasu-gallery`
+(`ui/pages/`) and `crates/nyanpasu-material/ui/gallery.slint` in the same change.
 
 [adaptive-width-tiers]: https://github.com/libnyanpasu/clash-nyanpasu/blob/369cd74b98850dad8f1ecb1008a6188625574319/docs/development/design-language.md#adaptive-width-tiers
 [android-17-frosted-translucency]: https://github.com/libnyanpasu/clash-nyanpasu/blob/369cd74b98850dad8f1ecb1008a6188625574319/docs/development/design-language.md#android-17-frosted-translucency

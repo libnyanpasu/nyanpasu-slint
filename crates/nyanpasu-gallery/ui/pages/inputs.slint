@@ -1,0 +1,177 @@
+import {
+    Button, ButtonKind, ButtonSize, Field, FieldControl, Icons, Input, InputVariant,
+    Label as FieldLabel, NumberStepper, NumericInput, PasswordInput, SearchField, Shape, Slider,
+    SliderSize, StepperVariant, Switch, TextLine, Textarea, Theme
+} from "@nyanpasu-material";
+import { Grid, Label, Page, Specimen } from "../parts.slint";
+
+export component InputsPage inherits Page {
+    title: "Inputs";
+    summary: "Text, password and numeric inputs, search fields, steppers, sliders and form fields.";
+    property <length> field-width: Grid.tile-width(root.specimen-width, 220px, 12px);
+    property <string> name: "Clash Nyanpasu";
+    property <string> size-value: "128";
+    property <string> password: "secret";
+    property <float> port: 7890;
+    property <string> notes: "第一行\n二行目\nThe third line";
+    property <string> query;
+    property <int> stepper-outlined: 8;
+    property <int> stepper-filled: 16;
+    property <int> font-size: 14;
+    property <float> slider-value: 40;
+    property <float> slider-committed: 40;
+    property <float> slider-small: 70;
+    property <string> address: "127.0.0.1:7890";
+    property <bool> address-invalid: true;
+    property <bool> log-enabled: true;
+    property <string> raw-line: "Plain TextLine input";
+
+    Specimen {
+        title: "Input";
+        note: "Outlined for forms; filled and underlined where an outline does not fit. Supports icons, prefix, suffix and invalid state.";
+        code: "Input { label: \"Name\"; text <=> root.name; }\nInput { label: \"Size\"; icon: Icons.tune; suffix: \"MB\"; variant: InputVariant.filled; }";
+
+        FlexboxLayout {
+            spacing: 12px;
+            Input { width: root.field-width; label: "Name"; placeholder: "Enter a profile name"; text <=> root.name; }
+            Input { width: root.field-width; label: "名称 · 名前"; icon: Icons.tune; suffix: "MB"; text <=> root.size-value; }
+            Input { width: root.field-width; variant: InputVariant.filled; label: "Filled"; text: "Core"; }
+            Input { width: root.field-width; label: "Endpoint"; prefix: "http://"; text: "127.0.0.1"; }
+            Input { width: root.field-width; variant: InputVariant.underlined; label: "Underlined"; text: "Core"; }
+            Input { width: root.field-width; label: "Invalid"; text: "not-a-host"; invalid: true; }
+        }
+    }
+
+    Specimen {
+        title: "PasswordInput and NumericInput";
+        note: "PasswordInput toggles visibility without exposing hidden text to screen readers. NumericInput clamps on blur.";
+        code: "PasswordInput { label: \"Password\"; text <=> root.password; }\nNumericInput { label: \"Port\"; value <=> root.port; minimum: 1; maximum: 65535; decimal-scale: 0; }";
+
+        FlexboxLayout {
+            spacing: 12px;
+            PasswordInput { width: root.field-width; label: "Password"; text <=> root.password; }
+            NumericInput { width: root.field-width; label: "Port"; value <=> root.port; minimum: 1; maximum: 65535; decimal-scale: 0; }
+        }
+
+        Label { text: "Port value: \{round(root.port)}"; }
+    }
+
+    Specimen {
+        title: "Textarea";
+        note: "Multi-line text area sized by rows.";
+        code: "Textarea { label: \"Notes\"; text <=> root.notes; rows: 4; }";
+
+        Textarea { label: "Notes"; text <=> root.notes; rows: 4; }
+    }
+
+    Specimen {
+        title: "SearchField";
+        note: "Escape or the clear button resets the query while keeping focus. Use glass on floating overlays.";
+        code: "SearchField { placeholder: \"Search rules\"; text <=> root.query; }";
+
+        FlexboxLayout {
+            spacing: 12px;
+            SearchField { width: root.field-width; placeholder: "搜索 · 検索"; text <=> root.query; }
+            SearchField { width: root.field-width; placeholder: "Glass search"; glass: true; text <=> root.query; }
+        }
+
+        Label { text: root.query == "" ? "Type to search, press Escape to clear." : "Query: \{root.query}"; }
+    }
+
+    Specimen {
+        title: "NumberStepper";
+        note: "Whole numbers in a small range. Up and Down step; Home and End jump to the limits.";
+        code: "NumberStepper { label: \"Font size\"; minimum: 10; maximum: 24; value <=> root.font-size; inline: true; }";
+
+        FlexboxLayout {
+            spacing: 20px;
+            NumberStepper { label: "Outlined"; value <=> root.stepper-outlined; }
+            NumberStepper { label: "Filled"; value <=> root.stepper-filled; variant: StepperVariant.filled; }
+            NumberStepper { label: "Tonal (disabled)"; value: 100; variant: StepperVariant.tonal; enabled: false; }
+        }
+
+        NumberStepper { label: "Font size"; minimum: 10; maximum: 24; value <=> root.font-size; inline: true; }
+    }
+
+    Specimen {
+        title: "Slider";
+        note: "changed reports live values during a drag; released reports the final committed value.";
+        code: "Slider { label: \"Opacity\"; minimum: 0; maximum: 100; value <=> root.value; released(v) => { … } }";
+
+        Slider {
+            label: "Medium slider";
+            value <=> root.slider-value;
+            surface: Theme.colors.card;
+            released(v) => { root.slider-committed = v; }
+        }
+
+        Slider {
+            label: "Small stepped slider";
+            size: SliderSize.small;
+            step: 10;
+            value <=> root.slider-small;
+            surface: Theme.colors.card;
+        }
+
+        Slider {
+            label: "Disabled slider";
+            value: 30;
+            enabled: false;
+            surface: Theme.colors.card;
+        }
+
+        Label { text: "Live: \{round(root.slider-value)} · Released: \{round(root.slider-committed)} · Stepped: \{round(root.slider-small)}"; }
+    }
+
+    Specimen {
+        title: "Field, FieldControl and Label";
+        note: "Field places a label above a control and a description or animated error below it. FieldControl pairs a control with a Label.";
+        code: "Field {\n    label: \"Address\";\n    description: \"Where the core listens.\";\n    error: root.error;\n    invalid: root.error != \"\";\n    Input { text <=> root.address; invalid: root.error != \"\"; }\n}";
+
+        Field {
+            label: "Address";
+            description: "Where the core listens.";
+            error: root.address-invalid ? "The port is taken." : "";
+            required: true;
+            invalid: root.address-invalid;
+            Input { text <=> root.address; invalid: root.address-invalid; }
+        }
+
+        FlexboxLayout {
+            spacing: 12px;
+            Button {
+                text: root.address-invalid ? "Mark valid" : "Simulate error";
+                kind: ButtonKind.tonal;
+                size: ButtonSize.small;
+                clicked => { root.address-invalid = !root.address-invalid; }
+            }
+            FieldControl {
+                Switch { label: "Enable access log"; checked <=> root.log-enabled; surface: Theme.colors.card; }
+                FieldLabel { text: "Enable access log"; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "TextLine";
+        note: "Bare single-line text input primitive for building custom fields.";
+        code: "TextLine { text <=> root.value; placeholder: \"Type here\"; }";
+
+        Rectangle {
+            height: 40px;
+            border-radius: Shape.medium;
+            border-width: 1px;
+            border-color: Theme.colors.outline-variant;
+            background: Theme.colors.surface-container-low;
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                TextLine {
+                    text <=> root.raw-line;
+                    placeholder: "Type anything…";
+                }
+            }
+        }
+    }
+}

@@ -1,4 +1,8 @@
-import { Button, ButtonKind, Icons, LinearProgress, StatusIconKind, StatusIcon, StepMark, StepState } from "@nyanpasu-material";
+import {
+    Alert, AlertTone, AlertVariant, Button, ButtonKind, ButtonSize, CircularProgress, Icons,
+    LinearProgress, MaterialShape, NoticeActions, NoticeCard, NoticeStack, ProgressSize,
+    ProgressThickness, ProgressVariant, StatusIcon, StatusIconKind, StepMark, StepState, Theme
+} from "@nyanpasu-material";
 import { Label, Page, Specimen } from "../parts.slint";
 
 component Step inherits HorizontalLayout {
@@ -21,56 +25,199 @@ component Status inherits HorizontalLayout {
 }
 
 export component StatusPage inherits Page {
-    title: "Status";
-    summary: "How far a task is, and how it ended.";
+    title: "Status & feedback";
+    summary: "Progress indicators, expressive shapes, inline alerts, notice cards and task states.";
     property <float> done: 0.6;
+    property <bool> shape-active: true;
+    property <bool> shape-spinning: true;
+    property <bool> show-error-notice: true;
+    property <bool> show-progress-notice: true;
 
     Specimen {
         title: "LinearProgress";
-        code: "LinearProgress { value: 0.6; label: \"Download\"; }";
+        note: "Determinate and indeterminate, flat or wavy, in three sizes. Value runs from 0 to 1.";
+        code: "LinearProgress { value: 0.6; size: ProgressSize.medium; variant: ProgressVariant.wavy; label: \"Download\"; }";
 
-        LinearProgress { value: root.done; label: "Download"; }
+        LinearProgress { value: root.done; label: "Flat small"; }
+        LinearProgress { value: root.done; size: ProgressSize.medium; variant: ProgressVariant.wavy; label: "Wavy medium"; }
+        LinearProgress { value: root.done; size: ProgressSize.large; stop-indicator: false; label: "Large without stop indicator"; }
+        LinearProgress { indeterminate: true; size: ProgressSize.medium; label: "Indeterminate"; }
 
         FlexboxLayout {
             spacing: 8px;
+            cross-axis-alignment: center;
             Button {
                 text: "Less";
                 kind: ButtonKind.tonal;
+                size: ButtonSize.small;
                 enabled: root.done > 0.001;
                 clicked => { root.done = max(0, root.done - 0.2); }
             }
             Button {
                 text: "More";
                 kind: ButtonKind.tonal;
+                size: ButtonSize.small;
                 enabled: root.done < 0.999;
                 clicked => { root.done = min(1, root.done + 0.2); }
+            }
+            Label { text: "\{round(root.done * 100)}%"; }
+        }
+    }
+
+    Specimen {
+        title: "CircularProgress";
+        note: "Flat or wavy rings, thin or thick, determinate or indeterminate. Children sit in the middle.";
+        code: "CircularProgress { value: 0.6; variant: ProgressVariant.wavy; thickness: ProgressThickness.thick; label: \"Sync\"; }";
+
+        FlexboxLayout {
+            spacing: 20px;
+            cross-axis-alignment: center;
+            CircularProgress {
+                value: root.done;
+                label: "Percent";
+                Text { text: "\{round(root.done * 100)}"; color: Theme.colors.on-surface; font-size: 12px; font-weight: 600; }
+            }
+            CircularProgress { value: root.done; variant: ProgressVariant.wavy; thickness: ProgressThickness.thick; label: "Wavy"; }
+            CircularProgress { indeterminate: true; size: ProgressSize.medium; label: "Connecting"; }
+            CircularProgress { indeterminate: true; variant: ProgressVariant.wavy; label: "Syncing"; }
+        }
+    }
+
+    Specimen {
+        title: "MaterialShape";
+        note: "Morphs between petal and resting shapes, and coasts to rest when spinning stops.";
+        code: "MaterialShape { width: 48px; height: 48px; spinning: root.busy; fill: Theme.colors.primary-container; }";
+
+        FlexboxLayout {
+            spacing: 16px;
+            cross-axis-alignment: center;
+            MaterialShape {
+                width: 48px;
+                height: 48px;
+                active: root.shape-active;
+                fill: Theme.colors.primary-container;
+                Image { source: Icons.bolt; width: 20px; height: 20px; colorize: Theme.colors.on-primary-container; }
+            }
+            MaterialShape {
+                width: 48px;
+                height: 48px;
+                active: root.shape-active;
+                inactive-square: true;
+                fill: Theme.colors.tertiary-container;
+            }
+            MaterialShape {
+                width: 48px;
+                height: 48px;
+                spinning: root.shape-spinning;
+                petals: 9;
+                fill: Theme.colors.secondary-container;
+            }
+            Button {
+                text: root.shape-active ? "Deactivate" : "Activate";
+                kind: ButtonKind.tonal;
+                size: ButtonSize.small;
+                clicked => { root.shape-active = !root.shape-active; }
+            }
+            Button {
+                text: root.shape-spinning ? "Stop spin" : "Spin";
+                kind: ButtonKind.stroked;
+                size: ButtonSize.small;
+                clicked => { root.shape-spinning = !root.shape-spinning; }
             }
         }
     }
 
     Specimen {
-        title: "LinearProgress, indeterminate";
-        note: "For work whose length is unknown.";
-        code: "LinearProgress { indeterminate: true; label: \"Connecting\"; }";
-        LinearProgress { indeterminate: true; label: "Connecting"; }
+        title: "Alert";
+        note: "Tonal or outlined inline banner in five tones. Children stand at the trailing end.";
+        code: "Alert {\n    tone: AlertTone.warning;\n    icon: Icons.warning;\n    title: \"The port is taken\";\n    description: \"Another program listens on 7890.\";\n    Button { text: \"Change\"; }\n}";
+
+        Alert {
+            tone: AlertTone.warning;
+            icon: Icons.warning;
+            title: "端口已被占用";
+            description: "ポート 7890 は別のプログラムが使用しています。Another program listens on it.";
+            Button { text: "Change"; size: ButtonSize.small; }
+        }
+
+        Alert {
+            tone: AlertTone.error;
+            variant: AlertVariant.outline;
+            icon: Icons.bug-report;
+            title: "The core stopped";
+            description: "Inspect the log before restarting.";
+        }
+
+        Alert {
+            tone: AlertTone.success;
+            icon: Icons.check;
+            title: "Profile updated";
+        }
     }
 
     Specimen {
-        title: "StepMark";
-        note: "The state of one step of a task.";
-        code: "StepMark { state: StepState.running; }";
-        Step { state: StepState.done; text: "Done"; }
-        Step { state: StepState.running; text: "Running"; }
-        Step { state: StepState.waiting; text: "Waiting"; }
-        Step { state: StepState.failed; text: "Failed"; }
+        title: "NoticeCard and NoticeStack";
+        note: "In-window notifications with optional count badge, metadata, actions or progress. Escape closes a focused card.";
+        code: "NoticeStack {\n    NoticeCard {\n        tone: AlertTone.error;\n        title: \"Update failed\";\n        count: 3;\n        closed => { … }\n        NoticeActions { Button { text: \"Retry\"; size: ButtonSize.extra-small; } }\n    }\n}";
+
+        NoticeStack {
+            if root.show-error-notice: NoticeCard {
+                tone: AlertTone.error;
+                icon: Icons.warning;
+                title: "更新失败";
+                meta: "Core · 12:30";
+                body: "The network did not answer.";
+                count: 3;
+                closed => { root.show-error-notice = false; }
+                NoticeActions {
+                    Button { text: "Details"; kind: ButtonKind.basic; size: ButtonSize.extra-small; }
+                    Button { text: "Retry"; size: ButtonSize.extra-small; }
+                }
+            }
+
+            if root.show-progress-notice: NoticeCard {
+                tone: AlertTone.info;
+                icon: Icons.drive-file-move;
+                title: "Downloading GeoIP database";
+                meta: "60%";
+                closed => { root.show-progress-notice = false; }
+                LinearProgress { value: root.done; label: "Download"; }
+            }
+        }
+
+        if !root.show-error-notice || !root.show-progress-notice: FlexboxLayout {
+            Button {
+                text: "Restore notices";
+                kind: ButtonKind.tonal;
+                size: ButtonSize.small;
+                clicked => {
+                    root.show-error-notice = true;
+                    root.show-progress-notice = true;
+                }
+            }
+        }
     }
 
     Specimen {
-        title: "StatusIcon";
-        note: "The large icon at the head of a window or dialog.";
-        code: "StatusIcon { kind: StatusIconKind.warning; icon: Icons.warning; }";
-        Status { kind: StatusIconKind.info; icon: Icons.drive-file-move; text: "Info"; }
-        Status { kind: StatusIconKind.warning; icon: Icons.warning; text: "Warning"; }
-        Status { kind: StatusIconKind.error; icon: Icons.bug-report; text: "Error"; }
+        title: "StepMark and StatusIcon";
+        note: "StepMark shows one step of a task; StatusIcon is the large icon at the head of a dialog or window.";
+        code: "StepMark { state: StepState.running; }\nStatusIcon { kind: StatusIconKind.warning; icon: Icons.warning; }";
+
+        FlexboxLayout {
+            spacing: 24px;
+            VerticalLayout {
+                spacing: 8px;
+                Step { state: StepState.done; text: "Done"; }
+                Step { state: StepState.running; text: "Running"; }
+                Step { state: StepState.waiting; text: "Waiting"; }
+                Step { state: StepState.failed; text: "Failed"; }
+            }
+            VerticalLayout {
+                spacing: 8px;
+                Status { kind: StatusIconKind.info; icon: Icons.drive-file-move; text: "Info"; }
+                Status { kind: StatusIconKind.warning; icon: Icons.warning; text: "Warning"; }
+                Status { kind: StatusIconKind.error; icon: Icons.bug-report; text: "Error"; }
+            }
+        }
     }
 }

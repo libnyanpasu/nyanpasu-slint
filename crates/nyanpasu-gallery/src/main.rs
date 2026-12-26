@@ -16,6 +16,9 @@ fn main() -> Result<(), PlatformError> {
     platform::select_backend()?;
     platform::configure_fonts();
     let window = new_window()?;
+    window
+        .global::<ui::Theme>()
+        .set_reduced_motion(nyanpasu_material::platform::prefers_reduced_motion());
     route::follow_address(&window);
     // Not `run`: in the browser the event loop starts and returns at once, and
     // `run` would hide the window then. Slint keeps a shown window alive.

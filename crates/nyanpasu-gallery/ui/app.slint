@@ -1,5 +1,5 @@
 import { Palette } from "std-widgets.slint";
-import { IconButton, Icons, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
+import { HighlightPiece, IconButton, Icons, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 import { Catalog, PageEntry } from "catalog.slint";
 import { Host, Look } from "look.slint";
 import { Navigation } from "navigation.slint";
@@ -7,14 +7,17 @@ import { ButtonsPage } from "pages/buttons.slint";
 import { ColorsPage } from "pages/colors.slint";
 import { FluentPage } from "pages/fluent.slint";
 import { IconsPage } from "pages/icons.slint";
+import { InputsPage } from "pages/inputs.slint";
 import { LogViewPage } from "pages/log-view.slint";
 import { MenusPage } from "pages/menus.slint";
+import { NavigationPage } from "pages/navigation.slint";
 import { OverviewPage } from "pages/overview.slint";
 import { RipplePage } from "pages/ripple.slint";
 import { SelectionPage } from "pages/selection.slint";
 import { StatusPage } from "pages/status.slint";
+import { SurfacesPage } from "pages/surfaces.slint";
 
-export { Catalog, Host, Look, PageEntry, Theme, ThemeMode, Tokens }
+export { Catalog, HighlightPiece, Host, Look, PageEntry, Theme, ThemeMode, Tokens }
 
 export component App inherits Window {
     // Too narrow for the navigation beside the page.
@@ -85,12 +88,15 @@ export component App inherits Window {
                 if Catalog.page == 1: ColorsPage { }
                 if Catalog.page == 2: ButtonsPage { }
                 if Catalog.page == 3: SelectionPage { }
-                if Catalog.page == 4: StatusPage { }
-                if Catalog.page == 5: RipplePage { }
-                if Catalog.page == 6: IconsPage { }
-                if Catalog.page == 7: MenusPage { }
-                if Catalog.page == 8: FluentPage { }
-                if Catalog.page == 9: LogViewPage { }
+                if Catalog.page == 4: InputsPage { }
+                if Catalog.page == 5: NavigationPage { }
+                if Catalog.page == 6: SurfacesPage { }
+                if Catalog.page == 7: StatusPage { }
+                if Catalog.page == 8: RipplePage { }
+                if Catalog.page == 9: IconsPage { }
+                if Catalog.page == 10: MenusPage { }
+                if Catalog.page == 11: FluentPage { }
+                if Catalog.page == 12: LogViewPage { }
             }
         }
     }

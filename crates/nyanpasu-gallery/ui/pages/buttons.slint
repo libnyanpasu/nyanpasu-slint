@@ -1,60 +1,213 @@
-import { Button, ButtonKind, IconButton, Icons } from "@nyanpasu-material";
+import {
+    ActionSwap, ActionSwapText, Button, ButtonKind, ButtonShape, ButtonSize, ButtonTone,
+    ConnectedButtonGroup, CopyButton, FloatingToolbar, FloatingToolbarContainer, IconButton,
+    Icons, Kbd, StandardButtonGroup, ToolbarVariant
+} from "@nyanpasu-material";
 import { Label, Page, Specimen } from "../parts.slint";
 
 export component ButtonsPage inherits Page {
-    title: "Buttons";
+    title: "Buttons & actions";
     summary: "Press one with the pointer, or reach it with Tab and press Space or Enter.";
     property <int> presses;
+    property <bool> toggle-checked: true;
+    property <bool> is-loading;
+    property <int> routing: 0;
+    property <int> toolbar-clicks;
+    property <int> copy-count;
+    property <bool> swapped;
 
     Specimen {
         title: "Button";
-        note: "Four kinds. The corners tighten while it is pressed.";
-        code: "Button { text: \"Copy\"; kind: ButtonKind.tonal; icon: Icons.content-copy; clicked => { … } }";
+        note: "Seven kinds, plus destructive. The corners tighten while it is pressed.";
+        code: "Button { text: \"Save\"; clicked => { … } }\nButton { text: \"Delete\"; kind: ButtonKind.tonal; destructive: true; }";
 
         FlexboxLayout {
             spacing: 8px;
-            Button { text: "Filled"; clicked => { root.presses += 1; } }
+            cross-axis-alignment: center;
+            Button { text: "Flat"; clicked => { root.presses += 1; } }
             Button { text: "Tonal"; kind: ButtonKind.tonal; clicked => { root.presses += 1; } }
-            Button { text: "Text"; kind: ButtonKind.basic; clicked => { root.presses += 1; } }
-            Button { text: "Danger"; destructive: true; clicked => { root.presses += 1; } }
+            Button { text: "FAB"; kind: ButtonKind.fab; icon: Icons.add; clicked => { root.presses += 1; } }
+            Button { text: "Raised"; kind: ButtonKind.raised; clicked => { root.presses += 1; } }
+            Button { text: "Stroked"; kind: ButtonKind.stroked; clicked => { root.presses += 1; } }
+            Button { text: "Basic"; kind: ButtonKind.basic; clicked => { root.presses += 1; } }
+            Button { text: "Glass"; kind: ButtonKind.glass; clicked => { root.presses += 1; } }
+        }
+
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: "Delete"; destructive: true; icon: Icons.exit-to-app; clicked => { root.presses += 1; } }
+            Button { text: "Tonal danger"; kind: ButtonKind.tonal; destructive: true; clicked => { root.presses += 1; } }
+            Button { text: "Stroked danger"; kind: ButtonKind.stroked; destructive: true; clicked => { root.presses += 1; } }
+            Button { text: "Basic danger"; kind: ButtonKind.basic; destructive: true; clicked => { root.presses += 1; } }
         }
 
         Label { text: root.presses == 1 ? "Pressed once" : "Pressed \{root.presses} times"; }
     }
 
     Specimen {
-        title: "With an icon";
-        FlexboxLayout {
-            spacing: 8px;
-            Button { text: "Restart"; icon: Icons.restart-alt; }
-            Button { text: "Copy"; kind: ButtonKind.tonal; icon: Icons.content-copy; }
-            Button { text: "Open folder"; kind: ButtonKind.basic; icon: Icons.folder-open; }
-            Button { text: "Quit"; destructive: true; icon: Icons.exit-to-app; }
-        }
-    }
+        title: "Sizes, shapes and states";
+        note: "Six sizes from extra-small to extra-large, square shape, checkable toggle, loading and disabled.";
+        code: "Button { text: \"Pinned\"; checkable: true; checked <=> root.pinned; kind: root.pinned ? ButtonKind.flat : ButtonKind.tonal; }";
 
-    Specimen {
-        title: "Disabled";
-        code: "Button { text: \"Filled\"; enabled: false; }";
         FlexboxLayout {
             spacing: 8px;
-            Button { text: "Filled"; enabled: false; }
-            Button { text: "Tonal"; kind: ButtonKind.tonal; enabled: false; }
-            Button { text: "Text"; kind: ButtonKind.basic; enabled: false; }
-            Button { text: "Danger"; destructive: true; enabled: false; }
+            cross-axis-alignment: center;
+            Button { text: "XS"; size: ButtonSize.extra-small; kind: ButtonKind.tonal; }
+            Button { text: "Compact"; size: ButtonSize.compact; kind: ButtonKind.tonal; }
+            Button { text: "Small"; size: ButtonSize.small; kind: ButtonKind.tonal; }
+            Button { text: "Medium"; size: ButtonSize.medium; kind: ButtonKind.tonal; }
+            Button { text: "Large"; size: ButtonSize.large; kind: ButtonKind.tonal; }
+        }
+
+        FlexboxLayout {
+            spacing: 8px;
+            Button { text: "Square"; shape: ButtonShape.square; kind: ButtonKind.tonal; icon: Icons.folder-open; }
+            Button {
+                text: root.toggle-checked ? "Checked" : "Unchecked";
+                icon: root.toggle-checked ? Icons.keep : Icons.keep-off;
+                checkable: true;
+                checked <=> root.toggle-checked;
+                kind: root.toggle-checked ? ButtonKind.flat : ButtonKind.tonal;
+            }
+            Button {
+                text: "Loading";
+                loading: root.is-loading;
+                kind: ButtonKind.tonal;
+                clicked => { root.is-loading = !root.is-loading; }
+            }
+            Button { text: "Disabled"; enabled: false; }
+            Button { text: "Stroked off"; kind: ButtonKind.stroked; enabled: false; }
         }
     }
 
     Specimen {
         title: "IconButton";
-        note: "The label is for screen readers.";
-        code: "IconButton { label: \"Close\"; icon: Icons.close; clicked => { … } }";
+        note: "Basic by default in compact size. The label is for screen readers.";
+        code: "IconButton { label: \"Settings\"; icon: Icons.tune; clicked => { … } }";
+
         FlexboxLayout {
-            spacing: 4px;
-            IconButton { label: "Pin"; icon: Icons.keep; }
-            IconButton { label: "Copy"; icon: Icons.content-copy; }
-            IconButton { label: "Settings"; icon: Icons.tune; }
-            IconButton { label: "Close"; icon: Icons.close; }
+            spacing: 8px;
+            cross-axis-alignment: center;
+            IconButton { label: "Basic"; icon: Icons.tune; }
+            IconButton { label: "Flat"; icon: Icons.check; kind: ButtonKind.flat; }
+            IconButton { label: "Tonal"; icon: Icons.content-copy; kind: ButtonKind.tonal; }
+            IconButton { label: "FAB"; icon: Icons.add; kind: ButtonKind.fab; }
+            IconButton { label: "Raised"; icon: Icons.restart-alt; kind: ButtonKind.raised; }
+            IconButton { label: "Stroked"; icon: Icons.keep; kind: ButtonKind.stroked; }
+            IconButton { label: "Glass"; icon: Icons.close; kind: ButtonKind.glass; }
+            IconButton { label: "Disabled"; icon: Icons.close; enabled: false; }
         }
+    }
+
+    Specimen {
+        title: "ConnectedButtonGroup and StandardButtonGroup";
+        note: "ConnectedButtonGroup picks one or many options with arrow keys. StandardButtonGroup holds actions that grow when pressed.";
+        code: "ConnectedButtonGroup {\n    options: [{ text: \"Rule\" }, { text: \"Global\" }, { text: \"Direct\" }];\n    selected <=> root.routing;\n}";
+
+        FlexboxLayout {
+            spacing: 12px;
+            ConnectedButtonGroup {
+                options: [{ text: "规则" }, { text: "Global" }, { text: "Direct", disabled: true }];
+                selected <=> root.routing;
+            }
+            ConnectedButtonGroup {
+                multiple: true;
+                tone: ButtonTone.primary;
+                shape: ButtonShape.square;
+                options: [
+                    { text: "TCP", checked: true },
+                    { text: "UDP", checked: true },
+                    { text: "IPv6" },
+                ];
+            }
+        }
+
+        FlexboxLayout {
+            spacing: 12px;
+            StandardButtonGroup {
+                actions: [
+                    { text: "Connect", primary: true, icon: Icons.bolt },
+                    { text: "Pin", checkable: true, icon: Icons.keep },
+                    { icon: Icons.tune, label: "Settings" },
+                ];
+                clicked => { root.presses += 1; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "FloatingToolbar";
+        note: "Lies above page content, with standard and vibrant variants, horizontal or vertical. Arrow keys move between tools.";
+        code: "FloatingToolbarContainer {\n    FloatingToolbar {\n        label: \"Log\";\n        items: [{ icon: Icons.check, label: \"Follow\", checkable: true, checked: true }, { separator: true }, { text: \"Clear\" }];\n    }\n    IconButton { label: \"Add\"; icon: Icons.add; kind: ButtonKind.fab; }\n}";
+
+        FlexboxLayout {
+            spacing: 16px;
+            FloatingToolbarContainer {
+                FloatingToolbar {
+                    label: "Tools";
+                    items: [
+                        { icon: Icons.check, label: "Follow", checkable: true, checked: true },
+                        { separator: true },
+                        { icon: Icons.tune, label: "Settings" },
+                        { text: "Clear" },
+                    ];
+                    clicked => { root.toolbar-clicks += 1; }
+                }
+                IconButton { label: "Add"; icon: Icons.add; kind: ButtonKind.fab; size: ButtonSize.small; clicked => { root.toolbar-clicks += 1; } }
+            }
+
+            FloatingToolbar {
+                label: "Vibrant tools";
+                variant: ToolbarVariant.vibrant;
+                items: [
+                    { icon: Icons.restart-alt, label: "Restart" },
+                    { icon: Icons.content-copy, label: "Copy", checkable: true, checked: true },
+                    { text: "Export" },
+                ];
+                clicked => { root.toolbar-clicks += 1; }
+            }
+        }
+
+        Label { text: root.toolbar-clicks == 0 ? "Click any toolbar action." : "Toolbar actions triggered: \{root.toolbar-clicks}"; }
+    }
+
+    Specimen {
+        title: "CopyButton and ActionSwap";
+        note: "CopyButton turns into a check mark after copy returns true. ActionSwapText and ActionSwap roll in new content when the value changes.";
+        code: "CopyButton { text: \"Copy address\"; copy => { root.copy-address() } }\nActionSwapText { text: root.saved ? \"Saved\" : \"Save\"; }";
+
+        FlexboxLayout {
+            spacing: 12px;
+            cross-axis-alignment: center;
+            CopyButton {
+                copy => {
+                    root.copy-count += 1;
+                    true
+                }
+            }
+            CopyButton {
+                text: "Copy config";
+                kind: ButtonKind.tonal;
+                copy => {
+                    root.copy-count += 1;
+                    true
+                }
+            }
+            Button {
+                text: "Swap state";
+                kind: ButtonKind.stroked;
+                clicked => { root.swapped = !root.swapped; }
+            }
+            ActionSwapText {
+                text: root.swapped ? "Saved" : "Save";
+                font-weight: 500;
+            }
+            ActionSwap {
+                key: root.swapped ? "done" : "idle";
+                Kbd { text: root.swapped ? "Done" : "Ready"; }
+            }
+        }
+
+        Label { text: root.copy-count == 0 ? "Press CopyButton or Swap state." : "Copied \{root.copy-count} times"; }
     }
 }
