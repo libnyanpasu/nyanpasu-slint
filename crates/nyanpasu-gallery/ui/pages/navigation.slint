@@ -1,0 +1,384 @@
+import {
+    Accordion, AccordionItem, AnimatedTabs, AppBar, AppBarVariant, Badge, BottomNavigation,
+    Breadcrumb, Button, ButtonKind, ButtonOption, ButtonSize, Chevron, Collapsible,
+    CollapsibleContent, Destination, EmptyState, EmptyStateSize, FloatingSurfaceVariant,
+    GroupPosition, IconButton, Icons, NavigationColor, NavigationList, NavigationListGroup,
+    NavigationListItem, NavigationSidebar, Pressable, ScrollArea, ScrollFade, Shape, Sidebar,
+    SliderSidebar, SliderSidebarLabel, SliderSidebarToggle, TabsSize, TabsVariant, Theme
+} from "@nyanpasu-material";
+import { Label, Page, Specimen } from "../parts.slint";
+
+export component NavigationPage inherits Page {
+    title: "Navigation";
+    summary: "Tabs, bars, sidebars, lists, breadcrumbs, collapsible sections and scrollable regions.";
+    property <[ButtonOption]> tab-items: [
+        { text: "Overview" },
+        { text: "规则" },
+        { text: "Logs", disabled: true },
+    ];
+    property <[Destination]> places: [
+        { text: "Proxies", icon: Icons.network-ping },
+        { text: "配置", icon: Icons.settings-ethernet, badge: "8" },
+        { text: "Rules", icon: Icons.tune, dot: true },
+        { text: "Logs", icon: Icons.check, disabled: true },
+    ];
+    property <int> pill-tab: 0;
+    property <int> segment-tab: 1;
+    property <bool> app-bar-scrolled;
+    property <bool> app-bar-glass;
+    property <int> place: 0;
+    property <bool> nav-sidebar-open: true;
+    property <int> nav-item: 0;
+    property <bool> custom-sidebar-open: true;
+    property <string> crumb-status: "Click a breadcrumb step.";
+    property <int> accordion-section: 0;
+    property <bool> details-open: true;
+    property <bool> custom-open: true;
+
+    Specimen {
+        title: "AnimatedTabs";
+        note: "Pill or segment indicator. Arrow keys, Home and End switch tabs immediately.";
+        code: "AnimatedTabs { tabs: [{ text: \"Overview\" }, { text: \"Rules\" }]; selected <=> root.tab; }";
+
+        FlexboxLayout {
+            spacing: 16px;
+            AnimatedTabs { tabs: root.tab-items; selected <=> root.pill-tab; label: "Pill tabs"; }
+            AnimatedTabs {
+                tabs: root.tab-items;
+                selected <=> root.segment-tab;
+                variant: TabsVariant.segment;
+                size: TabsSize.small;
+                label: "Segment tabs";
+            }
+        }
+    }
+
+    Specimen {
+        title: "AppBar";
+        note: "Small, medium and large headers that collapse when scrolled, plus an opaque glass surface option.";
+        code: "AppBar {\n    variant: AppBarVariant.medium;\n    title: \"Profiles\";\n    scrolled: list.past-header;\n    IconButton { icon: Icons.add; label: \"Add\"; }\n}";
+
+        Rectangle {
+            border-radius: Shape.large;
+            clip: true;
+            background: Theme.colors.surface-container-low;
+
+            VerticalLayout {
+                AppBar {
+                    variant: AppBarVariant.medium;
+                    title: "Profiles · 配置";
+                    scrolled: root.app-bar-scrolled;
+                    surface: root.app-bar-glass ? FloatingSurfaceVariant.glass : FloatingSurfaceVariant.solid;
+                    leading-icon: Icons.menu-open;
+                    leading-label: "Menu";
+
+                    IconButton { label: "Search"; icon: Icons.search; }
+                    IconButton { label: "Add"; icon: Icons.add; }
+                }
+
+                HorizontalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+                    alignment: start;
+                    Button {
+                        text: root.app-bar-scrolled ? "Unscroll" : "Mark scrolled";
+                        kind: ButtonKind.tonal;
+                        size: ButtonSize.small;
+                        clicked => { root.app-bar-scrolled = !root.app-bar-scrolled; }
+                    }
+                    Button {
+                        text: root.app-bar-glass ? "Solid surface" : "Glass surface";
+                        kind: ButtonKind.stroked;
+                        size: ButtonSize.small;
+                        clicked => { root.app-bar-glass = !root.app-bar-glass; }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "NavigationSidebar and BottomNavigation";
+        note: "Both consume the same Destination list: a collapsible rail for wide layouts and a bottom bar with badges and dots for narrow ones.";
+        code: "NavigationSidebar { items: root.places; selected <=> root.page; open <=> root.open; toggle-text: \"Collapse\"; }\nBottomNavigation { items: root.places; selected <=> root.page; }";
+
+        Rectangle {
+            border-radius: Shape.large;
+            border-width: 1px;
+            border-color: Theme.colors.outline-variant;
+            clip: true;
+            background: Theme.colors.canvas;
+
+            VerticalLayout {
+                HorizontalLayout {
+                    height: 260px;
+
+                    NavigationSidebar {
+                        items: root.places;
+                        selected <=> root.place;
+                        open <=> root.nav-sidebar-open;
+                        toggle-text: "Collapse";
+                        label: "Primary navigation";
+                    }
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        padding: 20px;
+                        alignment: center;
+                        EmptyState {
+                            size: EmptyStateSize.compact;
+                            icon: root.places[root.place].icon;
+                            message: root.places[root.place].text;
+                            description: "Selected destination synced across rail and bottom bar.";
+                        }
+                    }
+                }
+
+                BottomNavigation {
+                    items: root.places;
+                    selected <=> root.place;
+                    label: "Bottom destinations";
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "NavigationList";
+        note: "Grouped section list with colored icon plates, scrolling supporting text and optional trailing badges.";
+        code: "NavigationList {\n    NavigationListGroup {\n        label: \"Profiles\";\n        NavigationListItem { position: GroupPosition.only; headline: \"Core\"; icon: Icons.tune; active: true; }\n    }\n}";
+
+        Rectangle {
+            border-radius: Shape.large;
+            background: Theme.colors.canvas;
+
+            VerticalLayout {
+                padding: 12px;
+                NavigationList {
+                    label: "Profiles and scripts";
+                    NavigationListGroup {
+                        label: "Profiles";
+                        action-icon: Icons.add;
+                        action-label: "Add profile";
+
+                        NavigationListItem {
+                            position: GroupPosition.first;
+                            active: root.nav-item == 0;
+                            headline: "Core";
+                            supporting: "Updated an hour ago, and scheduled again tomorrow at noon";
+                            icon: Icons.settings-ethernet;
+                            color-name: NavigationColor.blue;
+                            clicked => { root.nav-item = 0; }
+                        }
+                        NavigationListItem {
+                            position: GroupPosition.middle;
+                            active: root.nav-item == 1;
+                            headline: "日本語の設定";
+                            supporting: "二時間前に更新";
+                            icon: Icons.network-ping;
+                            color-name: NavigationColor.green;
+                            clicked => { root.nav-item = 1; }
+                            Badge { text: "New"; }
+                        }
+                        NavigationListItem {
+                            position: GroupPosition.last;
+                            active: root.nav-item == 2;
+                            headline: "系统设置";
+                            supporting: "昨天更新";
+                            icon: Icons.tune;
+                            color-name: NavigationColor.purple;
+                            clicked => { root.nav-item = 2; }
+                        }
+                    }
+                    NavigationListGroup {
+                        label: "Scripts";
+                        NavigationListItem {
+                            position: GroupPosition.only;
+                            headline: "Disabled rule script";
+                            supporting: "Disabled";
+                            icon: Icons.check;
+                            color-name: NavigationColor.orange;
+                            enabled: false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Sidebar and SliderSidebar";
+        note: "SliderSidebar animates between closed-width and open-width with SliderSidebarToggle and SliderSidebarLabel. Sidebar is a responsive scrolling pane.";
+        code: "slider := SliderSidebar {\n    SliderSidebarToggle { label: \"Menu\"; open <=> slider.open; }\n    SliderSidebarLabel { text: \"Workspace\"; open: slider.open; }\n}";
+
+        Rectangle {
+            height: 150px;
+            border-radius: Shape.large;
+            border-width: 1px;
+            border-color: Theme.colors.outline-variant;
+            clip: true;
+            background: Theme.colors.canvas;
+
+            HorizontalLayout {
+                slider := SliderSidebar {
+                    open <=> root.custom-sidebar-open;
+                    open-width: 210px;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 8px;
+                        alignment: start;
+                        SliderSidebarToggle { label: "Toggle sidebar"; open <=> slider.open; }
+                        HorizontalLayout {
+                            alignment: start;
+                            padding-left: 8px;
+                            SliderSidebarLabel { text: "SliderSidebar"; open: slider.open; }
+                        }
+                    }
+                }
+
+                Sidebar {
+                    window-width: 720px;
+                    surface: Theme.colors.canvas;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 6px;
+                        Text { text: "Sidebar pane"; color: Theme.colors.on-surface; font-size: 14px; font-weight: 600; }
+                        Label { text: "Scrolls independently and collapses below 600px window width."; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Breadcrumb";
+        note: "The last item is the current page. Collapsed steps show an ellipsis.";
+        code: "Breadcrumb {\n    items: [{ text: \"Settings\" }, { text: \"More\", collapsed: true }, { text: \"Proxy\" }];\n    navigate(index) => { … }\n}";
+
+        Breadcrumb {
+            items: [
+                { text: "设置" },
+                { text: "More", collapsed: true },
+                { text: "Network" },
+                { text: "System proxy" },
+            ];
+            navigate(index) => { root.crumb-status = "Navigated to step \{index + 1}"; }
+        }
+
+        Label { text: root.crumb-status; }
+    }
+
+    Specimen {
+        title: "Accordion and Collapsible";
+        note: "Accordion keeps at most one section open. Collapsible stands alone, or compose Chevron and CollapsibleContent with a custom trigger.";
+        code: "Accordion {\n    AccordionItem { index: 0; current <=> root.section; title: \"Network\"; /* … */ }\n}\nCollapsible { text: \"Details\"; open <=> root.open; /* … */ }";
+
+        Accordion {
+            AccordionItem {
+                index: 0;
+                current <=> root.accordion-section;
+                title: "Advanced";
+                Label { text: "Opening another section closes this one automatically."; wrap: word-wrap; }
+            }
+            AccordionItem {
+                index: 1;
+                current <=> root.accordion-section;
+                title: "高级设置";
+                Label { text: "同时只展开一个分组。"; wrap: word-wrap; }
+            }
+            AccordionItem {
+                index: 2;
+                current <=> root.accordion-section;
+                title: "Disabled section";
+                enabled: false;
+            }
+        }
+
+        Collapsible {
+            text: "Details";
+            open <=> root.details-open;
+            Label { text: "Folded content preserves its state while hidden from Tab and screen readers."; wrap: word-wrap; }
+        }
+
+        VerticalLayout {
+            spacing: 4px;
+            Pressable {
+                height: 36px;
+                corner-radius: Shape.medium;
+                background: Theme.colors.surface-container-low;
+                accessible-role: button;
+                accessible-label: "Custom collapsible header";
+                clicked => { root.custom-open = !root.custom-open; }
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 8px;
+                    alignment: space-between;
+                    Text { text: "Custom trigger (Chevron + CollapsibleContent)"; color: Theme.colors.on-surface; font-size: 13px; font-weight: 500; vertical-alignment: center; overflow: elide; }
+                    Chevron { open: root.custom-open; color: Theme.colors.on-surface-variant; size: 20px; }
+                }
+            }
+
+            CollapsibleContent {
+                open: root.custom-open;
+                Rectangle {
+                    border-radius: Shape.medium;
+                    background: Theme.colors.surface-container-low;
+                    VerticalLayout {
+                        padding: 12px;
+                        Label { text: "Animated height reveal driven by CollapsibleContent."; wrap: word-wrap; }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "ScrollArea";
+        note: "Scrolls with wheel, touch or keys, shows fading edges over the surface color, and reports at-top, past-header and at-bottom.";
+        code: "ScrollArea { fade: ScrollFade.vertical; surface: Theme.colors.card; /* … */ }";
+
+        Rectangle {
+            height: 180px;
+            border-radius: Shape.large;
+            border-width: 1px;
+            border-color: Theme.colors.outline-variant;
+            clip: true;
+            background: Theme.colors.surface-container-low;
+
+            area := ScrollArea {
+                width: 100%;
+                height: 100%;
+                fade: ScrollFade.vertical;
+                surface: Theme.colors.surface-container-low;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
+                    for row in [
+                        "1 · Rule: DOMAIN-SUFFIX,github.com,Proxy",
+                        "2 · Rule: DOMAIN-SUFFIX,rust-lang.org,Proxy",
+                        "3 · Rule: DOMAIN-KEYWORD,nyanpasu,DIRECT",
+                        "4 · Rule: GEOIP,LAN,DIRECT",
+                        "5 · Rule: GEOIP,CN,DIRECT",
+                        "6 · Rule: IP-CIDR,192.168.0.0/16,DIRECT",
+                        "7 · Rule: IP-CIDR,10.0.0.0/8,DIRECT",
+                        "8 · Rule: MATCH,Proxy",
+                    ]: Rectangle {
+                        height: 32px;
+                        border-radius: Shape.small;
+                        background: Theme.colors.card;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            Text { text: row; color: Theme.colors.on-surface; font-size: 13px; vertical-alignment: center; overflow: elide; }
+                        }
+                    }
+                }
+            }
+        }
+
+        Label { text: "at-top: \{area.at-top ? "true" : "false"} · past-header: \{area.past-header ? "true" : "false"} · at-bottom: \{area.at-bottom ? "true" : "false"}"; }
+    }
+}

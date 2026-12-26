@@ -534,7 +534,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 
 - §5.2 全部通过，或差异有原因。
 - 键盘操作、焦点环、`accessible-*` 齐全；1×、1.5×、2× 缩放和中日韩文字有渲染测试。
-- 出现在 gallery 示例和 `docs/components.md`（用法、feature、网页对应、差异）。
+- 出现在 `crates/nyanpasu-gallery`（桌面与网页 gallery 的对应页面）、`crates/nyanpasu-material/ui/gallery.slint` 和 `docs/components.md`（用法、feature、网页对应、差异）。后续对组件的新增或变更（含变体、状态、图标与颜色角色）都必须同步更新上述 gallery，并由 `cargo test -p nyanpasu-gallery` 校验覆盖。
 - 有对应 feature，能单独编译。`tests/library.rs` 按每个 feature 的依赖闭包组装一份库，以使用方的身份逐个编译组件，所有平台都跑，几秒钟完成。会影响 Rust 代码的组合（什么都不开、`menu`、`toast`、`inter`、默认、全开）另由 CI 编译。
 
 每个 PR 提交前本地跑 `cargo fmt --check`、`clippy -D warnings`（全开，以及该批新增的单独组合）和 `cargo test`。

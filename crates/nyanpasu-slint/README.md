@@ -89,6 +89,9 @@ cargo test -p nyanpasu-slint --features testing
 cargo clippy -p nyanpasu-slint --all-targets --features testing -- -D warnings
 ```
 
+Whenever a component in `ui/` is added or changed, update its specimen in
+[`crates/nyanpasu-gallery`](../nyanpasu-gallery/README.md) in the same change.
+
 ## License
 
 GPL-3.0, as Clash Nyanpasu.

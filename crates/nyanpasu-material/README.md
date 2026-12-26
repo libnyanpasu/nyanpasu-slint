@@ -108,6 +108,8 @@ nyanpasu_material::platform::select_overlay_backend_with(BackendOptions { text_i
 The `ripple` feature turns the ripple on for every component; without it a press tints the surface.
 A surface of your own gets it from `StateLayer`, whose `pointer-event` takes the events of the
 `TouchArea`. `cargo run -p nyanpasu-material --example gallery --features gallery` shows it.
+Whenever a component is added or changed, keep both `crates/nyanpasu-gallery` and
+`ui/gallery.slint` in sync (see [`crates/nyanpasu-gallery/README.md`](../nyanpasu-gallery/README.md)).
 
 Menus and toasts place themselves, which Wayland does not allow; `platform::is_wayland` tells.
 

@@ -41,8 +41,11 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 window. [`compare/`](compare) has pictures of the web interface, and `nyanpasu-material-compare` tests
 the components against them.
 
-`cargo run -p nyanpasu-gallery` opens the gallery of both component crates. Its
-[README](crates/nyanpasu-gallery/README.md) tells how to add a page and how the web page is built.
+`cargo run -p nyanpasu-gallery` opens the gallery of both component crates. Every component
+addition or change—including new variants, states, icons, or color roles—must update
+[`nyanpasu-gallery`](crates/nyanpasu-gallery) (and `crates/nyanpasu-material/ui/gallery.slint` for
+Material components) in the same change. Its [README](crates/nyanpasu-gallery/README.md) tells how
+to update pages and how the web page is built.
 
 The color tests compare with vectors from the official `@material/material-color-utilities`.
 [`oracle/`](oracle) writes them, and CI checks that they are current:

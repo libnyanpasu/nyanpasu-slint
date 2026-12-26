@@ -5,8 +5,10 @@ export component IconsPage inherits Page {
     title: "Icons";
     summary: "Google's Material Symbols, rounded. They take the color you give them and stay sharp at any scale.";
     property <[{ name: string, icon: image }]> icons: [
+        { name: "add", icon: Icons.add },
         { name: "alt-route", icon: Icons.alt-route },
         { name: "bolt", icon: Icons.bolt },
+        { name: "box", icon: Icons.box },
         { name: "bug-report", icon: Icons.bug-report },
         { name: "check", icon: Icons.check },
         { name: "chevron-right", icon: Icons.chevron-right },
@@ -20,20 +22,27 @@ export component IconsPage inherits Page {
         { name: "folder-open", icon: Icons.folder-open },
         { name: "keep", icon: Icons.keep },
         { name: "keep-off", icon: Icons.keep-off },
+        { name: "menu-open", icon: Icons.menu-open },
+        { name: "more-horiz", icon: Icons.more-horiz },
         { name: "network-ping", icon: Icons.network-ping },
         { name: "open-in-full", icon: Icons.open-in-full },
         { name: "priority-high", icon: Icons.priority-high },
         { name: "public", icon: Icons.public },
+        { name: "remove", icon: Icons.remove },
         { name: "restart-alt", icon: Icons.restart-alt },
+        { name: "search", icon: Icons.search },
         { name: "settings-ethernet", icon: Icons.settings-ethernet },
         { name: "shield", icon: Icons.shield },
         { name: "terminal", icon: Icons.terminal },
         { name: "tune", icon: Icons.tune },
+        { name: "visibility", icon: Icons.visibility },
+        { name: "visibility-off", icon: Icons.visibility-off },
         { name: "warning", icon: Icons.warning },
     ];
 
     Specimen {
-        title: "Icon";
+        title: "Icons";
+        note: "A window embeds only the icons it references from Icons.";
         code: "Image { source: Icons.bolt; width: 24px; height: 24px; colorize: Theme.colors.on-surface; }";
 
         FlexboxLayout {
@@ -43,7 +52,7 @@ export component IconsPage inherits Page {
                 width: Grid.tile-width(root.specimen-width, 112px, 8px);
                 height: 84px;
                 border-radius: 14px;
-                background: Theme.colors.surface-low;
+                background: Theme.colors.surface-container-low;
 
                 VerticalLayout {
                     padding: 12px;

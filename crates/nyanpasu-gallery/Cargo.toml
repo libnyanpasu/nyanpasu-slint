@@ -10,7 +10,7 @@ publish = false
 [dependencies]
 i-slint-backend-winit = { workspace = true }
 nyanpasu-color = { workspace = true }
-nyanpasu-material = { workspace = true, features = ['ripple'] }
+nyanpasu-material = { workspace = true, features = ['full'] }
 nyanpasu-slint = { workspace = true }
 nyanpasu-theme = { workspace = true }
 slint = { workspace = true, features = ['compat-1-2', 'unstable-fontique-012'] }

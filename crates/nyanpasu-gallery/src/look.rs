@@ -79,6 +79,9 @@ fn apply(window: &ui::App) {
         },
     });
     apply_theme!(window, ui, &theme);
+    window
+        .global::<ui::Theme>()
+        .set_mono_font_family(crate::platform::monospace_font().into());
 }
 
 fn names<T>(choices: &[(T, &str)]) -> ModelRc<SharedString> {

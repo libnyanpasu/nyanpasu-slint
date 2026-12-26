@@ -11,13 +11,23 @@ Both are the same `.slint` files. The browser draws with WebGL 2, as Linux does 
 and macOS render in software. The menu and toast windows are part of a page here, without the
 keyboard, focus and placement they get from Rust in an application.
 
-## Add a component
+## Keep the gallery in sync
 
-Put a `Specimen` with it on the page it belongs to, in `ui/pages/`. A new page also needs an entry in
-`ui/catalog.slint` and its line, with the number of that entry, in `ui/app.slint`.
+Every component addition or change in `nyanpasu-material` or `nyanpasu-slint` must update the
+gallery in the same pull request:
 
-`cargo test -p nyanpasu-gallery` renders every page. With
-`NYANPASU_MATERIAL_SNAPSHOT_DIR=<directory>` it keeps the images.
+- **New component**: add a `Specimen` demonstrating its states and `.slint` usage snippet to the
+  matching page in `ui/pages/` (for `nyanpasu-material`, also add it to
+  `crates/nyanpasu-material/ui/gallery.slint`). If a new page is needed, add an entry in
+  `ui/catalog.slint` and a matching branch in `ui/app.slint`.
+- **Changed component**: when adding or modifying variants, sizes, states, props, icons, or color
+  roles, update the existing `Specimen` and its `code` snippet to reflect the change (and update
+  `ui/pages/icons.slint` or `ui/pages/colors.slint` for new icons or tokens).
+
+`cargo test -p nyanpasu-gallery` verifies both that every page renders in light and dark modes
+(desktop and narrow widths) and that every exported component of `nyanpasu-material` and
+`nyanpasu-slint`—as well as every icon in `Icons`—is shown in `ui/pages/`. With
+`NYANPASU_MATERIAL_SNAPSHOT_DIR=<directory>` it keeps the rendered PNG images.
 
 ## The web page
 

@@ -1,11 +1,11 @@
-import { StateLayer, Theme } from "@nyanpasu-material";
-import { Grid, Page, Specimen } from "../parts.slint";
+import { FocusRing, Pressable, Ripple, Shape, StateLayer, Theme } from "@nyanpasu-material";
+import { Grid, Label, Page, Specimen } from "../parts.slint";
 
 component Surface inherits Rectangle {
     in property <string> text;
     in property <color> foreground;
-    height: 160px;
-    border-radius: 28px;
+    height: 140px;
+    border-radius: Shape.extra-large;
 
     layer := StateLayer {
         border-radius: root.border-radius;
@@ -28,19 +28,131 @@ component Surface inherits Rectangle {
 
 export component RipplePage inherits Page {
     property <length> surface-width: Grid.tile-width(root.specimen-width, 200px, 12px);
-    title: "Ripple";
-    summary: "Press and hold a surface. Every pressable component has the wave with the crate feature ripple, and only a tint without it.";
+    property <int> pressable-clicks;
+    property <bool> demo-ring: true;
+    property <[{ name: string, px: string, radius: length }]> shapes: [
+        { name: "none", px: "0px", radius: Shape.none },
+        { name: "extra-small", px: "4px", radius: Shape.extra-small },
+        { name: "small", px: "8px", radius: Shape.small },
+        { name: "medium", px: "12px", radius: Shape.medium },
+        { name: "large", px: "16px", radius: Shape.large },
+        { name: "large-increased", px: "20px", radius: Shape.large-increased },
+        { name: "extra-large", px: "28px", radius: Shape.extra-large },
+        { name: "extra-large-increased", px: "32px", radius: Shape.extra-large-increased },
+        { name: "extra-extra-large", px: "48px", radius: Shape.extra-extra-large },
+        { name: "full", px: "pill", radius: Shape.full },
+    ];
+
+    title: "Primitives & motion";
+    summary: "Building blocks for custom surfaces: StateLayer, Ripple, Pressable, FocusRing and the 10-step Shape scale.";
 
     Specimen {
-        title: "StateLayer";
-        note: "Shows hover, press and focus on a surface of your own.";
+        title: "StateLayer and Ripple";
+        note: "Press and hold a surface. With the crate feature ripple, every pressable surface paints the Material 3 Expressive wave.";
         code: "layer := StateLayer {\n    border-radius: root.border-radius;\n    tint: Theme.colors.on-primary-container;\n    hovered: touch.has-hover;\n    pressed: touch.pressed;\n}\ntouch := TouchArea {\n    pointer-event(event) => { layer.pointer-event(event, self.mouse-x, self.mouse-y); }\n}";
 
         FlexboxLayout {
             spacing: 12px;
             Surface { width: root.surface-width; text: "Primary container"; background: Theme.colors.primary-container; foreground: Theme.colors.on-primary-container; }
             Surface { width: root.surface-width; text: "Tertiary"; background: Theme.colors.tertiary; foreground: Theme.colors.on-tertiary; }
-            Surface { width: root.surface-width; text: "Highest surface"; background: Theme.colors.surface-highest; foreground: Theme.colors.on-surface; }
+            Surface { width: root.surface-width; text: "Highest surface"; background: Theme.colors.surface-container-highest; foreground: Theme.colors.on-surface; }
+        }
+    }
+
+    Specimen {
+        title: "Pressable and FocusRing";
+        note: "Pressable combines TouchArea, FocusScope, FocusRing and Ripple for custom interactive elements. Use Tab to see keyboard-only focus rings.";
+        code: "Pressable {\n    corner-radius: Shape.large;\n    background: Theme.colors.surface-container-low;\n    clicked => { … }\n}";
+
+        FlexboxLayout {
+            spacing: 16px;
+
+            Pressable {
+                width: Grid.tile-width(root.specimen-width, 220px, 16px);
+                height: 76px;
+                corner-radius: Shape.large;
+                background: Theme.colors.surface-container-low;
+                accessible-role: button;
+                accessible-label: "Custom pressable surface";
+                clicked => { root.pressable-clicks += 1; }
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 2px;
+                    alignment: center;
+                    Text { text: "Custom Pressable"; color: Theme.colors.on-surface; font-size: 14px; font-weight: 600; }
+                    Label { text: root.pressable-clicks == 0 ? "Click or Tab + Space" : "Activated \{root.pressable-clicks} times"; }
+                }
+            }
+
+            Rectangle {
+                width: Grid.tile-width(root.specimen-width, 220px, 16px);
+                height: 76px;
+                border-radius: Shape.large;
+                background: Theme.colors.secondary-container;
+
+                raw-ripple := Ripple {
+                    width: 100%;
+                    height: 100%;
+                    corner-radius: Shape.large;
+                    tint: Theme.colors.on-secondary-container;
+                    held: raw-touch.pressed;
+                }
+
+                ring := FocusRing {
+                    focused: raw-focus.has-focus;
+                    corner-radius: Shape.large;
+                    inset: true;
+                }
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 2px;
+                    alignment: center;
+                    Text { text: "Direct Ripple + FocusRing"; color: Theme.colors.on-secondary-container; font-size: 14px; font-weight: 600; }
+                    Text { text: "Tab here to show FocusRing"; color: Theme.colors.on-secondary-container; font-size: 12px; }
+                }
+
+                raw-focus := FocusScope {
+                    focus-gained(reason) => { ring.focus-gained(reason); }
+                }
+
+                raw-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                            raw-ripple.start(self.mouse-x, self.mouse-y);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Shape";
+        note: "The 10 Material 3 Expressive corner radius tokens in Shape.";
+        code: "border-radius: Shape.extra-large;";
+
+        FlexboxLayout {
+            spacing: 10px;
+
+            for entry in root.shapes: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 136px, 10px);
+                height: 72px;
+                border-radius: min(entry.radius, self.height / 2);
+                border-width: 1px;
+                border-color: Theme.colors.outline-variant;
+                background: Theme.colors.surface-container-low;
+
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 2px;
+                    alignment: center;
+                    Text { text: entry.name; color: Theme.colors.on-surface; font-size: 12px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+                    Label { text: entry.px; font-size: 11px; horizontal-alignment: center; }
+                }
+            }
         }
     }
 }

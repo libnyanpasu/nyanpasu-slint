@@ -1,0 +1,305 @@
+import {
+    Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Button, ButtonKind, ButtonSize, Card,
+    CardContent, CardFooter, CardHeader, CardVariant, CodeBlock, CodeBlockVariant, EmptyState,
+    EmptyStateSize, FloatingSurface, FloatingSurfaceVariant, GlassControlGroup, GroupPosition,
+    HighlightText, IconButton, Icons, InlineCode, Item, ItemAction, ItemGroup, ItemLeadingVariant,
+    ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, SearchField, Separator, SeriesTone, Shape,
+    Skeleton, SkeletonVariant, StorageBar, TextMarquee, Theme, VerticalSeparator
+} from "@nyanpasu-material";
+import { Grid, Label, Page, Specimen } from "../parts.slint";
+
+export component SurfacesPage inherits Page {
+    title: "Surfaces";
+    summary: "Cards, floating surfaces, settings item groups, badges, code blocks, highlighted text, marquees, storage bars, empty states and skeletons.";
+    property <length> card-width: Grid.tile-width(root.specimen-width, 220px, 12px);
+    property <bool> item-tun: true;
+    property <bool> item-proxy: true;
+    property <int> item-clicks;
+    property <string> highlight-query: "proxy";
+    property <bool> storage-busy;
+    property <int> code-copies;
+
+    Specimen {
+        title: "Card";
+        note: "Basic, raised and outline variants with optional CardHeader, CardContent and CardFooter.";
+        code: "Card {\n    CardHeader { text: \"Core\"; divider: true; }\n    CardContent { position: GroupPosition.last; Text { text: \"Running\"; } }\n    CardFooter { Button { text: \"Restart\"; } }\n}";
+
+        FlexboxLayout {
+            spacing: 12px;
+
+            Card {
+                width: root.card-width;
+                variant: CardVariant.raised;
+                CardHeader {
+                    text: "Raised card";
+                    divider: true;
+                    IconButton { label: "Settings"; icon: Icons.tune; }
+                }
+                CardContent {
+                    Label { text: "Elevated card with header divider and footer actions."; wrap: word-wrap; }
+                }
+                CardFooter {
+                    Button { text: "Cancel"; kind: ButtonKind.basic; size: ButtonSize.small; }
+                    Button { text: "Restart"; size: ButtonSize.small; }
+                }
+            }
+
+            Card {
+                width: root.card-width;
+                variant: CardVariant.outline;
+                CardHeader { text: "Outline card"; }
+                CardContent {
+                    position: GroupPosition.last;
+                    Label { text: "Bordered card for lower-emphasis grouping on the same surface."; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "FloatingSurface and GlassControlGroup";
+        note: "Surfaces for floating overlays inside a window. Glass renders with the opaque high-contrast fallback.";
+        code: "FloatingSurface { border-radius: Shape.large; /* … */ }\nGlassControlGroup { IconButton { label: \"Copy\"; icon: Icons.content-copy; } }";
+
+        FlexboxLayout {
+            spacing: 12px;
+            cross-axis-alignment: center;
+
+            FloatingSurface {
+                border-radius: Shape.large;
+                HorizontalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Image { source: Icons.bolt; width: 18px; height: 18px; colorize: Theme.colors.primary; }
+                    Text { text: "Solid FloatingSurface"; color: Theme.colors.on-surface; font-size: 13px; vertical-alignment: center; }
+                }
+            }
+
+            FloatingSurface {
+                variant: FloatingSurfaceVariant.glass;
+                border-radius: Shape.large;
+                HorizontalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+                    Image { source: Icons.shield; width: 18px; height: 18px; colorize: Theme.colors.primary; }
+                    Text { text: "Glass FloatingSurface"; color: Theme.colors.on-surface; font-size: 13px; vertical-alignment: center; }
+                }
+            }
+
+            GlassControlGroup {
+                IconButton { label: "Copy"; icon: Icons.content-copy; }
+                IconButton { label: "Tune"; icon: Icons.tune; }
+                IconButton { label: "Close"; icon: Icons.close; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "ItemGroup and settings items";
+        note: "ItemSection and ItemGroup stack Item, ItemSwitch, ItemSplitSwitch and ItemAction with joined corners via GroupPosition.";
+        code: "ItemSection {\n    title: \"Network\";\n    ItemGroup {\n        ItemSwitch { position: GroupPosition.first; title: \"TUN mode\"; checked <=> root.tun; }\n        ItemAction { position: GroupPosition.last; title: \"DNS\"; value: \"1.1.1.1\"; clicked => { … } }\n    }\n}";
+
+        Rectangle {
+            border-radius: Shape.large;
+            background: Theme.colors.canvas;
+
+            VerticalLayout {
+                padding: 14px;
+                ItemSection {
+                    title: "Network";
+                    description: "これらの設定はすぐに反映されます。";
+                    ItemGroup {
+                        Item {
+                            position: GroupPosition.first;
+                            title: "Core version";
+                            description: "Display-only Item with custom trailing content";
+                            icon: Icons.bolt;
+                            leading-variant: ItemLeadingVariant.tonal;
+                            Badge { text: "v1.19"; variant: BadgeVariant.primary; }
+                        }
+                        ItemSwitch {
+                            position: GroupPosition.middle;
+                            title: "TUN 模式";
+                            description: "Takes the traffic of every program";
+                            icon: Icons.settings-ethernet;
+                            leading-variant: ItemLeadingVariant.tonal;
+                            checked <=> root.item-tun;
+                        }
+                        ItemSplitSwitch {
+                            position: GroupPosition.middle;
+                            title: "System proxy";
+                            value: "7890";
+                            icon: Icons.network-ping;
+                            checked <=> root.item-proxy;
+                            action => { root.item-clicks += 1; }
+                        }
+                        ItemAction {
+                            position: GroupPosition.middle;
+                            title: "DNS";
+                            value: "1.1.1.1";
+                            icon: Icons.public;
+                            leading-variant: ItemLeadingVariant.tonal;
+                            clicked => { root.item-clicks += 1; }
+                        }
+                        ItemAction {
+                            position: GroupPosition.last;
+                            title: "Reset";
+                            destructive: true;
+                            show-chevron: false;
+                            enabled: false;
+                        }
+                    }
+                }
+            }
+        }
+
+        Label { text: root.item-clicks == 0 ? "Click System proxy row or DNS row." : "Row actions triggered: \{root.item-clicks}"; }
+    }
+
+    Specimen {
+        title: "Badge, BadgeDot and Kbd";
+        note: "Six badge variants, three sizes, pill or rounded shape, status dots and keyboard caps.";
+        code: "Badge { text: \"Beta\"; variant: BadgeVariant.primary; }\nBadgeDot { label: \"Update available\"; }\nKbd { text: \"Ctrl\"; }";
+
+        FlexboxLayout {
+            spacing: 8px;
+            cross-axis-alignment: center;
+            Badge { text: "Neutral"; }
+            Badge { text: "推荐"; icon: Icons.check; variant: BadgeVariant.primary; }
+            Badge { text: "Secondary"; variant: BadgeVariant.secondary; }
+            Badge { text: "Small"; size: BadgeSize.small; shape: BadgeShape.rounded; variant: BadgeVariant.tertiary; }
+            Badge { text: "Outline"; variant: BadgeVariant.outline; }
+            Badge { text: "12"; size: BadgeSize.count; variant: BadgeVariant.error; label: "12 updates"; }
+            BadgeDot { label: "Update available"; }
+            VerticalSeparator { height: 22px; }
+            Kbd { text: "Ctrl"; }
+            Kbd { text: "Shift"; }
+            Kbd { text: "P"; }
+        }
+    }
+
+    Specimen {
+        title: "CodeBlock and InlineCode";
+        note: "Horizontal scrolling for long lines, optional header and copy action, and inline monospace snippets.";
+        code: "CodeBlock { header: \"config.yaml\"; code: root.config; copy => { root.copy() } }\nInlineCode { text: \"mixed-port\"; }";
+
+        FlexboxLayout {
+            spacing: 6px;
+            cross-axis-alignment: center;
+            Label { text: "Set"; font-size: 13px; }
+            InlineCode { text: "mixed-port: 7890"; }
+            Label { text: "to listen on HTTP and SOCKS5 together."; font-size: 13px; }
+        }
+
+        CodeBlock {
+            header: "config.yaml";
+            code: "mixed-port: 7890\nmode: rule\n# 注释 · コメント";
+            copy => {
+                root.code-copies += 1;
+                true
+            }
+        }
+
+        CodeBlock {
+            header: "outlined.toml";
+            variant: CodeBlockVariant.outlined;
+            code: "[features]\ndefault = [\"button\", \"inter\"]";
+            copy => {
+                root.code-copies += 1;
+                true
+            }
+        }
+
+        if root.code-copies > 0: Label { text: "Copied code \{root.code-copies} times"; }
+    }
+
+    Specimen {
+        title: "HighlightText and TextMarquee";
+        note: "HighlightText marks case-insensitive matches across Latin and CJK scripts. TextMarquee scrolls only when text overflows.";
+        code: "HighlightText { text: root.name; search-text: root.query; }\nTextMarquee { text: root.long-name; fade-edges: true; surface: Theme.colors.card; }";
+
+        SearchField { placeholder: "Highlight term"; text <=> root.highlight-query; }
+        HighlightText { text: "Proxy 代理节点 for the system proxy (Clash Nyanpasu)"; search-text: root.highlight-query; }
+        TextMarquee {
+            text: "日本 東京 01 — a proxy node whose name is longer than the space available here, so it gently scrolls across the line";
+            fade-edges: true;
+            surface: Theme.colors.card;
+        }
+    }
+
+    Specimen {
+        title: "StorageBar";
+        note: "Proportional segmented bar with legend and a busy placeholder state.";
+        code: "StorageBar {\n    label: \"Logs 12 MB, cache 30 MB\";\n    segments: [{ label: \"Logs\", value: 12, value-text: \"12 MB\", tone: SeriesTone.series-1 }];\n}";
+
+        StorageBar {
+            label: "Logs 12 MB, cache 30 MB, free 58 MB";
+            busy: root.storage-busy;
+            segments: [
+                { label: "日志", value: 12, value-text: "12 MB", tone: SeriesTone.series-1 },
+                { label: "Cache", value: 30, value-text: "30 MB", tone: SeriesTone.series-2 },
+                { label: "Rules", value: 10, value-text: "10 MB", tone: SeriesTone.series-3 },
+                { label: "Free", value: 48, value-text: "48 MB", tone: SeriesTone.neutral },
+            ];
+        }
+
+        FlexboxLayout {
+            Button {
+                text: root.storage-busy ? "Show values" : "Simulate busy";
+                kind: ButtonKind.tonal;
+                size: ButtonSize.small;
+                clicked => { root.storage-busy = !root.storage-busy; }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Separator, EmptyState and Skeleton";
+        note: "Dividers, empty-view placeholders in normal or compact size, and pulsing skeleton shapes.";
+        code: "Separator { }\nEmptyState { message: \"No connections\"; description: \"The core is not running.\"; }\nSkeleton { variant: SkeletonVariant.text; }";
+
+        Separator { }
+
+        FlexboxLayout {
+            spacing: 12px;
+
+            Rectangle {
+                width: root.card-width;
+                border-radius: Shape.large;
+                background: Theme.colors.surface-container-low;
+                VerticalLayout {
+                    padding: 12px;
+                    EmptyState {
+                        size: EmptyStateSize.compact;
+                        message: "没有连接";
+                        description: "The core is not running.";
+                        Button { text: "Start"; kind: ButtonKind.tonal; size: ButtonSize.small; }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: root.card-width;
+                border-radius: Shape.large;
+                background: Theme.colors.surface-container-low;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Skeleton { variant: SkeletonVariant.circular; height: 36px; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 6px;
+                            alignment: center;
+                            Skeleton { variant: SkeletonVariant.text; }
+                            Skeleton { variant: SkeletonVariant.text; width: 65%; }
+                        }
+                    }
+                    Skeleton { variant: SkeletonVariant.rounded; height: 40px; }
+                    Skeleton { variant: SkeletonVariant.rectangular; height: 14px; }
+                }
+            }
+        }
+    }
+}

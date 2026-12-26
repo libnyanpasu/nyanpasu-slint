@@ -9,17 +9,54 @@ export component ColorsPage inherits Page {
     property <[{ name: string, text: string, fill: color, on: color }]> roles: [
         { name: "primary", text: "on-primary", fill: Theme.colors.primary, on: Theme.colors.on-primary },
         { name: "primary-container", text: "on-primary-container", fill: Theme.colors.primary-container, on: Theme.colors.on-primary-container },
+        { name: "secondary", text: "on-secondary", fill: Theme.colors.secondary, on: Theme.colors.on-secondary },
         { name: "secondary-container", text: "on-secondary-container", fill: Theme.colors.secondary-container, on: Theme.colors.on-secondary-container },
         { name: "tertiary", text: "on-tertiary", fill: Theme.colors.tertiary, on: Theme.colors.on-tertiary },
+        { name: "tertiary-container", text: "on-tertiary-container", fill: Theme.colors.tertiary-container, on: Theme.colors.on-tertiary-container },
         { name: "error", text: "on-error", fill: Theme.colors.error, on: Theme.colors.on-error },
         { name: "error-container", text: "on-error-container", fill: Theme.colors.error-container, on: Theme.colors.on-error-container },
-        { name: "surface-low", text: "on-surface", fill: Theme.colors.surface-low, on: Theme.colors.on-surface },
-        { name: "surface", text: "on-surface", fill: Theme.colors.surface, on: Theme.colors.on-surface },
-        { name: "surface-highest", text: "on-surface", fill: Theme.colors.surface-highest, on: Theme.colors.on-surface },
+        { name: "canvas", text: "on-surface", fill: Theme.colors.canvas, on: Theme.colors.on-surface },
         { name: "card", text: "on-surface-variant", fill: Theme.colors.card, on: Theme.colors.on-surface-variant },
+        { name: "surface-container-lowest", text: "on-surface", fill: Theme.colors.surface-container-lowest, on: Theme.colors.on-surface },
+        { name: "surface-container-low", text: "on-surface", fill: Theme.colors.surface-container-low, on: Theme.colors.on-surface },
+        { name: "surface-container", text: "on-surface", fill: Theme.colors.surface-container, on: Theme.colors.on-surface },
+        { name: "surface-container-high", text: "on-surface", fill: Theme.colors.surface-container-high, on: Theme.colors.on-surface },
+        { name: "surface-container-highest", text: "on-surface", fill: Theme.colors.surface-container-highest, on: Theme.colors.on-surface },
         { name: "inverse-surface", text: "inverse-on-surface", fill: Theme.colors.inverse-surface, on: Theme.colors.inverse-on-surface },
-        { name: "outline", text: "surface", fill: Theme.colors.outline, on: Theme.colors.surface },
+        { name: "outline", text: "background", fill: Theme.colors.outline, on: Theme.colors.background },
         { name: "outline-variant", text: "on-surface", fill: Theme.colors.outline-variant, on: Theme.colors.on-surface },
+    ];
+    property <[{ name: string, text: string, fill: color, on: color }]> fixed-roles: [
+        { name: "red-container", text: "on-red-container", fill: Theme.colors.red-container, on: Theme.colors.on-red-container },
+        { name: "orange-container", text: "on-orange-container", fill: Theme.colors.orange-container, on: Theme.colors.on-orange-container },
+        { name: "yellow-container", text: "on-yellow-container", fill: Theme.colors.yellow-container, on: Theme.colors.on-yellow-container },
+        { name: "green-container", text: "on-green-container", fill: Theme.colors.green-container, on: Theme.colors.on-green-container },
+        { name: "cyan-container", text: "on-cyan-container", fill: Theme.colors.cyan-container, on: Theme.colors.on-cyan-container },
+        { name: "blue-container", text: "on-blue-container", fill: Theme.colors.blue-container, on: Theme.colors.on-blue-container },
+        { name: "purple-container", text: "on-purple-container", fill: Theme.colors.purple-container, on: Theme.colors.on-purple-container },
+        { name: "pink-container", text: "on-pink-container", fill: Theme.colors.pink-container, on: Theme.colors.on-pink-container },
+    ];
+    property <[{ name: string, fill: color }]> series-roles: [
+        { name: "series-1", fill: Theme.colors.series-1 },
+        { name: "series-2", fill: Theme.colors.series-2 },
+        { name: "series-3", fill: Theme.colors.series-3 },
+        { name: "series-4", fill: Theme.colors.series-4 },
+        { name: "series-5", fill: Theme.colors.series-5 },
+        { name: "ok", fill: Theme.colors.ok },
+        { name: "warn", fill: Theme.colors.warn },
+        { name: "tc", fill: Theme.colors.tc },
+    ];
+    property <[{ name: string, fill: color }]> syntax-roles: [
+        { name: "syntax-foreground", fill: Theme.colors.syntax-foreground },
+        { name: "syntax-comment", fill: Theme.colors.syntax-comment },
+        { name: "syntax-keyword", fill: Theme.colors.syntax-keyword },
+        { name: "syntax-function", fill: Theme.colors.syntax-function },
+        { name: "syntax-constant", fill: Theme.colors.syntax-constant },
+        { name: "syntax-string", fill: Theme.colors.syntax-string },
+        { name: "syntax-parameter", fill: Theme.colors.syntax-parameter },
+        { name: "syntax-inserted", fill: Theme.colors.syntax-inserted },
+        { name: "syntax-deleted", fill: Theme.colors.syntax-deleted },
+        { name: "syntax-changed", fill: Theme.colors.syntax-changed },
     ];
 
     Specimen {
@@ -62,7 +99,7 @@ export component ColorsPage inherits Page {
 
     Specimen {
         title: "Roles";
-        note: "The roles in Theme.colors. The second line of each is the role of what is drawn on it.";
+        note: "The dynamic roles and surface ladder in Theme.colors. The second line of each is the role of what is drawn on it.";
         code: "background: Theme.colors.primary-container;\ncolor: Theme.colors.on-primary-container;";
 
         FlexboxLayout {
@@ -82,6 +119,107 @@ export component ColorsPage inherits Page {
                     alignment: center;
                     Text { text: role.name; color: role.on; font-size: 14px; font-weight: 600; overflow: elide; }
                     Text { text: role.text; color: role.on; font-size: 12px; overflow: elide; }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Fixed hues, status and series";
+        note: "Hues that do not follow the source color, for telling navigation items, chart series and status apart.";
+        code: "background: Theme.colors.blue-container;\ncolor: Theme.colors.on-blue-container;";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for role in root.fixed-roles: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 160px, 8px);
+                height: 68px;
+                border-radius: 14px;
+                background: role.fill;
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 2px;
+                    alignment: center;
+                    Text { text: role.name; color: role.on; font-size: 13px; font-weight: 600; overflow: elide; }
+                    Text { text: role.text; color: role.on; font-size: 11px; overflow: elide; }
+                }
+            }
+        }
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for entry in root.series-roles: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 120px, 8px);
+                height: 44px;
+                border-radius: 12px;
+                background: Theme.colors.surface-container-low;
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 8px;
+                    alignment: start;
+
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: 16px;
+                        height: 16px;
+                        border-radius: 8px;
+                        background: entry.fill;
+                    }
+
+                    Text {
+                        text: entry.name;
+                        color: Theme.colors.on-surface;
+                        font-size: 12px;
+                        font-weight: 500;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+
+    Specimen {
+        title: "Syntax";
+        note: "Code highlighting colors generated alongside the Material scheme.";
+        code: "color: Theme.colors.syntax-keyword;";
+
+        FlexboxLayout {
+            spacing: 8px;
+
+            for entry in root.syntax-roles: Rectangle {
+                width: Grid.tile-width(root.specimen-width, 150px, 8px);
+                height: 42px;
+                border-radius: 12px;
+                background: Theme.colors.surface-container-low;
+
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 8px;
+                    alignment: start;
+
+                    Rectangle {
+                        y: (parent.height - self.height) / 2;
+                        width: 14px;
+                        height: 14px;
+                        border-radius: 7px;
+                        background: entry.fill;
+                    }
+
+                    Text {
+                        text: entry.name;
+                        color: entry.fill;
+                        font-size: 12px;
+                        font-weight: 500;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
                 }
             }
         }
