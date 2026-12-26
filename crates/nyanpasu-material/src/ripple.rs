@@ -13,9 +13,6 @@ use slint::{Color, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecMode
 const NOISE_CELL_SIZE: f32 = 2.1;
 /// AOSP scales the radius of the surface's circumcircle by this.
 const MAX_RADIUS_SCALE: f32 = 2.3;
-/// The soft edge of the wave needs more than the 12% state layer to read.
-const WAVE_ALPHA: f32 = 0.2;
-const SPARKLE_ALPHA: f32 = 141.0 / 255.0;
 /// AOSP advances the noise phase by 7000 / 214 units over 7 seconds.
 const NOISE_PHASE_RATE: f64 = 32.0 / 7000.0;
 const ENTER_MILLIS: f64 = 450.0;
@@ -26,7 +23,8 @@ const ENTER_MILLIS: f64 = 450.0;
 pub struct Frame {
     pub width: f32,
     pub height: f32,
-    pub corner_radius: f32,
+    /// Clockwise from the top left.
+    pub corner_radii: [f32; 4],
     pub touch_x: f32,
     pub touch_y: f32,
     /// How much of the enter time has passed, up to 1.
@@ -37,6 +35,13 @@ pub struct Frame {
     pub seed: f32,
     /// The color of the content on the surface.
     pub tint: Color,
+    /// Whether the wave drifts to the center of the surface.
+    pub centers: bool,
+    /// How strong the wave and the sparkles are.
+    pub opacity: f32,
+    pub sparkle_opacity: f32,
+    /// Scales how far the wave reaches.
+    pub radius_scale: f32,
 }
 
 /// Draws `frame`, clipped to the rounded corners of its surface, because the
@@ -93,22 +98,30 @@ fn pixels(frame: &Frame) -> SharedPixelBuffer<Rgba8Pixel> {
             linear
         }
     };
-    let wave_alpha = fade_in.min(fade_out) * WAVE_ALPHA * tint.alpha;
+    let wave_alpha = fade_in.min(fade_out) * frame.opacity * tint.alpha;
     let sparkle_fade = fade_in.min(1.0 - sub_progress(0.4, 0.5, progress));
 
-    let to_center = (progress * 2.0).min(1.0);
+    let to_center = if frame.centers {
+        (progress * 2.0).min(1.0)
+    } else {
+        0.0
+    };
     let center = (
         mix(frame.touch_x, width / 2.0, to_center),
         mix(frame.touch_y, height / 2.0, to_center),
     );
-    let max_radius = length(width, height) / 2.0 * MAX_RADIUS_SCALE;
+    let max_radius = length(width, height) / 2.0 * MAX_RADIUS_SCALE * frame.radius_scale;
     let radius = max_radius * progress;
     let ring = 0.05 * max_radius;
     let noise = Noise::new(
         f64::from(frame.seed) + f64::from(frame.entered) * ENTER_MILLIS * NOISE_PHASE_RATE,
     );
-    let sparkle_color = if on_light_surface { 0.0 } else { SPARKLE_ALPHA };
-    let mask = CornerMask::new(width, height, frame.corner_radius);
+    let sparkle_color = if on_light_surface {
+        0.0
+    } else {
+        frame.sparkle_opacity
+    };
+    let mask = CornerMask::new(width, height, frame.corner_radii);
 
     // Which cells of the current row of cells sparkle.
     let mut cells = vec![false; (width / NOISE_CELL_SIZE) as usize + 1];
@@ -139,7 +152,7 @@ fn pixels(frame: &Frame) -> SharedPixelBuffer<Rgba8Pixel> {
                     - soft_circle(distance, (radius - ring).max(0.0), 1.0);
                 ring.clamp(0.0, 1.0)
                     * sparkle_fade
-                    * SPARKLE_ALPHA
+                    * frame.sparkle_opacity
                     * noise.turbulence(x / width, y / height)
             } else {
                 0.0
@@ -151,7 +164,7 @@ fn pixels(frame: &Frame) -> SharedPixelBuffer<Rgba8Pixel> {
                 r: channel(tint.red),
                 g: channel(tint.green),
                 b: channel(tint.blue),
-                a: (mix(wave, SPARKLE_ALPHA, sparkle) * coverage + 0.5) as u8,
+                a: (mix(wave, frame.sparkle_opacity, sparkle) * coverage + 0.5) as u8,
             };
         }
     }
@@ -240,25 +253,34 @@ impl Grid {
 /// How much of a pixel lies inside a rounded rectangle.
 struct CornerMask {
     half: (f32, f32),
-    radius: f32,
+    /// Clockwise from the top left.
+    radii: [f32; 4],
 }
 
 impl CornerMask {
-    fn new(width: f32, height: f32, radius: f32) -> Self {
+    fn new(width: f32, height: f32, radii: [f32; 4]) -> Self {
         let half = (width / 2.0, height / 2.0);
         Self {
             half,
-            radius: radius.clamp(0.0, half.0.min(half.1)),
+            radii: radii.map(|radius| radius.clamp(0.0, half.0.min(half.1))),
         }
     }
 
     fn coverage(&self, x: f32, y: f32) -> f32 {
-        let dx = (x - self.half.0).abs() - (self.half.0 - self.radius);
-        let dy = (y - self.half.1).abs() - (self.half.1 - self.radius);
+        let (dx, dy) = (x - self.half.0, y - self.half.1);
+        let [top_left, top_right, bottom_right, bottom_left] = self.radii;
+        let radius = match (dx < 0.0, dy < 0.0) {
+            (true, true) => top_left,
+            (false, true) => top_right,
+            (false, false) => bottom_right,
+            (true, false) => bottom_left,
+        };
+        let dx = dx.abs() - (self.half.0 - radius);
+        let dy = dy.abs() - (self.half.1 - radius);
         if dx <= 0.0 || dy <= 0.0 {
             return 1.0;
         }
-        (self.radius - length(dx, dy) + 0.5).clamp(0.0, 1.0)
+        (radius - length(dx, dy) + 0.5).clamp(0.0, 1.0)
     }
 }
 
@@ -318,13 +340,17 @@ mod tests {
         Frame {
             width: 160.0,
             height: 80.0,
-            corner_radius: 40.0,
+            corner_radii: [40.0; 4],
             touch_x: 20.0,
             touch_y: 40.0,
             entered,
             exited,
             seed: 1234.0,
             tint,
+            centers: true,
+            opacity: 0.2,
+            sparkle_opacity: 141.0 / 255.0,
+            radius_scale: 1.0,
         }
     }
 
@@ -349,6 +375,32 @@ mod tests {
     }
 
     #[test]
+    fn each_corner_has_its_own_radius() {
+        let pixels = pixels(&Frame {
+            corner_radii: [40.0, 0.0, 0.0, 40.0],
+            ..frame(1.0, 0.0, Color::from_rgb_u8(255, 255, 255))
+        });
+        assert_eq!(alpha_at(&pixels, 1, 1), 0);
+        assert!(alpha_at(&pixels, 158, 1) > 0);
+        assert!(alpha_at(&pixels, 158, 78) > 0);
+        assert_eq!(alpha_at(&pixels, 1, 78), 0);
+    }
+
+    #[test]
+    fn a_wave_that_does_not_center_stays_where_it_started() {
+        let wave = |centers| {
+            let pixels = pixels(&Frame {
+                centers,
+                radius_scale: 0.4,
+                ..frame(0.8, 0.0, Color::from_rgb_u8(0, 0, 0))
+            });
+            (alpha_at(&pixels, 20, 40), alpha_at(&pixels, 150, 40))
+        };
+        let (centered, stayed) = (wave(true), wave(false));
+        assert!(stayed.0 > centered.0 || stayed.1 < centered.1);
+    }
+
+    #[test]
     fn a_held_wave_has_no_sparkles() {
         let distinct = |entered: f32| {
             let mut alphas: Vec<_> = pixels(&frame(entered, 0.0, Color::from_rgb_u8(0, 0, 0)))
@@ -360,7 +412,7 @@ mod tests {
             alphas.dedup();
             alphas.last().copied().unwrap()
         };
-        let wave = (WAVE_ALPHA * 255.0).round() as u8;
+        let wave = (0.2_f32 * 255.0).round() as u8;
         assert!(distinct(0.5) > wave, "sparkles are stronger than the wave");
         assert!(distinct(1.0) <= wave);
     }

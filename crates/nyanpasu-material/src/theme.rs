@@ -1,58 +1,180 @@
 use nyanpasu_color::{Argb, ColorScheme, Mode};
-use nyanpasu_theme::{Appearance, generate};
+use nyanpasu_theme::{Appearance, SyntaxColors, generate};
 use slint::Color;
 
-/// Declares [`ThemeTokens`] with the scheme role each token takes, and
-/// [`apply_theme!`]'s copy of it into a component's own `Tokens`.
-macro_rules! theme_tokens {
-    ($($token:ident: $role:ident),+ $(,)?) => {
-        /// The colors of the `Tokens` struct in `ui/theme.slint`, apart from
-        /// the ones that differ by mode.
+/// Calls the macro in the brackets with every field of `Tokens` in `ui/theme.slint`:
+/// the one list of them on the Rust side. A `syntax` field stands beside its
+/// name in `SyntaxColors`.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __tokens {
+    ([$($then:tt)+] $($argument:tt)*) => {
+        $($then)+! {
+            [$($argument)*]
+            roles {
+                primary on_primary primary_container on_primary_container secondary on_secondary
+                secondary_container on_secondary_container tertiary on_tertiary
+                tertiary_container on_tertiary_container error on_error error_container
+                on_error_container background on_background on_surface surface_dim
+                surface_bright surface_container_lowest surface_container_low surface_container
+                surface_container_high surface_container_highest surface_variant
+                on_surface_variant surface_tint outline outline_variant shadow scrim
+                inverse_surface inverse_on_surface inverse_primary primary_fixed
+                primary_fixed_dim on_primary_fixed on_primary_fixed_variant secondary_fixed
+                secondary_fixed_dim on_secondary_fixed on_secondary_fixed_variant tertiary_fixed
+                tertiary_fixed_dim on_tertiary_fixed on_tertiary_fixed_variant
+            }
+            derived { canvas card surface surface_low surface_highest }
+            fixed {
+                red_container on_red_container orange_container on_orange_container
+                yellow_container on_yellow_container green_container on_green_container
+                cyan_container on_cyan_container blue_container on_blue_container
+                purple_container on_purple_container pink_container on_pink_container tc ok warn
+                series_1 series_2 series_3 series_4 series_5
+            }
+            syntax {
+                syntax_foreground = foreground
+                syntax_comment = comment
+                syntax_keyword = keyword
+                syntax_function = function
+                syntax_constant = constant
+                syntax_string = string
+                syntax_string_expression = string_expression
+                syntax_parameter = parameter
+                syntax_punctuation = punctuation
+                syntax_link = link
+                syntax_inserted = inserted
+                syntax_deleted = deleted
+                syntax_changed = changed
+            }
+        }
+    };
+}
+
+macro_rules! declare_tokens {
+    (
+        []
+        roles { $($role:ident)+ }
+        derived { $($derived:ident)+ }
+        fixed { $($fixed:ident)+ }
+        syntax { $($syntax:ident = $syntax_name:ident)+ }
+    ) => {
+        /// The colors of the `Tokens` struct in `ui/theme.slint`, which says
+        /// what each is for.
         #[derive(Debug, Clone, Copy, PartialEq)]
         pub struct ThemeTokens {
-            /// The surface of a card that lies on the desktop: the lightest
-            /// container in light mode.
-            pub card: Color,
-            $(pub $token: Color),+
+            $(pub $role: Color,)+
+            $(pub $derived: Color,)+
+            $(pub $fixed: Color,)+
+            $(pub $syntax: Color,)+
+        }
+
+        /// The colors that depend on the mode but not on the theme.
+        struct FixedColors {
+            $($fixed: u32,)+
         }
 
         impl ThemeTokens {
-            fn new(scheme: &ColorScheme, mode: Mode) -> Self {
+            fn new(scheme: &ColorScheme, syntax: &SyntaxColors, mode: Mode) -> Self {
+                let (canvas, card, fixed) = match mode {
+                    Mode::Light => (
+                        scheme.surface_container_low,
+                        scheme.surface_container_lowest,
+                        &LIGHT,
+                    ),
+                    Mode::Dark => (scheme.background, scheme.surface_container, &DARK),
+                };
                 Self {
-                    card: color(match mode {
-                        Mode::Light => scheme.surface_container_lowest,
-                        Mode::Dark => scheme.surface_container,
-                    }),
-                    $($token: color(scheme.$role)),+
+                    $($role: color(scheme.$role),)+
+                    canvas: color(canvas),
+                    card: color(card),
+                    surface: color(scheme.surface_container_high),
+                    surface_low: color(scheme.surface_container_low),
+                    surface_highest: color(scheme.surface_container_highest),
+                    $($fixed: Color::from_argb_encoded(0xff00_0000 | fixed.$fixed),)+
+                    $($syntax: color(syntax.$syntax_name),)+
                 }
             }
         }
     };
 }
 
-theme_tokens! {
-    surface: surface_container_high,
-    surface_low: surface_container_low,
-    surface_highest: surface_container_highest,
-    on_surface: on_surface,
-    on_surface_variant: on_surface_variant,
-    outline: outline,
-    outline_variant: outline_variant,
-    primary: primary,
-    on_primary: on_primary,
-    primary_container: primary_container,
-    on_primary_container: on_primary_container,
-    secondary_container: secondary_container,
-    on_secondary_container: on_secondary_container,
-    tertiary: tertiary,
-    on_tertiary: on_tertiary,
-    error: error,
-    on_error: on_error,
-    error_container: error_container,
-    on_error_container: on_error_container,
-    inverse_surface: inverse_surface,
-    inverse_on_surface: inverse_on_surface,
+__tokens!([declare_tokens]);
+
+/// Copies [`ThemeTokens`] into the `Tokens` of a component.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __copy_tokens {
+    (
+        [$ui:ident, $from:expr]
+        roles { $($role:ident)+ }
+        derived { $($derived:ident)+ }
+        fixed { $($fixed:ident)+ }
+        syntax { $($syntax:ident = $syntax_name:ident)+ }
+    ) => {
+        $ui::Tokens {
+            $($role: $from.$role,)+
+            $($derived: $from.$derived,)+
+            $($fixed: $from.$fixed,)+
+            $($syntax: $from.$syntax,)+
+        }
+    };
 }
+
+/// From the web's `theme.css` and `tokens.css`, as `0xrrggbb`.
+const LIGHT: FixedColors = FixedColors {
+    red_container: 0xff_dad7,
+    on_red_container: 0x41_0004,
+    orange_container: 0xff_dcc6,
+    on_orange_container: 0x30_1400,
+    yellow_container: 0xff_df91,
+    on_yellow_container: 0x24_1a00,
+    green_container: 0x94_f8ab,
+    on_green_container: 0x00_210c,
+    cyan_container: 0xb3_ebff,
+    on_cyan_container: 0x00_1f27,
+    blue_container: 0xdb_e1ff,
+    on_blue_container: 0x00_174c,
+    purple_container: 0xee_dcff,
+    on_purple_container: 0x29_0054,
+    pink_container: 0xff_d8e6,
+    on_pink_container: 0x3d_0023,
+    tc: 0x74_777f,
+    ok: 0x1b_6d3b,
+    warn: 0x8a_5100,
+    series_1: 0x25_7de0,
+    series_2: 0xf4_7230,
+    series_3: 0x00_b894,
+    series_4: 0xf2_a600,
+    series_5: 0xee_7fac,
+};
+
+const DARK: FixedColors = FixedColors {
+    red_container: 0x85_2221,
+    on_red_container: 0xff_dad7,
+    orange_container: 0x71_3700,
+    on_orange_container: 0xff_dcc6,
+    yellow_container: 0x59_4400,
+    on_yellow_container: 0xff_df91,
+    green_container: 0x00_5226,
+    on_green_container: 0x94_f8ab,
+    cyan_container: 0x00_4e5f,
+    on_cyan_container: 0xb3_ebff,
+    blue_container: 0x00_3da9,
+    on_blue_container: 0xdb_e1ff,
+    purple_container: 0x5d_289c,
+    on_purple_container: 0xee_dcff,
+    pink_container: 0x85_1855,
+    on_pink_container: 0xff_d8e6,
+    tc: 0x8e_9099,
+    ok: 0x7b_dc95,
+    warn: 0xff_b870,
+    series_1: 0x33_8ced,
+    series_2: 0xe7_6624,
+    series_3: 0x00_a888,
+    series_4: 0xd2_8e05,
+    series_5: 0xe2_4d8b,
+};
 
 /// The colors of both modes and the mode to show, ready for [`apply_theme!`].
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -66,11 +188,13 @@ impl WindowTheme {
     /// Computes the colors for `appearance`.
     #[must_use]
     pub fn new(appearance: &Appearance) -> Self {
-        let schemes = generate(&appearance.options).schemes;
+        let nyanpasu_theme::Theme {
+            schemes, syntax, ..
+        } = generate(&appearance.options);
         Self {
             mode: appearance.mode,
-            light: ThemeTokens::new(&schemes.light, Mode::Light),
-            dark: ThemeTokens::new(&schemes.dark, Mode::Dark),
+            light: ThemeTokens::new(&schemes.light, &syntax.light, Mode::Light),
+            dark: ThemeTokens::new(&schemes.dark, &syntax.dark, Mode::Dark),
         }
     }
 }
@@ -93,30 +217,8 @@ fn color(Argb(argb): Argb) -> Color {
 macro_rules! apply_theme {
     ($component:expr, $ui:ident, $theme:expr) => {{
         let theme: &$crate::WindowTheme = $theme;
-        let tokens = |tokens: &$crate::ThemeTokens| $ui::Tokens {
-            surface: tokens.surface,
-            surface_low: tokens.surface_low,
-            surface_highest: tokens.surface_highest,
-            card: tokens.card,
-            on_surface: tokens.on_surface,
-            on_surface_variant: tokens.on_surface_variant,
-            outline: tokens.outline,
-            outline_variant: tokens.outline_variant,
-            primary: tokens.primary,
-            on_primary: tokens.on_primary,
-            primary_container: tokens.primary_container,
-            on_primary_container: tokens.on_primary_container,
-            secondary_container: tokens.secondary_container,
-            on_secondary_container: tokens.on_secondary_container,
-            tertiary: tokens.tertiary,
-            on_tertiary: tokens.on_tertiary,
-            error: tokens.error,
-            on_error: tokens.on_error,
-            error_container: tokens.error_container,
-            on_error_container: tokens.on_error_container,
-            inverse_surface: tokens.inverse_surface,
-            inverse_on_surface: tokens.inverse_on_surface,
-        };
+        let tokens =
+            |tokens: &$crate::ThemeTokens| $crate::__tokens!([$crate::__copy_tokens] $ui, tokens);
         let global = ::slint::ComponentHandle::global::<$ui::Theme>($component);
         global.set_light(tokens(&theme.light));
         global.set_dark(tokens(&theme.dark));
@@ -141,13 +243,22 @@ macro_rules! __apply_ripple {
             $crate::ripple::render(&$crate::ripple::Frame {
                 width: frame.width,
                 height: frame.height,
-                corner_radius: frame.corner_radius,
+                corner_radii: [
+                    frame.top_left_radius,
+                    frame.top_right_radius,
+                    frame.bottom_right_radius,
+                    frame.bottom_left_radius,
+                ],
                 touch_x: frame.touch_x,
                 touch_y: frame.touch_y,
                 entered: frame.entered,
                 exited: frame.exited,
                 seed: frame.seed,
                 tint: frame.tint,
+                centers: frame.centers,
+                opacity: frame.opacity,
+                sparkle_opacity: frame.sparkle_opacity,
+                radius_scale: frame.radius_scale,
             })
         });
         $global.on_ripple_added($crate::ripple::add_wave);
