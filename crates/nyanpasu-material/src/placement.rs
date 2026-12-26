@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::motion::RevealDirection;
+
 /// A point on the desktop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Point {
@@ -94,6 +96,27 @@ pub fn beside(parent: Rect, top: i32, gap: i32, size: Size, bounds: Rect) -> Rec
     };
     let y = top.min(bounds.bottom() - size.height).max(bounds.y);
     Rect::at(Point { x, y }, size)
+}
+
+/// Direction a root menu should glide toward based on whether it opened above
+/// or below `pointer`.
+#[must_use]
+pub fn root_reveal_direction(pointer: Point, rect: Rect) -> RevealDirection {
+    if rect.y < pointer.y && rect.bottom() <= pointer.y + 4 {
+        RevealDirection::Up
+    } else {
+        RevealDirection::Down
+    }
+}
+
+/// Direction a submenu should glide toward relative to its `parent` panel.
+#[must_use]
+pub fn submenu_reveal_direction(parent: Rect, child: Rect) -> RevealDirection {
+    if child.x + child.width / 2 < parent.x + parent.width / 2 {
+        RevealDirection::Left
+    } else {
+        RevealDirection::Right
+    }
 }
 
 /// Centers a toast at the bottom of `area`, `margin` above its edge.
@@ -211,6 +234,41 @@ mod tests {
             ..SCREEN
         };
         assert_eq!(beside(parent, 0, 2, MENU, narrow).x, 200);
+    }
+
+    #[test]
+    fn reveal_directions_match_anchor_and_cascade_side() {
+        let top_pointer = Point { x: 100, y: 40 };
+        let below = at_pointer(top_pointer, MENU, SCREEN.inset(8));
+        assert_eq!(
+            root_reveal_direction(top_pointer, below),
+            RevealDirection::Down
+        );
+
+        let bottom_pointer = Point { x: 900, y: 780 };
+        let above = at_pointer(bottom_pointer, MENU, SCREEN.inset(8));
+        assert_eq!(
+            root_reveal_direction(bottom_pointer, above),
+            RevealDirection::Up
+        );
+
+        let parent = Rect {
+            x: 100,
+            y: 100,
+            width: 200,
+            height: 300,
+        };
+        let right = beside(parent, 150, 2, MENU, SCREEN);
+        assert_eq!(
+            submenu_reveal_direction(parent, right),
+            RevealDirection::Right
+        );
+        let right_edge = Rect { x: 790, ..parent };
+        let left = beside(right_edge, 150, 2, MENU, SCREEN);
+        assert_eq!(
+            submenu_reveal_direction(right_edge, left),
+            RevealDirection::Left
+        );
     }
 
     #[test]
