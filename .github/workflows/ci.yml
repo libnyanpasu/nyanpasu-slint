@@ -37,6 +37,14 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --all-features
+      # `tests/library.rs` compiles each component on its own; these are the
+      # combinations that change the Rust code.
+      - name: Feature combinations
+        shell: bash
+        run: |
+          for features in '' menu toast inter default; do
+            cargo clippy -p nyanpasu-material --lib --no-default-features --features "$features" -- -D warnings
+          done
 
   color-vectors:
     name: Color vectors

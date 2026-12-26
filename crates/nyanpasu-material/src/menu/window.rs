@@ -13,7 +13,7 @@ use slint::{
 
 use super::{
     cascade::{Input, Key, Spot},
-    model::{ChoiceDetail, DetailTone, EntryId, MenuIcon, MenuItem, MenuPage, TileAccent},
+    model::{ChoiceDetail, DetailTone, EntryId, MenuItem, MenuPage, TileAccent},
     session::{MenuAnchor, MenuSession, Outcome},
 };
 use crate::{
@@ -722,38 +722,5 @@ fn menu_row(item: &MenuItem) -> ui::MenuRow {
             },
             ..row
         },
-    }
-}
-
-impl From<MenuIcon> for ui::IconName {
-    fn from(icon: MenuIcon) -> Self {
-        match icon {
-            MenuIcon::None => Self::None,
-            MenuIcon::AltRoute => Self::AltRoute,
-            MenuIcon::Bolt => Self::Bolt,
-            MenuIcon::BugReport => Self::BugReport,
-            MenuIcon::Check => Self::Check,
-            MenuIcon::ChevronRight => Self::ChevronRight,
-            MenuIcon::Close => Self::Close,
-            MenuIcon::CloseFullscreen => Self::CloseFullscreen,
-            MenuIcon::ContentCopy => Self::ContentCopy,
-            MenuIcon::Dashboard => Self::Dashboard,
-            MenuIcon::DriveFileMove => Self::DriveFileMove,
-            MenuIcon::ExitToApp => Self::ExitToApp,
-            MenuIcon::FolderCode => Self::FolderCode,
-            MenuIcon::FolderOpen => Self::FolderOpen,
-            MenuIcon::Keep => Self::Keep,
-            MenuIcon::KeepOff => Self::KeepOff,
-            MenuIcon::NetworkPing => Self::NetworkPing,
-            MenuIcon::OpenInFull => Self::OpenInFull,
-            MenuIcon::PriorityHigh => Self::PriorityHigh,
-            MenuIcon::Public => Self::Public,
-            MenuIcon::RestartAlt => Self::RestartAlt,
-            MenuIcon::SettingsEthernet => Self::SettingsEthernet,
-            MenuIcon::Shield => Self::Shield,
-            MenuIcon::Terminal => Self::Terminal,
-            MenuIcon::Tune => Self::Tune,
-            MenuIcon::Warning => Self::Warning,
-        }
     }
 }

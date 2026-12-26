@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::cascade::{RowRole, Spot};
+use crate::icon::MenuIcon;
 
 /// Names an entry in [`MenuEvent::Activated`](super::MenuEvent::Activated).
 /// The menu only hands it back.
@@ -115,38 +116,6 @@ pub enum DetailTone {
     Good,
     Slow,
     Bad,
-}
-
-/// The glyphs of `IconName` in `ui/icon.slint`.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum MenuIcon {
-    #[default]
-    None,
-    AltRoute,
-    Bolt,
-    BugReport,
-    Check,
-    ChevronRight,
-    Close,
-    CloseFullscreen,
-    ContentCopy,
-    Dashboard,
-    DriveFileMove,
-    ExitToApp,
-    FolderCode,
-    FolderOpen,
-    Keep,
-    KeepOff,
-    NetworkPing,
-    OpenInFull,
-    PriorityHigh,
-    Public,
-    RestartAlt,
-    SettingsEthernet,
-    Shield,
-    Terminal,
-    Tune,
-    Warning,
 }
 
 /// The padding of a panel, on every side.

@@ -10,9 +10,39 @@ windows. The colors come from `nyanpasu-theme`.
 | `menu::Menu` | A menu whose submenus open as windows beside their row, driven like a system menu. |
 | `toast::Toast` | A short message at the bottom of the screen that never takes the focus. |
 | `platform::select_overlay_backend()` | winit as the Slint platform of transparent, frameless windows. |
-| `configure_fonts()` | The bundled Inter, and the CJK fallbacks of a language. |
+| `configure_fonts()` | The CJK fallbacks of a language, and the bundled Inter with the feature `inter`. |
 | `Ripple` | Feature `ripple`: the patterned Material 3 Expressive ripple on every pressable surface. |
 | `testing` | Feature `testing`: snapshots of windows without an OS window. |
+
+## Features
+
+Each component is a feature named like its file in `ui/`, and enables the components it uses. The
+default features are what the crate had before it had features. To choose:
+
+```toml
+nyanpasu-material = { git = '…', rev = '…', default-features = false, features = ['button', 'inter'] }
+```
+
+Using a component whose feature is off is an error that names it:
+
+```text
+error: 'needs-the-cargo-feature-button-of-nyanpasu-material' cannot be used as an element
+```
+
+| Feature | What it adds |
+| --- | --- |
+| `button`, `progress`, `segmented`, `status-icon`, `step-mark`, `toggle-tile` | The component. `status-icon` is `StatusShape`. |
+| `actions`, `expressive`, `surfaces` | The components of one group. |
+| `menu`, `toast` | The module of that name and its windows. |
+| `inter` | The bundled Inter. Without it text is in the system's font. |
+| `ripple` | The ripple, see below. |
+| `testing`, `gallery` | Render tests, and the window with every component. |
+| `full` | Everything apart from `testing` and `gallery`. |
+
+What this saves is compile time. Slint already leaves out the components a window does not use, and
+the linker the windows an application does not open, so the size of the application only changes with
+`inter`, by about 470 KB. Features add up over the whole build: another crate that enables one
+enables it for you.
 
 ## Use
 
@@ -47,12 +77,13 @@ Then, before the first window:
 nyanpasu_material::platform::select_overlay_backend()?;
 nyanpasu_material::configure_fonts("en");
 let window = ui::MainWindow::new()?;
+// After `configure_fonts`: it also sets the font.
 nyanpasu_material::apply_theme!(&window, ui, &WindowTheme::new(&appearance));
 ```
 
 The `ripple` feature turns the ripple on for every component; without it a press tints the surface.
 A surface of your own gets it from `StateLayer`, whose `pointer-event` takes the events of the
-`TouchArea`. `cargo run -p nyanpasu-material --example gallery --features testing,ripple` shows it.
+`TouchArea`. `cargo run -p nyanpasu-material --example gallery --features gallery` shows it.
 
 Menus and toasts place themselves, which Wayland does not allow; `platform::is_wayland` tells.
 

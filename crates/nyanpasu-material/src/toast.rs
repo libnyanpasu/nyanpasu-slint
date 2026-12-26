@@ -12,7 +12,7 @@ use slint::{ComponentHandle as _, PlatformError, SharedString, Timer, TimerMode}
 
 use crate::{
     WindowTheme, apply_theme,
-    menu::MenuIcon,
+    icon::MenuIcon,
     placement::{Rect, Size, at_bottom},
     platform::{WindowRole, prevent_activation, with_window_role},
     ui,
@@ -170,5 +170,82 @@ fn hide(window: &RefCell<Option<ui::ToastWindow>>) {
         && let Err(error) = window.hide()
     {
         eprintln!("Failed to hide the toast: {error}");
+    }
+}
+
+#[cfg(all(test, feature = "testing"))]
+mod tests {
+    use super::*;
+    use crate::{
+        Appearance, AppearanceMode,
+        testing::{Snapshot, install_headless_platform},
+    };
+
+    fn toast_shows(theme: &WindowTheme, name: &str, clock: &Cell<Duration>) {
+        let toast = Toast::new("Toast");
+        let content = |label: &str, detail: &str, failed| ToastContent {
+            icon: MenuIcon::NetworkPing,
+            label: label.into(),
+            detail: detail.into(),
+            failed,
+        };
+        let place = ToastPlace {
+            work_area: Rect {
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 1080,
+            },
+            scale: 1.5,
+        };
+        let shot = |file: &str| {
+            let window = toast.window();
+            let size = (window.get_toast_width(), window.get_toast_height());
+            let snapshot = Snapshot::take(window.window(), size, place.scale);
+            snapshot.assert_corners_transparent();
+            // The last glyphs are inside the pill, left of its end padding.
+            let background = snapshot.at(12.0, 28.0);
+            assert!(snapshot.marks((size.0 - 60.0, size.0 - 22.0), (14.0, 42.0), background) > 20);
+            assert_eq!(
+                snapshot.marks((size.0 - 20.0, size.0 - 12.0), (24.0, 32.0), background),
+                0
+            );
+            snapshot.save(&format!("{file}-{name}"));
+            size.0
+        };
+
+        toast
+            .show(theme, &content("系统代理", "已启用", false), place)
+            .unwrap();
+        let short = shot("toast");
+        clock.set(clock.get() + TOAST_DURATION / 2);
+        slint::platform::update_timers_and_animations();
+        // The next one takes its place, resizes it and gets its full time.
+        toast
+            .show(theme, &content(&"长".repeat(60), "", true), place)
+            .unwrap();
+        assert!(shot("toast-failed") > short);
+        assert_eq!(toast.window().get_toast_width(), 420.0);
+        clock.set(clock.get() + TOAST_DURATION / 2);
+        slint::platform::update_timers_and_animations();
+        assert!(toast.is_shown());
+        clock.set(clock.get() + TOAST_DURATION);
+        slint::platform::update_timers_and_animations();
+        assert!(!toast.is_shown());
+    }
+
+    #[test]
+    fn a_toast_fits_its_text_and_leaves() {
+        let clock = install_headless_platform();
+        for (mode, name) in [
+            (AppearanceMode::Light, "light"),
+            (AppearanceMode::Dark, "dark"),
+        ] {
+            let theme = WindowTheme::new(&Appearance {
+                mode,
+                ..Default::default()
+            });
+            toast_shows(&theme, name, &clock);
+        }
     }
 }

@@ -20,3 +20,28 @@ impl Gallery {
         self.0.run()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        Appearance, AppearanceMode,
+        testing::{Snapshot, install_headless_platform},
+    };
+
+    #[test]
+    fn it_renders_in_both_modes() {
+        install_headless_platform();
+        for (mode, name) in [
+            (AppearanceMode::Light, "light"),
+            (AppearanceMode::Dark, "dark"),
+        ] {
+            let theme = WindowTheme::new(&Appearance {
+                mode,
+                ..Default::default()
+            });
+            let gallery = Gallery::new(&theme).unwrap();
+            Snapshot::take(gallery.window(), (560.0, 400.0), 1.5).save(&format!("gallery-{name}"));
+        }
+    }
+}

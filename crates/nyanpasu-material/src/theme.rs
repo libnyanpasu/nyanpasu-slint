@@ -120,6 +120,7 @@ macro_rules! apply_theme {
         let global = ::slint::ComponentHandle::global::<$ui::Theme>($component);
         global.set_light(tokens(&theme.light));
         global.set_dark(tokens(&theme.dark));
+        global.set_font_family($crate::font_family().into());
         global.set_mode(match theme.mode {
             $crate::AppearanceMode::System => $ui::ThemeMode::System,
             $crate::AppearanceMode::Light => $ui::ThemeMode::Light,
