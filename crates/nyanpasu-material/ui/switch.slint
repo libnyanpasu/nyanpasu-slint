@@ -1,0 +1,164 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Icons } from "icon.slint";
+
+// Turns one thing on or off, at once.
+export component Switch {
+    // What it turns on, for screen readers. The text beside it is not its own.
+    in property <string> label;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    // What is behind it. A disabled switch fades into this color: with an
+    // opacity its thumb would show the track through.
+    in property <color> surface: Theme.colors.canvas;
+    out property <bool> has-focus: focus.has-focus;
+    callback toggled;
+
+    property <color> track-color: shown(checked ? Theme.colors.primary : Theme.colors.surface-container-highest);
+    property <color> border-color: shown(checked ? Theme.colors.primary : Theme.colors.outline);
+    property <color> thumb-color: shown(checked ? Theme.colors.on-primary : Theme.colors.outline);
+
+    pure function shown(color: color) -> color {
+        enabled ? color : color.mix(surface, 38%)
+    }
+
+    function toggle() {
+        checked = !checked;
+        toggled();
+    }
+
+    width: 52px;
+    height: 32px;
+    forward-focus: focus;
+
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.toggle();
+        }
+    }
+
+    track := Rectangle {
+        border-radius: self.height / 2;
+        border-width: 2px;
+        border-color: root.border-color;
+        background: root.track-color;
+        animate border-color, background { duration: Motion.short; easing: Motion.standard; }
+
+        thumb := Rectangle {
+            x: root.checked ? 24px : 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: self.height / 2;
+            background: root.thumb-color;
+            animate x { duration: Motion.unless-reduced(256.51ms); easing: spring(0.3468); }
+            animate background { duration: Motion.short; easing: Motion.standard; }
+
+            check := Image {
+                width: root.checked ? 16px : 9.6px;
+                height: self.width;
+                opacity: root.checked ? 1 : 0;
+                source: Icons.check;
+                colorize: root.shown(Theme.colors.primary);
+                animate width, opacity { duration: Motion.unless-reduced(140ms); easing: ease-out; }
+            }
+
+            close := Image {
+                width: root.checked ? 9.6px : 16px;
+                height: self.width;
+                opacity: root.checked ? 0 : 1;
+                source: Icons.close;
+                colorize: root.shown(Theme.colors.surface-container-highest);
+                animate width, opacity { duration: Motion.unless-reduced(140ms); easing: ease-out; }
+            }
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.enabled;
+        corner-radius: Shape.full;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            ring.focus-gained(reason);
+        }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.enabled) {
+                return reject;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    root.toggle();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => {
+            focus.focus();
+            root.toggle();
+        }
+    }
+}
+
+// A setting in a list: its name, and the switch at the end of the row. More
+// than the name goes inside, below it.
+export component SwitchItem inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled;
+
+    min-height: 64px;
+    vertical-stretch: 0;
+    border-radius: Shape.large;
+    background: Theme.colors.card;
+    forward-focus: control;
+
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+
+            Text {
+                text: root.text;
+                color: Theme.colors.on-surface;
+                font-size: 16px;
+                wrap: word-wrap;
+            }
+
+            @children
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            control := Switch {
+                label: root.text;
+                checked <=> root.checked;
+                enabled: root.enabled;
+                surface: Theme.colors.card;
+                toggled => {
+                    root.toggled();
+                }
+            }
+        }
+    }
+}

@@ -68,7 +68,7 @@ Slint 解析 `lib.slint` 重新导出的全部文件，不管用没用到。给�
 | 都不编译            | 12,458,840 字节 |
 | 菜单、toast、gallery | 12,458,456 字节 |
 
-两者只差 384 字节：没调用的窗口代码会被链接器去掉。所以 feature 能省的是编译时间（§2.2、§2.3），不是代码体积。唯一能明显减小二进制的是内置字体：`configure_fonts()` 一定会引用它，约 470 KB。
+两者只差 384 字节：没调用的窗口代码会被链接器去掉。所以 feature 能省的是编译时间（§2.2、§2.3），不是代码体积。唯一能明显减小二进制的是内置字体：`configure_fonts()` 一定会引用它，当时约 470 KB，加上 500 字重后约 560 KB。
 
 结论要如实告诉使用方：组件 feature 的作用是明确声明用了什么、少编译、少解析，并挡住误用；“没选的不进入产物”主要由 Slint 编译器和链接器保证。
 
@@ -288,13 +288,16 @@ Cargo 会合并依赖图里所有 feature。启用 feature 只会：把占位换
 
 试点（§7 批次 0）完成后用同一脚本测量 `最小`（`default-features = false` + `switch`）、`典型`（`default` + `ripple`）、`全开`（`full`），记录编译时间和二进制大小，写进 `crates/nyanpasu-material/README.md`；之后每批更新一次。
 
+批次 0 的结果：调试构建里重编本 crate 和使用方，最小 2.5 s，典型 6.0 s，全开 5.9 s。同一个窗口用最小和全开编译，release 产物相差 569,088 字节，与三个 Inter 字体文件的 561,768 字节基本相同。
+
 ### 4.6 现有使用方升级
 
-会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名；唯一的例外是 `Gallery` 移出 `testing`，批次 0 就生效，clash-nyanpasu 没用到它。
+会让下游改代码的变化全部集中在批次 2 的一个 PR，下游只需要改一次。批次 0、1 只增加，不改名；例外是 `Gallery` 移出 `testing`（clash-nyanpasu 没用到它）和字体的光学尺寸，批次 0 就生效。
 
 | 变化 | 谁受影响 | 怎么改 |
 | ---- | -------- | ------ |
 | 引入 `default` | 无 | 不用改。要少编译时写 `default-features = false` |
+| 内置 Inter 从 18pt 光学尺寸改为网页用的 14pt（批次 0） | 所有调用 `configure_fonts()` 的窗口：拉丁文字宽约 1.7%。字体名从 `Inter 18pt` 变为 `Inter 14pt` | 用 `Theme.font-family` 的不用改；写死字体名的要改。窗口里刚好放下的文字要看一眼：crash-reporter 的搬迁窗口在最小尺寸 520×500 下会多换一行，`relocation.slint` 的 `min-height` 和 `relocation_render_tests.rs` 里的尺寸要从 500 改为 505 |
 | `testing` 不再包含 `Gallery` | 用到 `nyanpasu_material::Gallery` 的测试；clash-nyanpasu 没有 | 改开 `gallery` |
 | `StatusShape` → `StatusIcon`，`StatusKind` → `StatusIconKind` | crash-reporter 的 `parts`、`dialog` 等 | 改名。漏改会编译报错 |
 | 图标属性从 `IconName` 改为 `image`；`Icon`、`IconName` 不再导出 | crash-reporter 的窗口 | `IconName.close` → `Icons.close`；`in property <IconName>` → `<image>`；`Icon { name: … }` → `Image { source: …; colorize: …; }` |
@@ -338,22 +341,22 @@ Slint 侧的样例窗口、占位报错和逐组件导入检查放在单独的 c
 
 CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文字依赖系统字体，不和网页截图比，另写测试检查没有截断、没有缺字。
 
-已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因、区域和放宽后的数值，尽量只放宽那一块（如四个角）；没有原因的放宽不允许。文档的差异表由它生成。
+已知差异（如 superellipse 圆角）写进样例的 `differences`，包含原因、区域和放宽后的数值，尽量只放宽那一块（如四个角）；没有原因的放宽不允许。`docs/components.md` 写同样的原因，由测试检查没有漏写。
 
 动效不靠截图判定：弹簧参数由 §5.3 从源文件比对；关键组件另取动效中间几个时间点的位置，与网页的解析解比较。
 
 无障碍属性用 `i-slint-backend-testing` 的 `ElementHandle` 读取并断言（只是测试依赖，已验证能和现有的离屏平台一起用；样例要用 `with_debug_info(true)` 编译，否则查不到子元素）。
 
-阈值在试点后按实际误差校准一次，改动记录在本文。
+试点校准的结果：阈值不用改。全部 46 组（样例 × 状态 × 明暗，含文字样例）里只有一处超标，就是滑块暗色焦点环间隙的白边，已登记为差异。网页字体 400 → 500 → 600 每档墨迹多 15.1% 和 17.8%，15% 的上限能分开。故意改错五处（图标小 2 px、边框细 1 px、一个圆角 8 → 2 px、停止点大 1 px、字号小 1 px）都能报出来。
 
 ### 5.3 防止数值漂移
 
-网页侧脚本同时从 `m3e-motion.ts`、`tokens.css`、`theme.css`、`spec.ts` 抽出弹簧、圆角、固定色，写成 `crates/nyanpasu-material/tests/fixtures/web-tokens.json`。Rust 测试断言 `.slint` 里的值与它一致。
+网页侧脚本同时从 `m3e-motion.ts`、`tokens.css`、`theme.css`、`spec.ts` 抽出弹簧、圆角、固定色，写成 `compare/reference/tokens.json`。Rust 测试断言 `.slint` 里的值与它一致。
 
 ### 5.4 什么时候跑
 
 - `cargo test`（三个平台的 CI）：Slint 渲染结果对照已提交的网页截图和数值。不需要浏览器。
-- 本机 `pnpm compare`：重新生成网页截图，输出并排的 HTML 报告（网页、Slint、差异图）到 `target/compare/`。
+- 本机 `pnpm compare`：重新生成网页截图，输出并排的 HTML 报告（网页、Slint、差异图）到 `target/tmp/compare/`。
 - 升级 `rev` 时重新生成。生成的图片依赖浏览器和字体版本，CI 不要求逐字节可重现。
 - 清单检查分两处：CI 没有网页源码，只检查 `ui/lib.slint`、`specimens.json` 和已提交的截图互相对得上；与网页 87 个模块的比对在本机 `pnpm compare` 里做。
 
@@ -540,7 +543,7 @@ CI 在三个平台上比较时只用随仓库的字体。等宽和中日韩文�
 | 文件 | 内容 | 源头 |
 | ---- | ---- | ---- |
 | `crates/nyanpasu-material/README.md` | 安装、features、三种配置的数据 | 本仓库 |
-| `crates/nyanpasu-material/docs/components.md` | 每个组件的用法、feature、网页对应模块、差异 | 本仓库；差异表由样例清单生成 |
+| `crates/nyanpasu-material/docs/components.md` | 每个组件的用法、feature、网页对应模块、差异 | 本仓库；差异与样例清单一致，由测试检查 |
 | `crates/nyanpasu-material/docs/design.md` | 原生窗口的设计规范 | 见下 |
 
 设计语言的源头仍是 clash-nyanpasu 的 `design-language.md`。`design.md` 只写原生窗口的差别和怎么用本库做到，不复述网页规则；每节链接到源文档的固定提交。引用到的每一节在 `compare/reference.json` 里记录内容的哈希，升级固定提交时哪一节变了，`pnpm compare` 会报出来，提醒同步。

@@ -2576,6 +2576,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nyanpasu-material-compare"
+version = "0.0.0"
+dependencies = [
+ "i-slint-backend-testing",
+ "nyanpasu-color",
+ "nyanpasu-material",
+ "nyanpasu-theme",
+ "png",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "nyanpasu-slint"
 version = "0.1.0"
 dependencies = [

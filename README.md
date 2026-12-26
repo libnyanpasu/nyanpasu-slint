@@ -37,8 +37,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
 
 `NYANPASU_MATERIAL_SNAPSHOT_DIR=<directory>` keeps what the render tests of `nyanpasu-material` draw, and
-`cargo run -p nyanpasu-material --example gallery --features testing` opens its components in a
-window.
+`cargo run -p nyanpasu-material --example gallery --features gallery` opens its components in a
+window. [`compare/`](compare) has pictures of the web interface, and `nyanpasu-material-compare` tests
+the components against them.
 
 `cargo run -p nyanpasu-gallery` opens the gallery of both component crates. Its
 [README](crates/nyanpasu-gallery/README.md) tells how to add a page and how the web page is built.

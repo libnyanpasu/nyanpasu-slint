@@ -26,6 +26,7 @@ default = [
 full = [
   'actions',
   'expressive',
+  'inputs',
   'surfaces',
   'inter',
   'menu',
@@ -38,20 +39,23 @@ full = [
 button = []
 progress = []
 segmented = []
+slider = []
 status-icon = []
 step-mark = []
+switch = []
 toggle-tile = []
 
 # Groups of components, after the pages of the web gallery.
 actions = ['button', 'segmented', 'toggle-tile']
 expressive = ['progress']
+inputs = ['slider', 'switch']
 surfaces = ['status-icon', 'step-mark']
 
 # Windows that cascade like the menus of the system.
 menu = ['segmented', 'toggle-tile']
 # A message window at the bottom of the screen.
 toast = []
-# The bundled Inter, about 470 KB. Without it text is in the system's font.
+# The bundled Inter, about 560 KB. Without it text is in the system's font.
 inter = []
 # The Material 3 Expressive ripple on pressed surfaces. Without it a press only
 # tints the surface.

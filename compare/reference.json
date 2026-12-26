@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/libnyanpasu/clash-nyanpasu.git",
+  "rev": "369cd74b98850dad8f1ecb1008a6188625574319",
+  "scale": 2,
+  "guides": {
+    "design-language.md": {
+      "Standardized A17 tonal surface ladder": "581ada6196da3ac3",
+      "Color pairing, states, and borders": "37aed874dec78f4f",
+      "M3E 10-step shape scale and Tailwind radius utilities": "ace3fd76b55ab5cf",
+      "Android 17 frosted translucency": "b7166a457731a55a",
+      "Dialog and modal actions": "e55808ab0a42117c",
+      "Floating actions and FAB hierarchy": "e679e68355dc8058",
+      "Adaptive width tiers": "c31fee6b4345c19c",
+      "Context menus": "058f0827fbb15d94",
+      "Popup reveal motion": "652d23e2d43d2d70",
+      "Gesture- and scroll-driven motion": "a4921ed1a70a6bf0",
+      "Dashboard widgets and Android home-screen widgets": "52b33d35a88f9752",
+      "Data overview grids and filter docks": "64c37fa3de53ece5",
+      "Scrollable regions": "72bfd4c72449736e",
+      "Transient feedback hierarchy (unified Toast pill vs NoticeCard)": "805fcbd2c4f6ea9c",
+      "Floating layer stacking and automatic bottom clearance": "2ff7d6d2204e7efc",
+      "Permitted non-dynamic color exceptions": "3e2af633953227ee",
+      "Must not (anti-patterns)": "bc2da4843287b640"
+    },
+    "typescript.md": {
+      "Build UI from project components": "bc2b5e3e313cce89",
+      "Choose the control for a setting value": "896bd137c3371cd6",
+      "Compose modals and preserve their lifecycle": "fa6fe8f8bbc9b0d7",
+      "Keep floating overlays clear of window chrome": "c05e4c256bc074a8"
+    }
+  }
+}

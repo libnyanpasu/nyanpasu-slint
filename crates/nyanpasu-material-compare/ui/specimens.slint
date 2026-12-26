@@ -1,0 +1,76 @@
+import { Slider, SliderSize, Switch, SwitchItem, Theme } from "@nyanpasu-material";
+export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
+
+component Label inherits Text {
+    x: 0px;
+    y: 0px;
+    text: "System proxy";
+    color: Theme.colors.on-surface;
+    font-size: 16px;
+}
+
+// Shows the specimen of `compare/specimens.json` with that id. The web side is
+// `compare/web/specimens.tsx`.
+export component Specimens inherits Window {
+    in property <string> specimen;
+    in property <string> canvas: "canvas";
+    in property <bool> enabled: true;
+    callback changed(value: float);
+    callback released(value: float);
+    callback toggled;
+
+    background: canvas == "card" ? Theme.colors.card : Theme.colors.canvas;
+    default-font-family: Theme.font-family;
+
+    // The component under test is the only child.
+    stage := Rectangle {
+        x: 8px;
+        y: 8px;
+        width: root.width - 16px;
+        height: root.height - 16px;
+
+        if specimen == "text-regular": Label { font-weight: 400; }
+        if specimen == "text-medium": Label { font-weight: 500; }
+        if specimen == "text-semibold": Label { font-weight: 600; }
+
+        if specimen == "switch-on": Switch {
+            x: 0px;
+            y: 0px;
+            label: "Switch";
+            checked: true;
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "switch-off": Switch {
+            x: 0px;
+            y: 0px;
+            label: "Switch";
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "switch-item": SwitchItem {
+            text: "System proxy";
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+
+        if specimen == "slider-medium": Slider {
+            label: "Slider";
+            value: 40;
+            enabled: root.enabled;
+            changed(value) => { root.changed(value); }
+            released(value) => { root.released(value); }
+        }
+        if specimen == "slider-small": Slider {
+            label: "Slider";
+            size: SliderSize.small;
+            value: 40;
+            enabled: root.enabled;
+        }
+        if specimen == "slider-full": Slider {
+            label: "Slider";
+            value: 100;
+            enabled: root.enabled;
+        }
+    }
+}
