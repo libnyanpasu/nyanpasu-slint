@@ -78,6 +78,10 @@ impl MenuSession {
         self.anchor.scale
     }
 
+    pub fn anchor_pointer(&self) -> Point {
+        self.anchor.pointer
+    }
+
     pub fn scrolled(&self, level: usize) -> f32 {
         self.levels[level].scrolled
     }

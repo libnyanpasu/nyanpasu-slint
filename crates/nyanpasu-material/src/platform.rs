@@ -1,28 +1,74 @@
 //! The Slint platform of the small native windows, and what winit does not
 //! offer them.
 
-use std::cell::Cell;
+use std::{cell::Cell, sync::OnceLock};
 
 use i_slint_backend_winit::{
     Backend,
     winit::{dpi::PhysicalPosition, window::WindowAttributes},
 };
+use serde::{Deserialize, Serialize};
 use slint::PlatformError;
 
 use crate::placement::{Point, Rect};
 
-/// The renderer unless `SLINT_BACKEND` names one. Windows and macOS render in
-/// software: softbuffer keeps per-pixel alpha there (on macOS through the
-/// workspace's softbuffer patch) and no GPU driver gets loaded. On Linux
-/// softbuffer 0.4 has no alpha, so the windows render through OpenGL. Slint
-/// only falls back to the software renderer when the GL one cannot be
-/// constructed; without a usable driver, `SLINT_BACKEND=winit-software` forces
-/// it.
-const OVERLAY_RENDERER: &str = if cfg!(any(windows, target_os = "macos")) {
+/// The default renderer when [`RendererPreference::Auto`] is chosen and
+/// `SLINT_BACKEND` does not name one. Windows and macOS default to software
+/// (low memory, per-pixel alpha via softbuffer); Linux defaults to FemtoVG
+/// OpenGL because softbuffer 0.4 has no alpha there.
+const AUTO_RENDERER: &str = if cfg!(any(windows, target_os = "macos")) {
     "software"
 } else {
     "femtovg"
 };
+
+/// Which Slint renderer to use for overlay windows.
+///
+/// The renderer is chosen once per process when [`select_overlay_backend_with`]
+/// runs; switching between [`Self::Software`] and [`Self::Wgpu`] takes effect
+/// on the next process launch. `SLINT_BACKEND=winit-<name>` always takes
+/// precedence over this preference.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RendererPreference {
+    /// Platform default: software on Windows and macOS, FemtoVG on Linux.
+    #[default]
+    Auto,
+    /// Pure CPU software renderer (lowest memory footprint, no GPU driver).
+    Software,
+    /// Hardware-accelerated FemtoVG over WGPU (Metal / DX12 / Vulkan), enabling
+    /// GPU `backdrop-blur`, scale transforms, and offscreen opacity compositing.
+    /// Falls back to [`AUTO_RENDERER`] if the `renderer-wgpu` feature is off.
+    Wgpu,
+}
+
+/// The renderer active for the current process.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActiveRenderer {
+    Software,
+    Wgpu,
+    FemtoVgGl,
+}
+
+static ACTIVE_RENDERER: OnceLock<ActiveRenderer> = OnceLock::new();
+
+/// Returns the renderer active for the current process. Defaults to
+/// [`ActiveRenderer::Software`] in headless test runs where
+/// [`select_overlay_backend_with`] was not called.
+#[must_use]
+pub fn active_renderer() -> ActiveRenderer {
+    ACTIVE_RENDERER
+        .get()
+        .copied()
+        .unwrap_or(ActiveRenderer::Software)
+}
+
+/// Whether the active renderer is GPU-accelerated (WGPU or FemtoVG OpenGL) and
+/// therefore supports `backdrop-blur`, scale transforms, and offscreen opacity.
+#[must_use]
+pub fn is_gpu_renderer() -> bool {
+    !matches!(active_renderer(), ActiveRenderer::Software)
+}
 
 /// What a window is to the window manager.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -56,6 +102,8 @@ pub fn with_window_role<T>(role: WindowRole, create: impl FnOnce() -> T) -> T {
 pub struct BackendOptions {
     /// Text to write, also in languages that take an IME.
     pub text_input: bool,
+    /// Preferred Slint renderer (`Software` vs `Wgpu`).
+    pub renderer: RendererPreference,
 }
 
 /// Makes winit the process's Slint platform for transparent, frameless windows
@@ -69,15 +117,17 @@ pub fn select_overlay_backend() -> Result<(), PlatformError> {
 
 /// [`select_overlay_backend`] for windows that need more.
 pub fn select_overlay_backend_with(options: BackendOptions) -> Result<(), PlatformError> {
-    #[cfg(not(windows))]
-    let _ = options;
     #[cfg(windows)]
     if !options.text_input {
         disable_ime();
     }
 
+    let chosen = resolve_renderer_name(options.renderer);
+    let active = classify_renderer(&chosen);
+    let _ = ACTIVE_RENDERER.set(active);
+
     let builder = Backend::builder()
-        .with_renderer_name(renderer_name())
+        .with_renderer_name(chosen)
         .with_window_attributes_hook(overlay_attributes);
     #[cfg(target_os = "macos")]
     let builder = builder.with_event_loop_builder(accessory_event_loop());
@@ -97,12 +147,33 @@ fn disable_ime() {
 }
 
 /// The renderer `SLINT_BACKEND=winit-<renderer>` names, read the way Slint's
-/// backend selector reads it, or [`OVERLAY_RENDERER`].
-fn renderer_name() -> String {
-    std::env::var("SLINT_BACKEND")
+/// backend selector reads it, or the renderer chosen by `preference`.
+fn resolve_renderer_name(preference: RendererPreference) -> String {
+    if let Some(env_renderer) = std::env::var("SLINT_BACKEND")
         .ok()
         .and_then(|backend| backend.strip_prefix("winit-").map(str::to_owned))
-        .unwrap_or_else(|| OVERLAY_RENDERER.to_owned())
+    {
+        return env_renderer;
+    }
+    match preference {
+        RendererPreference::Auto => AUTO_RENDERER.to_owned(),
+        RendererPreference::Software => "software".to_owned(),
+        RendererPreference::Wgpu => {
+            if cfg!(feature = "renderer-wgpu") {
+                "femtovg-wgpu".to_owned()
+            } else {
+                AUTO_RENDERER.to_owned()
+            }
+        }
+    }
+}
+
+fn classify_renderer(name: &str) -> ActiveRenderer {
+    match name {
+        "software" | "sw" => ActiveRenderer::Software,
+        "femtovg-wgpu" => ActiveRenderer::Wgpu,
+        _ => ActiveRenderer::FemtoVgGl,
+    }
 }
 
 fn overlay_attributes(attributes: WindowAttributes) -> WindowAttributes {
@@ -145,6 +216,335 @@ fn accessory_event_loop() -> i_slint_backend_winit::EventLoopBuilder {
         // menu opens.
         .with_activate_ignoring_other_apps(false);
     builder
+}
+
+/// Whether the user turned transparency effects off in the system's settings,
+/// for `Theme.reduced-transparency`. `false` where the system does not tell.
+#[must_use]
+pub fn prefers_reduced_transparency() -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::System::Registry::{
+            HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW,
+        };
+
+        // `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\0`
+        const SUBKEY: &[u16] = &[
+            b'S' as u16,
+            b'o' as u16,
+            b'f' as u16,
+            b't' as u16,
+            b'w' as u16,
+            b'a' as u16,
+            b'r' as u16,
+            b'e' as u16,
+            b'\\' as u16,
+            b'M' as u16,
+            b'i' as u16,
+            b'c' as u16,
+            b'r' as u16,
+            b'o' as u16,
+            b's' as u16,
+            b'o' as u16,
+            b'f' as u16,
+            b't' as u16,
+            b'\\' as u16,
+            b'W' as u16,
+            b'i' as u16,
+            b'n' as u16,
+            b'd' as u16,
+            b'o' as u16,
+            b'w' as u16,
+            b's' as u16,
+            b'\\' as u16,
+            b'C' as u16,
+            b'u' as u16,
+            b'r' as u16,
+            b'r' as u16,
+            b'e' as u16,
+            b'n' as u16,
+            b't' as u16,
+            b'V' as u16,
+            b'e' as u16,
+            b'r' as u16,
+            b's' as u16,
+            b'i' as u16,
+            b'o' as u16,
+            b'n' as u16,
+            b'\\' as u16,
+            b'T' as u16,
+            b'h' as u16,
+            b'e' as u16,
+            b'm' as u16,
+            b'e' as u16,
+            b's' as u16,
+            b'\\' as u16,
+            b'P' as u16,
+            b'e' as u16,
+            b'r' as u16,
+            b's' as u16,
+            b'o' as u16,
+            b'n' as u16,
+            b'a' as u16,
+            b'l' as u16,
+            b'i' as u16,
+            b'z' as u16,
+            b'e' as u16,
+            0,
+        ];
+        // `EnableTransparency\0`
+        const VALUE: &[u16] = &[
+            b'E' as u16,
+            b'n' as u16,
+            b'a' as u16,
+            b'b' as u16,
+            b'l' as u16,
+            b'e' as u16,
+            b'T' as u16,
+            b'r' as u16,
+            b'a' as u16,
+            b'n' as u16,
+            b's' as u16,
+            b'p' as u16,
+            b'a' as u16,
+            b'r' as u16,
+            b'e' as u16,
+            b'n' as u16,
+            b'c' as u16,
+            b'y' as u16,
+            0,
+        ];
+
+        let mut enabled: u32 = 1;
+        let mut size: u32 = size_of::<u32>() as u32;
+        // SAFETY: `SUBKEY` and `VALUE` are null-terminated UTF-16 strings and
+        // `enabled` holds 4 bytes as described by `size`.
+        let status = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                SUBKEY.as_ptr(),
+                VALUE.as_ptr(),
+                RRF_RT_REG_DWORD,
+                std::ptr::null_mut(),
+                (&raw mut enabled).cast(),
+                &raw mut size,
+            )
+        };
+        status == 0 && enabled == 0
+    }
+    #[cfg(target_os = "macos")]
+    {
+        objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        false
+    }
+}
+
+/// Result of attempting to apply OS-native frosted glass to an overlay window.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct GlassOutcome {
+    /// Whether the OS compositor is actively blurring behind the window.
+    pub active: bool,
+    /// When `Some(radius)`, the OS compositor clips the backdrop to `radius`
+    /// logical pixels (for example `8.0` for Windows 11 `DWMWCP_ROUND`), so
+    /// Slint's outer surface should clamp its corner radius to match.
+    pub corner_radius_override: Option<f32>,
+}
+
+/// Applies OS-native frosted glass to a frameless transparent overlay window
+/// and removes unwanted OS borders (such as Windows 11's 1px DWM border).
+///
+/// - **Windows 11**: clears `DWMWA_BORDER_COLOR` (`DWMWA_COLOR_NONE`), syncs
+///   `DWMWA_USE_IMMERSIVE_DARK_MODE`, sets `DWMWCP_ROUND` (8px), and requests
+///   `DWMSBT_TRANSIENTWINDOW` (Acrylic). When Acrylic succeeds, returns
+///   `corner_radius_override: Some(8.0)` so Slint aligns its surface corners
+///   with DWM's 8px clip and avoids blurred corner ears.
+/// - **macOS**: installs an `NSVisualEffectView` (`BehindWindow`, `Active`,
+///   `HUDWindow`) clipped to `corner_radius` behind the window's content view,
+///   supporting arbitrary M3E corner radii (including pills).
+/// - **Linux**: returns [`GlassOutcome::default()`] (compositor-managed).
+///
+/// Respects [`prefers_reduced_transparency`]: when reduced transparency is on,
+/// native glass is disabled and [`GlassOutcome::default()`] is returned.
+pub fn apply_window_glass(
+    window: &i_slint_backend_winit::winit::window::Window,
+    dark: bool,
+    corner_radius: f32,
+) -> GlassOutcome {
+    let reduced = prefers_reduced_transparency();
+
+    #[cfg(windows)]
+    {
+        let _ = corner_radius;
+        apply_windows_glass(window, dark, reduced)
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        apply_macos_glass(window, dark, corner_radius, reduced)
+    }
+
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = (window, dark, corner_radius, reduced);
+        GlassOutcome::default()
+    }
+}
+
+#[cfg(windows)]
+fn apply_windows_glass(
+    window: &i_slint_backend_winit::winit::window::Window,
+    dark: bool,
+    reduced: bool,
+) -> GlassOutcome {
+    use windows_sys::Win32::Graphics::Dwm::{
+        DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
+        DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE,
+        DWMWCP_ROUND, DwmSetWindowAttribute,
+    };
+
+    let Some(hwnd) = windows_handle(window) else {
+        return GlassOutcome::default();
+    };
+
+    // Always strip the 1px DWM window border so it never doubles up with
+    // Slint's hairline surface border.
+    let no_border = DWMWA_COLOR_NONE;
+    let dark_mode: windows_sys::core::BOOL = i32::from(dark);
+    let round = DWMWCP_ROUND;
+    let backdrop = if reduced {
+        DWMSBT_NONE
+    } else {
+        DWMSBT_TRANSIENTWINDOW
+    };
+
+    // SAFETY: `hwnd` belongs to the live winit window and each attribute value
+    // matches the Win32 `DwmSetWindowAttribute` expected size and type.
+    unsafe {
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_BORDER_COLOR as u32,
+            (&raw const no_border).cast(),
+            size_of_val(&no_border) as u32,
+        );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE as u32,
+            (&raw const dark_mode).cast(),
+            size_of_val(&dark_mode) as u32,
+        );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE as u32,
+            (&raw const round).cast(),
+            size_of_val(&round) as u32,
+        );
+        let hr = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE as u32,
+            (&raw const backdrop).cast(),
+            size_of_val(&backdrop) as u32,
+        );
+        if !reduced && hr == 0 {
+            return GlassOutcome {
+                active: true,
+                corner_radius_override: Some(8.0),
+            };
+        }
+    }
+
+    GlassOutcome::default()
+}
+
+#[cfg(target_os = "macos")]
+fn apply_macos_glass(
+    window: &i_slint_backend_winit::winit::window::Window,
+    dark: bool,
+    corner_radius: f32,
+    reduced: bool,
+) -> GlassOutcome {
+    use i_slint_backend_winit::winit::raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
+    use objc2::{MainThreadMarker, MainThreadOnly as _, rc::Retained};
+    use objc2_app_kit::{
+        NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSAutoresizingMaskOptions,
+        NSColor, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
+        NSVisualEffectView, NSWindowOrderingMode,
+    };
+
+    let Some(mtm) = MainThreadMarker::new() else {
+        return GlassOutcome::default();
+    };
+    let Ok(handle) = window.window_handle() else {
+        return GlassOutcome::default();
+    };
+    let RawWindowHandle::AppKit(appkit) = handle.as_raw() else {
+        return GlassOutcome::default();
+    };
+
+    // SAFETY: `ns_view` comes from winit's live AppKit window on the main thread.
+    let content_view: &NSView = unsafe { &*appkit.ns_view.as_ptr().cast::<NSView>() };
+    let Some(ns_window) = content_view.window() else {
+        return GlassOutcome::default();
+    };
+
+    ns_window.setOpaque(false);
+    ns_window.setBackgroundColor(Some(&NSColor::clearColor()));
+
+    let appearance_name = unsafe {
+        if dark {
+            NSAppearanceNameDarkAqua
+        } else {
+            NSAppearanceNameAqua
+        }
+    };
+    if let Some(appearance) = NSAppearance::appearanceNamed(appearance_name) {
+        ns_window.setAppearance(Some(&appearance));
+    }
+
+    // Look for an already-installed `NSVisualEffectView` subview so repeated
+    // theme or resize updates stay idempotent.
+    let existing: Option<Retained<NSVisualEffectView>> = content_view
+        .subviews()
+        .iter()
+        .find_map(|subview| subview.downcast::<NSVisualEffectView>().ok());
+
+    if reduced {
+        if let Some(effect) = existing {
+            effect.removeFromSuperview();
+        }
+        return GlassOutcome::default();
+    }
+
+    let bounds = content_view.bounds();
+    let effect = existing.unwrap_or_else(|| {
+        let view = NSVisualEffectView::initWithFrame(NSVisualEffectView::alloc(mtm), bounds);
+        view.setAutoresizingMask(
+            NSAutoresizingMaskOptions::ViewWidthSizable
+                | NSAutoresizingMaskOptions::ViewHeightSizable,
+        );
+        view.setBlendingMode(NSVisualEffectBlendingMode::BehindWindow);
+        view.setMaterial(NSVisualEffectMaterial::HUDWindow);
+        view.setState(NSVisualEffectState::Active);
+        view.setWantsLayer(true);
+        unsafe {
+            content_view.addSubview_positioned_relativeTo(&view, NSWindowOrderingMode::Below, None);
+        }
+        view
+    });
+
+    effect.setFrame(bounds);
+    effect.setState(NSVisualEffectState::Active);
+    if let Some(layer) = effect.layer() {
+        layer.setCornerRadius(f64::from(corner_radius.max(0.0)));
+        layer.setMasksToBounds(true);
+    }
+
+    GlassOutcome {
+        active: true,
+        corner_radius_override: None,
+    }
 }
 
 /// Whether the user turned animations off in the system's settings, for
@@ -371,4 +771,38 @@ fn windows_work_area(
         width: info.rcWork.right - info.rcWork.left,
         height: info.rcWork.bottom - info.rcWork.top,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renderer_classification_matches_names() {
+        assert_eq!(classify_renderer("software"), ActiveRenderer::Software);
+        assert_eq!(classify_renderer("sw"), ActiveRenderer::Software);
+        assert_eq!(classify_renderer("femtovg-wgpu"), ActiveRenderer::Wgpu);
+        assert_eq!(classify_renderer("femtovg"), ActiveRenderer::FemtoVgGl);
+    }
+
+    #[test]
+    fn renderer_preference_resolves_explicit_choices() {
+        if std::env::var_os("SLINT_BACKEND").is_some() {
+            return;
+        }
+        assert_eq!(
+            resolve_renderer_name(RendererPreference::Software),
+            "software"
+        );
+        assert_eq!(
+            resolve_renderer_name(RendererPreference::Auto),
+            AUTO_RENDERER
+        );
+        let wgpu_name = resolve_renderer_name(RendererPreference::Wgpu);
+        if cfg!(feature = "renderer-wgpu") {
+            assert_eq!(wgpu_name, "femtovg-wgpu");
+        } else {
+            assert_eq!(wgpu_name, AUTO_RENDERER);
+        }
+    }
 }

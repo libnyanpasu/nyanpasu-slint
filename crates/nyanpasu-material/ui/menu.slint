@@ -1,5 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
+import { OverlaySurface, PopupReveal } from "glass-surface.slint";
 import { IconName, Icons, NamedIcons } from "icon.slint";
 import { Accent } from "types.slint";
 import { Segmented } from "segmented.slint";
@@ -74,7 +75,10 @@ component MenuRowItem inherits Rectangle {
     }
 
     if entry.kind == MenuRowKind.tiles: HorizontalLayout {
-        padding: 4px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        padding-left: 0px;
+        padding-right: 0px;
         spacing: 8px;
 
         for cell[index] in entry.cells: ToggleTile {
@@ -97,7 +101,10 @@ component MenuRowItem inherits Rectangle {
     }
 
     if entry.kind == MenuRowKind.segments: HorizontalLayout {
-        padding: 4px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        padding-left: 0px;
+        padding-right: 0px;
 
         Segmented {
             options: entry.options;
@@ -236,6 +243,10 @@ export component MenuWindow inherits Window {
     in property <int> highlighted-cell: -1;
     // Whether the highlight came from the keyboard, which shows it as focus.
     in property <bool> keyboard;
+    // Presence animation state driven by `WindowPresence` on the Rust side.
+    in property <bool> revealed: true;
+    in property <length> enter-x: 0px;
+    in property <length> enter-y: 0px;
     // Minus the distance scrolled.
     in-out property <length> scroll-y <=> list.content-y;
     callback row-hovered(row: int, cell: int);
@@ -258,64 +269,69 @@ export component MenuWindow inherits Window {
     preferred-height: panel-height;
     forward-focus: keys;
 
-    Rectangle {
+    PopupReveal {
         width: root.panel-width;
         height: root.panel-height;
-        border-radius: 20px;
-        border-width: 1px;
-        border-color: Theme.colors.outline-variant;
-        background: Theme.colors.surface-container-high;
+        shown: root.revealed;
+        slide-x: root.enter-x;
+        slide-y: root.enter-y;
 
-        VerticalLayout {
-            x: 6px;
-            y: 6px;
-            width: parent.width - 12px;
-            height: root.fixed-height;
-            alignment: start;
+        OverlaySurface {
+            width: parent.width;
+            height: parent.height;
+            preferred-radius: 20px;
 
-            for row[index] in root.fixed-rows: MenuRowItem {
-                entry: row;
-                highlighted: index == root.highlighted-row ? root.highlighted-cell : -1;
-                keyboard: root.keyboard;
-                hovered(cell) => {
-                    root.row-hovered(index, cell);
-                }
-                activated(cell) => {
-                    root.row-activated(index, cell);
-                }
-            }
-        }
+            VerticalLayout {
+                x: 6px;
+                y: 6px;
+                width: parent.width - 12px;
+                height: root.fixed-height;
+                alignment: start;
 
-        list := ListView {
-            x: 6px;
-            y: 6px + root.fixed-height;
-            width: parent.width - 12px;
-            height: parent.height - 12px - root.fixed-height;
-            vertical-scrollbar-policy: always-off;
-            horizontal-scrollbar-policy: always-off;
-
-            for row[index] in root.scroll-rows: MenuRowItem {
-                width: list.width;
-                entry: row;
-                highlighted: index + root.fixed-rows.length == root.highlighted-row ? root.highlighted-cell : -1;
-                keyboard: root.keyboard;
-                hovered(cell) => {
-                    root.row-hovered(index + root.fixed-rows.length, cell);
-                }
-                activated(cell) => {
-                    root.row-activated(index + root.fixed-rows.length, cell);
+                for row[index] in root.fixed-rows: MenuRowItem {
+                    entry: row;
+                    highlighted: index == root.highlighted-row ? root.highlighted-cell : -1;
+                    keyboard: root.keyboard;
+                    hovered(cell) => {
+                        root.row-hovered(index, cell);
+                    }
+                    activated(cell) => {
+                        root.row-activated(index, cell);
+                    }
                 }
             }
-        }
 
-        // Where the list is; the wheel and the keyboard scroll it.
-        if list.content-height > list.height + 1px: Rectangle {
-            x: parent.width - 6px;
-            y: list.y + (list.height - self.height) * clamp(-list.content-y / (list.content-height - list.height), 0, 1);
-            width: 3px;
-            height: max(24px, list.height * (list.height / list.content-height));
-            border-radius: 1.5px;
-            background: Theme.colors.outline;
+            list := ListView {
+                x: 6px;
+                y: 6px + root.fixed-height;
+                width: parent.width - 12px;
+                height: parent.height - 12px - root.fixed-height;
+                vertical-scrollbar-policy: always-off;
+                horizontal-scrollbar-policy: always-off;
+
+                for row[index] in root.scroll-rows: MenuRowItem {
+                    width: list.width;
+                    entry: row;
+                    highlighted: index + root.fixed-rows.length == root.highlighted-row ? root.highlighted-cell : -1;
+                    keyboard: root.keyboard;
+                    hovered(cell) => {
+                        root.row-hovered(index + root.fixed-rows.length, cell);
+                    }
+                    activated(cell) => {
+                        root.row-activated(index + root.fixed-rows.length, cell);
+                    }
+                }
+            }
+
+            // Where the list is; the wheel and the keyboard scroll it.
+            if list.content-height > list.height + 1px: Rectangle {
+                x: parent.width - 6px;
+                y: list.y + (list.height - self.height) * clamp(-list.content-y / (list.content-height - list.height), 0, 1);
+                width: 3px;
+                height: max(24px, list.height * (list.height / list.content-height));
+                border-radius: 1.5px;
+                background: Theme.colors.outline;
+            }
         }
     }
 

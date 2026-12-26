@@ -26,6 +26,7 @@ mod icon;
 pub mod material_shape;
 #[cfg(feature = "menu")]
 pub mod menu;
+pub mod motion;
 pub mod placement;
 pub mod platform;
 #[cfg(feature = "progress")]

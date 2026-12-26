@@ -224,6 +224,8 @@ macro_rules! apply_theme {
         global.set_dark(tokens(&theme.dark));
         global.set_font_family($crate::font_family().into());
         global.set_mono_font_family($crate::mono_font_family().into());
+        global.set_gpu_renderer($crate::platform::is_gpu_renderer());
+        global.set_reduced_transparency($crate::platform::prefers_reduced_transparency());
         global.set_mode(match theme.mode {
             $crate::AppearanceMode::System => $ui::ThemeMode::System,
             $crate::AppearanceMode::Light => $ui::ThemeMode::Light,
@@ -235,6 +237,19 @@ macro_rules! apply_theme {
         $crate::__apply_material_shape!(global);
         $crate::__apply_storage_bar!(global);
         $crate::__apply_code_block!(global);
+    }};
+}
+
+/// Syncs a [`crate::platform::GlassOutcome`] to the `Theme` global of
+/// `$component`, enabling frosted glass tinting and OS corner-radius alignment
+/// (for example 8px on Windows 11 Acrylic).
+#[macro_export]
+macro_rules! apply_glass {
+    ($component:expr, $ui:ident, $outcome:expr) => {{
+        let outcome: $crate::platform::GlassOutcome = $outcome;
+        let global = ::slint::ComponentHandle::global::<$ui::Theme>($component);
+        global.set_native_glass(outcome.active);
+        global.set_glass_corner_radius(outcome.corner_radius_override.unwrap_or(0.0));
     }};
 }
 

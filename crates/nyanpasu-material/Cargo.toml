@@ -16,6 +16,7 @@ default = [
   'inter',
   'menu',
   'progress',
+  'renderer-wgpu',
   'segmented',
   'status-icon',
   'step-mark',
@@ -140,9 +141,12 @@ surfaces = [
 ]
 
 # Windows that cascade like the menus of the system.
-menu = ['segmented', 'toggle-tile']
+menu = ['glass-surface', 'segmented', 'toggle-tile']
 # A message window at the bottom of the screen.
-toast = []
+toast = ['glass-surface']
+# Hardware-accelerated FemtoVG renderer over WGPU, selectable at runtime via
+# `BackendOptions { renderer: RendererPreference::Wgpu, .. }`.
+renderer-wgpu = ['i-slint-backend-winit/renderer-femtovg-wgpu']
 # The bundled Inter, about 560 KB. Without it text is in the system's font.
 inter = []
 # The Material 3 Expressive ripple on pressed surfaces. Without it a press only
@@ -167,9 +171,8 @@ nyanpasu-slint = { workspace = true, features = ['testing'], optional = true }
 png = { version = '0.18', optional = true }
 
 # softbuffer keeps per-pixel alpha on Windows and, with the softbuffer patch
-# of the workspace, on macOS; Linux renders through OpenGL. The other platforms
-# do not link it at all: a GL driver costs a small window about 45 MB of
-# working set on Windows and about 54 MiB on macOS.
+# of the workspace, on macOS; Linux renders through OpenGL unless WGPU or
+# software is chosen.
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 i-slint-backend-winit = { workspace = true, features = [
   'renderer-femtovg',
@@ -183,16 +186,36 @@ zbus = { version = '5.14', default-features = false, features = [
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = '0.6', default-features = false, features = ['std'] }
 objc2-app-kit = { version = '0.3', default-features = false, features = [
   'std',
   'NSAccessibility',
+  'NSAppearance',
+  'NSColor',
+  'NSGraphics',
+  'NSResponder',
+  'NSView',
+  'NSVisualEffectView',
+  'NSWindow',
   'NSWorkspace',
+] }
+objc2-foundation = { version = '0.3', default-features = false, features = [
+  'std',
+  'NSArray',
+  'NSGeometry',
+  'NSString',
+] }
+objc2-quartz-core = { version = '0.3', default-features = false, features = [
+  'std',
+  'CALayer',
 ] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [
   'Win32_Foundation',
+  'Win32_Graphics_Dwm',
   'Win32_Graphics_Gdi',
+  'Win32_System_Registry',
   'Win32_UI_Input_Ime',
   'Win32_UI_WindowsAndMessaging',
 ] }
