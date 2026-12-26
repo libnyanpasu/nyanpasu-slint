@@ -90,6 +90,18 @@ impl Stage {
         self.advance(5000);
     }
 
+    /// Goes on to a moment that is `millis` after the start of every animation
+    /// that repeats.
+    pub fn loop_at(&self, millis: u64) {
+        /// The periods 900, 1000, 1400, 2000, 2100 and 5332 ms all divide it.
+        const COMMON_PERIOD: u128 = 83_979_000;
+        let past = self.clock.get().as_millis() / COMMON_PERIOD;
+        let start =
+            u64::try_from((past + 1) * COMMON_PERIOD).expect("the clock is far from its end");
+        self.clock.set(Duration::from_millis(start + millis));
+        slint::platform::update_timers_and_animations();
+    }
+
     fn send(&self, event: WindowEvent) {
         self.window.window().dispatch_event(event);
     }

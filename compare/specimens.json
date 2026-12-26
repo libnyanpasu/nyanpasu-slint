@@ -36,6 +36,15 @@
     "shapes": { "close": [16, 16, 16, 16] }
   },
   {
+    "id": "switch-loading",
+    "size": [68, 48],
+    "states": ["default", "pressed", "disabled"],
+    "reduced-motion": true,
+    "root": "[data-slot=switch]",
+    "parts": { "Switch::thumb": "[data-slot=switch-thumb]" },
+    "shapes": { "ring": [36, 16, 16, 16] }
+  },
+  {
     "id": "switch-item",
     "size": [316, 80],
     "states": ["default", "disabled"],
@@ -62,12 +71,7 @@
         "reason": "The gap inside the focus ring shows what is behind the slider. The web leaves it white in both modes, because the class names no offset color.",
         "states": ["focused"],
         "modes": ["dark"],
-        "areas": [
-          [6, 6, 26, 52],
-          [284, 6, 26, 52],
-          [32, 6, 252, 2],
-          [32, 56, 252, 2]
-        ],
+        "areas": [[6, 6, 26, 52], [284, 6, 26, 52], [32, 6, 252, 2], [32, 56, 252, 2]],
         "share": 0.17
       }
     ]
@@ -95,5 +99,123 @@
       "Slider::handle": "[data-slot=slider-thumb]"
     },
     "samples": { "range": [60, 32] }
+  },
+  {
+    "id": "linear-progress-small",
+    "size": [216, 20],
+    "root": "[data-slot=linear-progress]",
+    "samples": { "indicator": [60, 10], "track": [160, 10] }
+  },
+  {
+    "id": "linear-progress-medium",
+    "size": [216, 24],
+    "root": "[data-slot=linear-progress]",
+    "samples": { "indicator": [60, 12], "track": [160, 12] }
+  },
+  {
+    "id": "linear-progress-large",
+    "size": [216, 36],
+    "root": "[data-slot=linear-progress]",
+    "samples": { "indicator": [60, 18], "track": [160, 18] }
+  },
+  {
+    "id": "linear-progress-empty",
+    "size": [216, 36],
+    "root": "[data-slot=linear-progress]",
+    "samples": { "track": [160, 18] }
+  },
+  {
+    "id": "linear-progress-full",
+    "size": [216, 24],
+    "root": "[data-slot=linear-progress]",
+    "samples": { "indicator": [160, 12] }
+  },
+  {
+    "id": "linear-progress-wavy",
+    "size": [216, 32],
+    "root": "[data-slot=linear-progress]",
+    "shapes": { "wave": [20, 8, 72, 16] },
+    "reduced-motion": true
+  },
+  {
+    "id": "linear-progress-wavy-small",
+    "size": [216, 26],
+    "root": "[data-slot=linear-progress]",
+    "shapes": { "wave": [20, 8, 72, 10] },
+    "reduced-motion": true
+  },
+  {
+    "id": "circular-progress",
+    "size": [64, 64],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 48, 48] }
+  },
+  {
+    "id": "circular-progress-small",
+    "size": [40, 40],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 24, 24] }
+  },
+  {
+    "id": "circular-progress-thick",
+    "size": [56, 56],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 40, 40] }
+  },
+  {
+    "id": "circular-progress-empty",
+    "size": [64, 64],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 48, 48] }
+  },
+  {
+    "id": "circular-progress-full",
+    "size": [64, 64],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 48, 48] }
+  },
+  {
+    "id": "circular-progress-wavy",
+    "size": [64, 64],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 48, 48] },
+    "reduced-motion": true
+  },
+  {
+    "id": "circular-progress-wavy-indeterminate",
+    "size": [64, 64],
+    "root": "[data-slot=circular-progress]",
+    "shapes": { "ring": [8, 8, 48, 48] },
+    "reduced-motion": true
+  },
+  {
+    "id": "linear-progress-early",
+    "size": [216, 24],
+    "time": 600,
+    "root": "[data-slot=linear-progress]"
+  },
+  {
+    "id": "linear-progress-late",
+    "size": [216, 24],
+    "time": 1500,
+    "root": "[data-slot=linear-progress]"
+  },
+  {
+    "id": "circular-progress-early",
+    "size": [64, 64],
+    "time": 400,
+    "root": "[data-slot=circular-progress]"
+  },
+  {
+    "id": "circular-progress-late",
+    "size": [64, 64],
+    "time": 1100,
+    "root": "[data-slot=circular-progress]"
+  },
+  {
+    "id": "circular-progress-later",
+    "size": [64, 64],
+    "time": 4567,
+    "root": "[data-slot=circular-progress]"
   }
 ]

@@ -11,7 +11,8 @@ together with the changes that bring it in line.
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
 | `Button`, `IconButton` | `button` | `button` | *not compared* |
-| `Progress` | `progress` | `progress` | *not compared* |
+| `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
+| `Progress` | `progress` | `progress` | no: `LinearProgress` replaces it |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
 | `Slider` | `slider` | `slider` | yes |
 | `StatusShape` | `status-icon` | none | *not compared* |
@@ -38,9 +39,25 @@ SwitchItem {
 settings list and takes the label from its `text`. More lines go inside it, below the name. Only the
 switch reacts to a click, not the whole row, as on the web.
 
-Space and Return toggle it. Set `surface` to the color behind it if that is not `canvas`.
+Space and Return toggle it. Set `surface` to the color behind it if that is not `canvas`. While
+`loading` a ring turns in its thumb; it still toggles.
 
-Differences: `loading` is not there yet. It comes with the circular progress.
+## Progress
+
+```slint
+import { CircularProgress, LinearProgress, ProgressSize } from "@nyanpasu-material";
+
+LinearProgress { label: "Download"; value: root.received / root.total; size: ProgressSize.medium; }
+CircularProgress { label: "Connecting"; indeterminate: true; width: 20px; }
+```
+
+`value` goes from 0 to 1, not to 100 as on the web. `variant` makes either of them wavy.
+`LinearProgress` fills the width of its parent and has a dot at its end, which `stop-indicator`
+turns off. `CircularProgress` takes a `thickness`, any `width`, and shows what is inside it in its
+middle. `indicator-color` and `track-color` change the colors.
+
+Without animations a flat ring that has no value is closed, as on the web, and a bar that has no
+value stands in the middle. The web lets that bar run on.
 
 ## Slider
 

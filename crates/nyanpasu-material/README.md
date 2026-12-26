@@ -92,6 +92,9 @@ nyanpasu_material::configure_fonts("en");
 let window = ui::MainWindow::new()?;
 // After `configure_fonts`: it also sets the font.
 nyanpasu_material::apply_theme!(&window, ui, &WindowTheme::new(&appearance));
+window
+    .global::<ui::Theme>()
+    .set_reduced_motion(nyanpasu_material::platform::prefers_reduced_motion());
 ```
 
 The `ripple` feature turns the ripple on for every component; without it a press tints the surface.

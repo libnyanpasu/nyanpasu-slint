@@ -167,6 +167,9 @@ export global Theme {
     // the model to use from then on.
     callback ripple-added(waves: [RippleWave], wave: RippleWave) -> [RippleWave];
     callback ripple-ended(waves: [RippleWave], id: int);
+    // The commands of a `Path` in a view box of 100: a ring with ten waves,
+    // from `start` to `end` in turns. `apply_theme!` sets it for the progress.
+    pure callback wavy-ring(radius: float, amplitude: float, start: float, end: float, phase: float) -> string;
 }
 
 // How things move. Kept apart from `Theme`, which the windows export to Rust:

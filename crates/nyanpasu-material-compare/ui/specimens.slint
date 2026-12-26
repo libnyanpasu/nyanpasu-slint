@@ -1,4 +1,4 @@
-import { Slider, SliderSize, Switch, SwitchItem, Theme } from "@nyanpasu-material";
+import { CircularProgress, LinearProgress, ProgressSize, ProgressThickness, ProgressVariant, Slider, SliderSize, Switch, SwitchItem, Theme } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
 component Label inherits Text {
@@ -48,6 +48,14 @@ export component Specimens inherits Window {
             enabled: root.enabled;
             toggled => { root.toggled(); }
         }
+        if specimen == "switch-loading": Switch {
+            x: 0px;
+            y: 0px;
+            label: "Switch";
+            checked: true;
+            loading: true;
+            enabled: root.enabled;
+        }
         if specimen == "switch-item": SwitchItem {
             text: "System proxy";
             enabled: root.enabled;
@@ -72,5 +80,24 @@ export component Specimens inherits Window {
             value: 100;
             enabled: root.enabled;
         }
+
+        if specimen == "linear-progress-small": LinearProgress { label: "Progress"; value: 0.6; }
+        if specimen == "linear-progress-medium": LinearProgress { label: "Progress"; value: 0.6; size: ProgressSize.medium; }
+        if specimen == "linear-progress-large": LinearProgress { label: "Progress"; value: 0.6; size: ProgressSize.large; }
+        if specimen == "linear-progress-empty": LinearProgress { label: "Progress"; value: 0; size: ProgressSize.large; }
+        if specimen == "linear-progress-full": LinearProgress { label: "Progress"; value: 1; size: ProgressSize.medium; }
+        if specimen == "linear-progress-wavy": LinearProgress { label: "Progress"; value: 0.6; size: ProgressSize.medium; variant: ProgressVariant.wavy; }
+        if specimen == "linear-progress-wavy-small": LinearProgress { label: "Progress"; value: 0.6; variant: ProgressVariant.wavy; }
+
+        if specimen == "circular-progress": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 0.6; }
+        if specimen == "circular-progress-small": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 0.6; size: ProgressSize.small; }
+        if specimen == "circular-progress-thick": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 0.25; size: ProgressSize.medium; thickness: ProgressThickness.thick; }
+        if specimen == "circular-progress-empty": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 0; }
+        if specimen == "circular-progress-full": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 1; }
+        if specimen == "circular-progress-wavy": CircularProgress { x: 0px; y: 0px; label: "Progress"; value: 0.6; variant: ProgressVariant.wavy; }
+        if specimen == "circular-progress-wavy-indeterminate": CircularProgress { x: 0px; y: 0px; label: "Progress"; indeterminate: true; variant: ProgressVariant.wavy; }
+
+        if specimen == "linear-progress-early" || specimen == "linear-progress-late": LinearProgress { label: "Progress"; indeterminate: true; size: ProgressSize.medium; }
+        if specimen == "circular-progress-early" || specimen == "circular-progress-late" || specimen == "circular-progress-later": CircularProgress { x: 0px; y: 0px; label: "Progress"; indeterminate: true; }
     }
 }

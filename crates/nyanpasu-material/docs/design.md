@@ -64,6 +64,10 @@ at `extra-large`.
   the effects springs, which do not overshoot, are for color and opacity.
 - A component with a duration of its own passes it through `Motion.unless-reduced`, so that nothing
   moves for people who turned animations off.
+- Set `Theme.reduced-motion` from `platform::prefers_reduced_motion()` when a window is made. Slint
+  itself reads that setting only on Windows, and does not stop what repeats.
+- What repeats takes its time from `animation-tick()`. Do not store the tick in a property or give it
+  to `mod`: both have 32 bits, and in a program that runs for days the animation starts to stutter.
 - What follows the pointer or a scroll position does so directly, without an animation, as in
   [gesture- and scroll-driven motion][gesture--and-scroll-driven-motion].
 - [Popups][popup-reveal-motion] fade and move by 6px, without the scaling of the web: the software

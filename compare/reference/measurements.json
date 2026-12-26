@@ -232,6 +232,59 @@
         "text": []
       }
     },
+    "switch-loading": {
+      "default": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            32,
+            12,
+            24,
+            24
+          ]
+        },
+        "text": []
+      },
+      "pressed": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            30,
+            10,
+            28,
+            28
+          ]
+        },
+        "text": []
+      },
+      "disabled": {
+        "root": [
+          8,
+          8,
+          52,
+          32
+        ],
+        "parts": {
+          "Switch::thumb": [
+            32,
+            12,
+            24,
+            24
+          ]
+        },
+        "text": []
+      }
+    },
     "switch-item": {
       "default": {
         "root": [
@@ -553,6 +606,234 @@
             40
           ]
         },
+        "text": []
+      }
+    },
+    "linear-progress-small": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          4
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-medium": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          8
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-large": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          20
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-empty": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          20
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-full": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          8
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-wavy": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          16
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-wavy-small": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          10
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-small": {
+      "default": {
+        "root": [
+          8,
+          8,
+          24,
+          24
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-thick": {
+      "default": {
+        "root": [
+          8,
+          8,
+          40,
+          40
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-empty": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-full": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-wavy": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-wavy-indeterminate": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-early": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          8
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "linear-progress-late": {
+      "default": {
+        "root": [
+          8,
+          8,
+          200,
+          8
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-early": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-late": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
+        "text": []
+      }
+    },
+    "circular-progress-later": {
+      "default": {
+        "root": [
+          8,
+          8,
+          48,
+          48
+        ],
+        "parts": {},
         "text": []
       }
     }
