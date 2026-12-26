@@ -378,12 +378,12 @@ pub fn apply_window_glass(
     #[cfg(windows)]
     {
         let _ = corner_radius;
-        return apply_windows_glass(window, dark, reduced);
+        apply_windows_glass(window, dark, reduced)
     }
 
     #[cfg(target_os = "macos")]
     {
-        return apply_macos_glass(window, dark, corner_radius, reduced);
+        apply_macos_glass(window, dark, corner_radius, reduced)
     }
 
     #[cfg(not(any(windows, target_os = "macos")))]
@@ -466,7 +466,7 @@ fn apply_macos_glass(
     reduced: bool,
 ) -> GlassOutcome {
     use i_slint_backend_winit::winit::raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
-    use objc2::{AnyThread as _, MainThreadMarker, rc::Retained};
+    use objc2::{MainThreadMarker, MainThreadOnly as _, rc::Retained};
     use objc2_app_kit::{
         NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSAutoresizingMaskOptions,
         NSColor, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,

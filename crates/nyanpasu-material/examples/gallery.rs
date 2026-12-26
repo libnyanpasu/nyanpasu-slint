@@ -11,6 +11,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         ..Default::default()
     })?;
     configure_fonts("zh-cn");
-    Gallery::new(WindowTheme::default())?.run()?;
+    Gallery::new(&WindowTheme::default())?.run()?;
     Ok(())
 }

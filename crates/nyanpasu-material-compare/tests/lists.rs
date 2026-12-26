@@ -5,8 +5,16 @@ use std::{collections::BTreeSet, fs, path::Path};
 use nyanpasu_material_compare::compare_file;
 use serde_json::Value;
 
-/// These are older than the comparison. Take them out as they get specimens.
-const NOT_COMPARED: [&str; 4] = ["Segmented", "StatusIcon", "StepMark", "ToggleTile"];
+/// These are older than the comparison or have no web counterpart. Take the
+/// older ones out as they get specimens.
+const NOT_COMPARED: [&str; 6] = [
+    "OverlaySurface",
+    "PopupReveal",
+    "Segmented",
+    "StatusIcon",
+    "StepMark",
+    "ToggleTile",
+];
 
 fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

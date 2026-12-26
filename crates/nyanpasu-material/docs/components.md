@@ -32,6 +32,7 @@ new variants, states or icons), update its specimen in both
 | `Field`, `FieldControl`, `Label` | `field` | `field` | yes |
 | `FloatingToolbar`, `FloatingToolbarContainer` | `floating-toolbar` | `floating-toolbar` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
+| `OverlaySurface`, `PopupReveal` | `glass-surface` | none | none to compare with |
 | `HighlightText` | `highlight-text` | `highlight-text` | yes |
 | `Input`, `PasswordInput`, `NumericInput`, `Textarea` | `input` | `input` | yes |
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
