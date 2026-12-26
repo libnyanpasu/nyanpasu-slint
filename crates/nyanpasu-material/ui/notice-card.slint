@@ -1,0 +1,177 @@
+import { Motion, Shape, Theme } from "theme.slint";
+import { AlertTone, BadgeSize, ButtonKind, ButtonSize } from "types.slint";
+import { Badge } from "badge.slint";
+import { IconButton } from "button.slint";
+import { Icons } from "icon.slint";
+
+// Tells of something that happened, above the content of an ordinary window.
+// What is inside comes below the text: a `LinearProgress`, or `NoticeActions`.
+export component NoticeCard inherits Rectangle {
+    // Changing it fades the content in again.
+    in property <string> key;
+    in property <AlertTone> tone: AlertTone.info;
+    in property <image> icon;
+    in property <string> title;
+    // Where it comes from and when.
+    in property <string> meta;
+    in property <string> body;
+    // How often it happened, shown from 2 on.
+    in property <int> count;
+    // For screen readers.
+    in property <string> close-label: "Close";
+    // Also for Escape.
+    callback closed;
+
+    property <bool> rewinding;
+    property <float> entered: 1;
+    animate entered { duration: rewinding ? 0ms : Motion.fast-effects; easing: Motion.fast-effects-easing; }
+    property <color> icon-background: tone == AlertTone.error ? Theme.colors.error-container
+        : tone == AlertTone.warning ? Theme.colors.tertiary-container
+        : tone == AlertTone.success ? Theme.colors.primary-container
+        : Theme.colors.secondary-container;
+    property <color> icon-color: tone == AlertTone.error ? Theme.colors.on-error-container
+        : tone == AlertTone.warning ? Theme.colors.on-tertiary-container
+        : tone == AlertTone.success ? Theme.colors.on-primary-container
+        : Theme.colors.on-secondary-container;
+
+    changed key => {
+        rewinding = true;
+        entered = 0;
+        rewinding = false;
+        entered = 1;
+    }
+
+    vertical-stretch: 0;
+    border-radius: Shape.extra-large;
+    background: Theme.colors.surface-container-high;
+    drop-shadow-offset-y: 1px;
+    drop-shadow-blur: 3px;
+    drop-shadow-color: black.with-alpha(10%);
+
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    accessible-description: root.body;
+    accessible-live-region: root.tone == AlertTone.error ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
+
+    // Keys that a button inside does not take come here.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.closed();
+                return accept;
+            }
+            reject
+        }
+
+        HorizontalLayout {
+            padding: 16px;
+            spacing: 12px;
+
+            VerticalLayout {
+                alignment: start;
+
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 16px;
+                    background: root.icon-background;
+
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: root.icon;
+                        colorize: root.icon-color;
+                        accessible-role: none;
+                    }
+                }
+            }
+
+            content := VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: start;
+                spacing: 8px;
+
+                VerticalLayout {
+                    opacity: root.entered;
+
+                    HorizontalLayout {
+                        padding-right: 32px;
+                        spacing: 4px;
+                        cross-axis-alignment: start;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            min-height: 20px;
+                            text: root.title;
+                            color: Theme.colors.on-surface;
+                            font-size: 14px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+
+                        if root.count > 1: Badge {
+                            text: "×" + root.count;
+                            size: BadgeSize.count;
+                        }
+                    }
+
+                    if root.meta != "": HorizontalLayout {
+                        padding-right: 32px;
+
+                        Text {
+                            min-height: 16px;
+                            text: root.meta;
+                            color: Theme.colors.on-surface-variant;
+                            font-size: 12px;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    if root.body != "": VerticalLayout {
+                        // The web's line is lower than the font by a pixel.
+                        padding-top: 3.5px;
+                        padding-bottom: -0.5px;
+
+                        Text {
+                            text: root.body;
+                            color: Theme.colors.on-surface-variant;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                    }
+                }
+
+                @children
+            }
+        }
+
+        IconButton {
+            x: root.width - self.width - 12px;
+            y: 12px;
+            label: root.close-label;
+            icon: Icons.close;
+            size: ButtonSize.extra-small;
+            basic-color: Theme.colors.primary;
+            clicked => { root.closed(); }
+        }
+    }
+}
+
+// The buttons of a `NoticeCard`.
+export component NoticeActions inherits FlexboxLayout {
+    spacing: 4px;
+    alignment: end;
+    cross-axis-alignment: center;
+}
+
+// Notices below each other.
+export component NoticeStack inherits VerticalLayout {
+    spacing: 8px;
+}

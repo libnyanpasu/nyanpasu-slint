@@ -1,0 +1,93 @@
+import { Motion, Theme } from "theme.slint";
+
+// A text that rolls to the next one when it changes, such as the label of a
+// button that has done its work.
+export component ActionSwapText inherits Rectangle {
+    in property <string> text;
+    in property <color> text-color: Theme.colors.on-surface;
+    in property <length> font-size: 14px;
+    in property <int> font-weight: 400;
+
+    property <string> shown;
+    property <string> previous;
+    // How far the new text is in, from 0 to 1.
+    property <bool> rewinding;
+    property <float> entered: 1;
+    animate entered { duration: rewinding ? 0ms : Motion.unless-reduced(180ms); easing: ease-out; }
+
+    init => { shown = text; }
+    changed text => {
+        previous = shown;
+        shown = text;
+        rewinding = true;
+        entered = 0;
+        rewinding = false;
+        entered = 1;
+    }
+
+    clip: true;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    if root.entered < 1 && root.previous != "": Text {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2 - 8px * root.entered;
+        text: root.previous;
+        color: root.text-color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+        opacity: 1 - root.entered;
+        accessible-role: none;
+    }
+
+    // The place of the new text, which does not move.
+    HorizontalLayout {
+        Rectangle {
+            preferred-width: next.preferred-width;
+            min-width: next.preferred-width;
+            preferred-height: next.preferred-height;
+            min-height: next.preferred-height;
+
+            next := Text {
+                x: 0px;
+                y: (parent.height - self.height) / 2 + 8px * (1 - root.entered);
+                text: root.shown;
+                color: root.text-color;
+                font-size: root.font-size;
+                font-weight: root.font-weight;
+                opacity: root.entered;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+// Lets what is inside roll in again when `key` changes.
+export component ActionSwap inherits Rectangle {
+    in property <string> key;
+
+    property <bool> rewinding;
+    property <float> entered: 1;
+    animate entered { duration: rewinding ? 0ms : Motion.unless-reduced(180ms); easing: ease-out; }
+
+    changed key => {
+        rewinding = true;
+        entered = 0;
+        rewinding = false;
+        entered = 1;
+    }
+
+    clip: true;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        padding-top: 8px * (1 - root.entered);
+        padding-bottom: -8px * (1 - root.entered);
+        opacity: root.entered;
+
+        @children
+    }
+}

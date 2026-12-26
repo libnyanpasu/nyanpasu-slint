@@ -127,8 +127,8 @@ Use `menu::Menu` for these. A menu inside a window is a component.
 
 [The control follows from the value][choose-the-control-for-a-setting-value]: a `Switch` for on and
 off, a `Select` for one of a fixed set, a `Slider` only where the exact number does not matter.
-`Segmented` changes what a view shows and is not for editing a setting. The tray menu is the
-exception, where it picks the proxy mode, as there is no room for a `Select`.
+A `SegmentedButton` changes what a view shows and is not for editing a setting. The tray menu is the
+exception, where a `Segmented` picks the proxy mode, as there is no room for a `Select`.
 
 Use `released` of a slider to save its value and `changed` to preview it.
 
@@ -139,6 +139,8 @@ Use `released` of a slider to save its value and `changed` to preview it.
 - `toast::Toast` is a window at the bottom of the screen. It is for what happens while no window of
   the application is open, such as a hotkey that turned the proxy on. In a window the message
   belongs inside it.
+- What failed, or waits for an answer, is a `NoticeCard` that stays until it is closed. The button
+  that did something tells of it itself where it can: a `CopyButton` needs no message.
 
 ## Layers and scrolling
 

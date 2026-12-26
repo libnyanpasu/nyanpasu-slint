@@ -120,6 +120,8 @@ function checkGuides() {
 
 /** Takes screenshots until nothing moves any more. */
 async function settledScreenshot(page, clip) {
+  // Some springs stand still for a moment before they move anything.
+  await page.waitForTimeout(400)
   let last
   let same = 0
   for (let tries = 0; tries < 60; tries++) {

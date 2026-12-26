@@ -10,19 +10,27 @@ together with the changes that bring it in line.
 
 | Component | Feature | On the web | Compared |
 | --- | --- | --- | --- |
+| `ActionSwapText`, `ActionSwap` | `action-swap-text` | `action-swap-text` | yes |
 | `Alert` | `alert` | `alert` | yes |
 | `Badge`, `BadgeDot` | `badge` | `badge` | yes |
 | `Breadcrumb` | `breadcrumb` | `breadcrumb` | yes |
 | `Button`, `IconButton` | `button` | `button` | yes |
+| `ConnectedButtonGroup`, `StandardButtonGroup` | `button-group` | `button-group` | yes |
 | `Card`, `CardHeader`, `CardContent`, `CardFooter` | `card` | `card` | yes |
+| `FilterChip`, `AssistChip`, `SuggestionChip`, `InputChip`, `ChipGroup` | `chip` | `chip` | yes |
+| `CodeBlock`, `InlineCode` | `code-block` | `code-block` | yes, in Inter |
+| `CopyButton` | `copy-button` | `copy-button` | yes |
 | `EmptyState` | `empty-state` | `empty-state` | yes |
+| `FloatingToolbar`, `FloatingToolbarContainer` | `floating-toolbar` | `floating-toolbar` | yes |
 | `FloatingSurface`, `GlassControlGroup` | `glass-surface` | `glass-surface`, `glass-control-group` | yes |
 | `HighlightText` | `highlight-text` | `highlight-text` | yes |
 | `ItemGroup`, `ItemSection`, `Item`, `ItemAction`, `ItemSwitch`, `ItemSplitSwitch` | `item-group` | `item-group` | yes |
 | `Kbd` | `kbd` | `kbd` | yes, in Inter |
 | `MaterialShape` | `material-shape` | `material-shape` | yes |
+| `NoticeCard`, `NoticeActions`, `NoticeStack` | `notice-card` | `notice-card`, `notice-stack` | yes |
 | `LinearProgress`, `CircularProgress` | `progress` | `progress` | yes |
 | `Segmented` | `segmented` | `segmented-button` | *not compared* |
+| `SegmentedButton` | `segmented-button` | `segmented-button` | yes |
 | `Separator`, `VerticalSeparator` | `separator` | `separator` | yes |
 | `Skeleton` | `skeleton` | `skeleton` | yes |
 | `Slider` | `slider` | `slider` | yes |
@@ -69,6 +77,162 @@ the `kind` too.
 A `basic` `IconButton` has the color `on-surface-variant`, as most of them have on the web. The
 keyboard shows a ring around the focused button. The web means to, but its `focus:outline-hidden`
 hides it.
+
+## ConnectedButtonGroup and StandardButtonGroup
+
+```slint
+import { ConnectedButtonGroup, Icons, StandardButtonGroup } from "@nyanpasu-material";
+
+ConnectedButtonGroup {
+    options: [{ text: "Rule" }, { text: "Global" }, { text: "Direct" }];
+    selected <=> root.mode;
+}
+StandardButtonGroup {
+    actions: [{ text: "Connect", primary: true }, { icon: Icons.tune, label: "Settings" }];
+    clicked(index) => { root.run(index); }
+}
+```
+
+`ConnectedButtonGroup` is for one of a few choices, or with `multiple` for any number of them; then
+each option has its own `checked`. Tab goes to the option that is on. The arrow keys move the focus
+and pass those that are disabled, and Space or Return picks. It has the sizes `extra-small`, `small`
+and `medium`.
+
+An option that is on keeps its colors while it is disabled, so that it can still be told apart.
+
+The inner corners of the first and the last option of a `round` group are rounded like those in the
+middle. On the web they are sharp, because a browser shrinks them along with the full radius of the
+other side.
+
+A `StandardButtonGroup` holds actions. While one of them is held, it grows and the others make room.
+With `checkable` a click toggles the `checked` of the action. The web lets every button have its own
+variant; here those that are not `primary` share the `kind` of the group.
+
+## SegmentedButton
+
+```slint
+import { SegmentedButton, SegmentedButtonVariant } from "@nyanpasu-material";
+
+SegmentedButton {
+    variant: SegmentedButtonVariant.tabs;
+    options: [{ text: "Proxies" }, { text: "Rules" }];
+    selected <=> root.page;
+}
+```
+
+`filled` has a border and marks the option that is on with a check mark, unless you turn off
+`indicator`. `tabs` and `glass` have a pill that slides to it. `glass` has no surface of its own, for
+a `GlassControlGroup`, which the size `small` fits. The options are equally wide, but as wide as their text in `glass`.
+
+The keys are those of a `ConnectedButtonGroup`. The keyboard shows a ring inside the focused option.
+The web only tints it, and not at all if it is the one that is on.
+
+When it is disabled it fades into `surface`, see [design.md](design.md).
+
+## Chips
+
+```slint
+import { ChipGroup, FilterChip, InputChip } from "@nyanpasu-material";
+
+ChipGroup {
+    label: "Filters";
+    FilterChip { text: "Running"; checked <=> root.only-running; }
+    InputChip { text: "example.com"; clickable: false; removable: true; removed => { root.remove(); } }
+}
+```
+
+`FilterChip` narrows down a list, `AssistChip` helps with what is on the page, `SuggestionChip` is
+something to say or to look for, and `InputChip` is something the user has entered. A `ChipGroup`
+puts them on as many lines as they need.
+
+Backspace and Delete remove an `InputChip` that is `removable`, as its button does. Set `clickable`
+to false if the chip itself does nothing. A click toggles the `checked` of a `FilterChip`, but not of
+an `InputChip`, where that is up to `clicked`.
+
+The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides
+it. The ring is around the whole `InputChip`, also where the web has it around its text.
+
+## FloatingToolbar
+
+```slint
+import { ButtonKind, FloatingToolbar, FloatingToolbarContainer, IconButton, Icons } from "@nyanpasu-material";
+
+FloatingToolbarContainer {
+    FloatingToolbar {
+        label: "Log";
+        items: [
+            { icon: Icons.check, label: "Follow", checkable: true, checked: true },
+            { separator: true },
+            { text: "Clear" },
+        ];
+        clicked(index) => { root.run(index); }
+    }
+    IconButton { label: "Save"; icon: Icons.check; kind: ButtonKind.fab; }
+}
+```
+
+It lies above the content of an ordinary window: put it last, and leave room for its shadow. The
+arrow keys along it move between the tools, and Tab leaves it. `vertical` stands it up, and `vibrant`
+gives it the color `primary-container`. The renderers cannot blur what is behind, so the web's glass
+surface is missing.
+
+## CopyButton
+
+```slint
+import { CopyButton } from "@nyanpasu-material";
+
+CopyButton { copy => { root.copy-address() } }
+```
+
+Slint has no clipboard for components, so `copy` puts the text there and returns whether that worked.
+If so, a check mark takes the place of the icon for `copied-duration`. `text` gives it a label.
+
+## ActionSwapText
+
+```slint
+import { ActionSwapText } from "@nyanpasu-material";
+
+ActionSwapText { text: root.done ? "Saved" : "Save"; }
+```
+
+When `text` changes, the new one rolls in from below while the old one rolls out. `ActionSwap` does
+the same for whatever is inside when its `key` changes, but Slint has only one copy of that: the old
+content is gone at once. The web also blurs both, which Slint cannot.
+
+## NoticeCard
+
+```slint
+import { AlertTone, Button, ButtonSize, Icons, NoticeActions, NoticeCard } from "@nyanpasu-material";
+
+NoticeCard {
+    tone: AlertTone.error;
+    icon: Icons.warning;
+    title: "Update failed";
+    body: "The network did not answer.";
+    closed => { root.dismiss(); }
+    NoticeActions { Button { text: "Retry"; size: ButtonSize.extra-small; } }
+}
+```
+
+It tells of something that happened while a window is open. For a message outside of any window use
+a toast, see [design.md](design.md). What is inside comes below the text: `NoticeActions` for the
+buttons, or a `LinearProgress`. From 2 on, `count` shows how often it happened. Escape closes it while
+the focus is inside. An `error` interrupts a screen reader.
+
+`NoticeStack` puts notices below each other. It neither animates them nor takes them away: that is up
+to the list behind it. The web's glass surface is missing here too.
+
+## CodeBlock
+
+```slint
+import { CodeBlock, InlineCode } from "@nyanpasu-material";
+
+CodeBlock { header: "config.yaml"; code: root.config; copy => { root.copy-config() } }
+InlineCode { text: "mixed-port"; }
+```
+
+A line that does not fit scrolls sideways. The code has no colors yet, and it cannot be selected:
+`copy` is for that, as in `CopyButton`. It is in `Theme.mono-font-family`.
 
 ## Card
 

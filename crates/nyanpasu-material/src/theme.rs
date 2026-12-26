@@ -234,6 +234,7 @@ macro_rules! apply_theme {
         $crate::__apply_highlight_text!(global, $ui);
         $crate::__apply_material_shape!(global);
         $crate::__apply_storage_bar!(global);
+        $crate::__apply_code_block!(global);
     }};
 }
 
@@ -373,5 +374,29 @@ macro_rules! __apply_storage_bar {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __apply_storage_bar {
+    ($global:ident) => {};
+}
+
+/// Lets `CodeBlock` divide its code into lines.
+#[cfg(feature = "code-block")]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_code_block {
+    ($global:ident) => {
+        $global.on_code_lines(|code| {
+            $crate::code_block::lines(&code)
+                .into_iter()
+                .map(::slint::SharedString::from)
+                .collect::<::std::vec::Vec<_>>()
+                .as_slice()
+                .into()
+        });
+    };
+}
+
+#[cfg(not(feature = "code-block"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __apply_code_block {
     ($global:ident) => {};
 }

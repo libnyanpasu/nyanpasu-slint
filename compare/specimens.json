@@ -771,5 +771,175 @@
     "size": [168, 88],
     "contrast": true,
     "root": "[data-slot=glass-control-group]"
+  },
+  {
+    "id": "button-group",
+    "size": [236, 56],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [40, 28],
+    "root": "[data-slot=connected-button-group]",
+    "differences": [{"reason": "The inner corners of the first and the last option of a `round` group are rounded like those in the middle. On the web they are sharp, because a browser shrinks them along with the full radius of the other side.", "areas": [[8, 8, 193, 40]], "share": 0.02}]
+  },
+  {
+    "id": "button-group-square",
+    "size": [200, 48],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=connected-button-group]"
+  },
+  {
+    "id": "button-group-medium",
+    "size": [292, 72],
+    "root": "[data-slot=connected-button-group]",
+    "loose": ["width"]
+  },
+  {
+    "id": "standard-button-group",
+    "size": [300, 56],
+    "states": ["default", "disabled"],
+    "root": "[data-slot=standard-button-group]"
+  },
+  {
+    "id": "segmented-button",
+    "size": [316, 60],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [50, 30],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "segmented-button-tabs",
+    "size": [316, 60],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [50, 30],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "segmented-button-glass",
+    "size": [240, 52],
+    "root": "#canvas > [role=group], #canvas > [role=radiogroup]"
+  },
+  {
+    "id": "filter-chip",
+    "size": [96, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=filter-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 90, 42]], "share": 0.4}]
+  },
+  {
+    "id": "filter-chip-on",
+    "size": [112, 48],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=filter-chip]"
+  },
+  {
+    "id": "assist-chip",
+    "size": [112, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=assist-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 106, 42]], "share": 0.4}]
+  },
+  {
+    "id": "assist-chip-elevated",
+    "size": [112, 48],
+    "states": ["default", "hovered", "focused", "disabled"],
+    "root": "[data-slot=assist-chip]",
+    "differences": [{"reason": "The keyboard shows a ring around the focused chip. The web means to, but its `outline-none` hides it.", "states": ["focused"], "areas": [[3, 3, 106, 42]], "share": 0.4}]
+  },
+  {
+    "id": "suggestion-chip",
+    "size": [96, 48],
+    "states": ["default", "hovered"],
+    "root": "[data-slot=suggestion-chip]"
+  },
+  {
+    "id": "input-chip",
+    "size": [104, 48],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=input-chip]"
+  },
+  {
+    "id": "input-chip-removable",
+    "size": [128, 48],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [102, 24],
+    "root": "[data-slot=input-chip]"
+  },
+  {
+    "id": "floating-toolbar",
+    "size": [216, 104],
+    "states": ["default", "hovered", "disabled"],
+    "pointer": [94, 36],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "floating-toolbar-vibrant",
+    "size": [216, 104],
+    "states": ["default", "hovered"],
+    "pointer": [94, 36],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "floating-toolbar-vertical",
+    "size": [112, 208],
+    "root": "[data-slot=floating-toolbar]"
+  },
+  {
+    "id": "copy-button",
+    "size": [56, 56],
+    "states": ["default", "hovered", "disabled"],
+    "root": "[data-slot=copy-button]"
+  },
+  {
+    "id": "copy-button-text",
+    "size": [120, 56],
+    "root": "[data-slot=copy-button]"
+  },
+  {
+    "id": "action-swap-text",
+    "size": [96, 40],
+    "loose": ["width", "height"],
+    "root": "[data-slot=action-swap-text]"
+  },
+  {
+    "id": "notice-card",
+    "size": [376, 180],
+    "root": "[data-slot=notice-card]",
+    "differences": [{"reason": "The corners are arcs. The web's are superellipses, which Slint does not have.", "modes": ["dark"], "areas": [[8, 8, 28, 28], [8, 107, 28, 28], [340, 8, 28, 28], [340, 107, 28, 28]], "share": 0.1}]
+  },
+  {
+    "id": "notice-stack",
+    "size": [376, 232],
+    "root": "[data-slot=notice-stack]",
+    "differences": [{"reason": "The corners are arcs. The web's are superellipses, which Slint does not have.", "modes": ["dark"], "areas": [[8, 8, 28, 28], [8, 44, 28, 28], [340, 8, 28, 28], [340, 44, 28, 28], [8, 80, 28, 28], [8, 116, 28, 28], [340, 80, 28, 28], [340, 116, 28, 28], [8, 152, 28, 28], [8, 188, 28, 28], [340, 152, 28, 28], [340, 188, 28, 28]], "share": 0.1}]
+  },
+  {
+    "id": "code-block",
+    "size": [316, 132],
+    "root": "[data-slot=code-block]"
+  },
+  {
+    "id": "code-block-outlined",
+    "size": [316, 92],
+    "root": "[data-slot=code-block]"
+  },
+  {
+    "id": "inline-code",
+    "size": [96, 40],
+    "loose": ["height"],
+    "root": "[data-slot=inline-code]"
+  },
+  {
+    "id": "action-swap",
+    "size": [72, 52],
+    "root": "[data-slot=action-swap]"
+  },
+  {
+    "id": "chip-group",
+    "size": [200, 96],
+    "root": "[data-slot=chip-group]"
+  },
+  {
+    "id": "floating-toolbar-container",
+    "size": [200, 104],
+    "root": "[data-slot=floating-toolbar-container]"
   }
 ]

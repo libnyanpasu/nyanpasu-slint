@@ -1,11 +1,15 @@
 import {
-    Alert, AlertTone, AlertVariant, Badge, BadgeDot, BadgeShape, BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind,
-    ButtonShape, ButtonSize, Card,
-    CardContent, CardFooter, CardHeader, CardVariant, CircularProgress, EmptyState, EmptyStateSize,
-    FloatingSurface, FloatingSurfaceVariant, GlassControlGroup, GroupPosition, HighlightText, IconButton, Icons, Item,
-    ItemAction, ItemGroup, ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress,
-    MaterialShape, ProgressSize, ProgressThickness, ProgressVariant, Separator, SeriesTone, Shape, Skeleton,
-    SkeletonVariant, Slider, SliderSize, StorageBar, Switch, SwitchItem, TextMarquee, Theme, VerticalSeparator
+    ActionSwap, ActionSwapText, Alert, AlertTone, AlertVariant, AssistChip, Badge, BadgeDot, BadgeShape,
+    BadgeSize, BadgeVariant, Breadcrumb, Button, ButtonKind, ButtonShape, ButtonSize, ButtonTone, Card,
+    CardContent, CardFooter, CardHeader, CardVariant, ChipGroup, ChipVariant, CircularProgress, CodeBlock,
+    CodeBlockVariant, ConnectedButtonGroup, CopyButton, EmptyState, EmptyStateSize, FilterChip,
+    FloatingSurface, FloatingSurfaceVariant, FloatingToolbar, FloatingToolbarContainer, GlassControlGroup,
+    GroupPosition, HighlightText, IconButton, Icons, InlineCode, InputChip, Item, ItemAction, ItemGroup,
+    ItemLeadingVariant, ItemSection, ItemSplitSwitch, ItemSwitch, Kbd, LinearProgress, MaterialShape,
+    NoticeActions, NoticeCard, NoticeStack, ProgressSize, ProgressThickness, ProgressVariant, SegmentedButton,
+    SegmentedButtonVariant, Separator, SeriesTone, Shape, Skeleton, SkeletonVariant, Slider, SliderSize,
+    StandardButtonGroup, StorageBar, SuggestionChip, Switch, SwitchItem, TextMarquee, Theme, ToolbarVariant,
+    VerticalSeparator
 } from "@nyanpasu-material";
 export { Motion, Shape, Theme, ThemeMode, Tokens } from "@nyanpasu-material";
 
@@ -107,6 +111,8 @@ export component Specimens inherits Window {
     callback toggled;
     callback opened;
     in property <bool> spinning;
+    // Whether copying works.
+    in property <bool> copies: true;
 
     background: canvas == "card" ? Theme.colors.card : Theme.colors.canvas;
     default-font-family: Theme.font-family;
@@ -426,6 +432,263 @@ export component Specimens inherits Window {
             IconButton { label: "Save"; icon: Icons.check; }
         }
 
+        if specimen == "button-group": ConnectedButtonGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+            selected: 1;
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "button-group-square": ConnectedButtonGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            multiple: true;
+            size: ButtonSize.extra-small;
+            shape: ButtonShape.square;
+            tone: ButtonTone.primary;
+            options: [{ text: "Sort" }, { text: "Filter" }, { text: "Run", checked: true }];
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "button-group-medium": ConnectedButtonGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            size: ButtonSize.medium;
+            shape: ButtonShape.square;
+            options: [{ text: "Sort" }, { text: "Run" }, { text: "Group" }];
+            selected: 1;
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "standard-button-group": StandardButtonGroup {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            enabled: root.enabled;
+            actions: [{ text: "Apply", primary: true }, { text: "Run", checkable: true, checked: true }, { icon: Icons.check, label: "Sort" }];
+            clicked(index) => { root.changed(index); }
+        }
+        if specimen == "segmented-button": SegmentedButton {
+            x: 0px;
+            y: 0px;
+            variant: SegmentedButtonVariant.filled;
+            options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+            selected: 1;
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "segmented-button-tabs": SegmentedButton {
+            x: 0px;
+            y: 0px;
+            variant: SegmentedButtonVariant.tabs;
+            options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+            selected: 1;
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "segmented-button-glass": SegmentedButton {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            variant: SegmentedButtonVariant.glass;
+            options: [{ text: "Apply" }, { text: "Run" }, { text: "Sort" }];
+            selected: 1;
+            enabled: root.enabled;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "filter-chip": FilterChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            enabled: root.enabled;
+            toggled => { root.toggled(); }
+        }
+        if specimen == "filter-chip-on": FilterChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            checked: true;
+            enabled: root.enabled;
+        }
+        if specimen == "assist-chip": AssistChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            icon: Icons.check;
+            variant: ChipVariant.outlined;
+            enabled: root.enabled;
+            clicked => { root.toggled(); }
+        }
+        if specimen == "assist-chip-elevated": AssistChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            icon: Icons.check;
+            variant: ChipVariant.elevated;
+            enabled: root.enabled;
+            clicked => { root.toggled(); }
+        }
+        if specimen == "suggestion-chip": SuggestionChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            enabled: root.enabled;
+        }
+        if specimen == "input-chip": InputChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            icon: Icons.check;
+            checkable: true;
+            checked: true;
+            enabled: root.enabled;
+            clicked => { root.toggled(); }
+        }
+        if specimen == "input-chip-removable": InputChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            icon: Icons.check;
+            clickable: false;
+            removable: true;
+            enabled: root.enabled;
+            removed => { root.opened(); }
+        }
+        if specimen == "floating-toolbar": FloatingToolbar {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            height: max(self.min-height, self.preferred-height);
+            items: [{ icon: Icons.check, label: "Apply", checkable: true, checked: true, disabled: !root.enabled }, { separator: true }, { icon: Icons.check, label: "Run", disabled: !root.enabled }, { text: "Sort", disabled: !root.enabled }];
+            clicked(index) => { root.changed(index); }
+        }
+        if specimen == "floating-toolbar-vibrant": FloatingToolbar {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            height: max(self.min-height, self.preferred-height);
+            variant: ToolbarVariant.vibrant;
+            items: [{ icon: Icons.check, label: "Apply", checkable: true, checked: true, disabled: !root.enabled }, { separator: true }, { icon: Icons.check, label: "Run", disabled: !root.enabled }, { text: "Sort", disabled: !root.enabled }];
+            clicked(index) => { root.changed(index); }
+        }
+        if specimen == "floating-toolbar-vertical": FloatingToolbar {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            height: max(self.min-height, self.preferred-height);
+            vertical: true;
+            items: [{ icon: Icons.check, label: "Apply", checkable: true, checked: true, disabled: !root.enabled }, { separator: true }, { icon: Icons.check, label: "Run", disabled: !root.enabled }, { text: "Sort", disabled: !root.enabled }];
+            clicked(index) => { root.changed(index); }
+        }
+        if specimen == "copy-button": CopyButton {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            enabled: root.enabled;
+            copy => { root.opened(); root.copies }
+        }
+        if specimen == "copy-button-text": CopyButton {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            text: "Filter";
+            kind: ButtonKind.tonal;
+            size: ButtonSize.extra-small;
+            copy => { root.opened(); root.copies }
+        }
+        if specimen == "action-swap-text": ActionSwapText {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: 20px;
+            text: root.text == "" ? "Apply" : root.text;
+        }
+        if specimen == "notice-card": NoticeCard {
+            x: 0px;
+            y: 0px;
+            width: 360px;
+            height: self.preferred-height;
+            tone: AlertTone.error;
+            icon: Icons.check;
+            title: "Update failed";
+            meta: "Update";
+            body: root.text == "" ? "The network did not answer." : root.text;
+            count: 3;
+            closed => { root.opened(); }
+            NoticeActions {
+                Button { text: "Filter"; kind: ButtonKind.basic; size: ButtonSize.extra-small; }
+                Button { text: "Sort"; size: ButtonSize.extra-small; clicked => { root.toggled(); } }
+            }
+        }
+        if specimen == "notice-stack": NoticeStack {
+            x: 0px;
+            y: 0px;
+            width: 360px;
+            height: self.preferred-height;
+            for tone in [AlertTone.warning, AlertTone.info, AlertTone.success]: NoticeCard { tone: tone; icon: Icons.check; title: "Update"; }
+        }
+        if specimen == "code-block": CodeBlock {
+            x: 0px;
+            y: 0px;
+            height: self.preferred-height;
+            header: "config.yaml";
+            code: root.text == "" ? "port: 7890\n  mode: rule" : root.text;
+            font-family: Theme.font-family;
+            copy => { root.opened(); root.copies }
+        }
+        if specimen == "code-block-outlined": CodeBlock {
+            x: 0px;
+            y: 0px;
+            height: self.preferred-height;
+            variant: CodeBlockVariant.outlined;
+            code: root.text == "" ? "port: 7890\n  mode: rule" : root.text;
+            font-family: Theme.font-family;
+            copy => { root.opened(); root.copies }
+        }
+        if specimen == "inline-code": InlineCode {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: self.preferred-height;
+            text: "Apply";
+            font-size: 16px;
+            font-family: Theme.font-family;
+        }
+        if specimen == "action-swap": ActionSwap {
+            x: 0px;
+            y: 0px;
+            width: 40px;
+            height: self.preferred-height;
+            key: root.text;
+            Block { }
+        }
+        if specimen == "chip-group": ChipGroup {
+            x: 0px;
+            y: 0px;
+            width: 160px;
+            height: self.preferred-height;
+            for text in ["Apply", "Run", "Sort"]: FilterChip { text: text; }
+        }
+        if specimen == "floating-toolbar-container": FloatingToolbarContainer {
+            x: 0px;
+            y: 0px;
+            width: max(self.min-width, self.preferred-width);
+            height: max(self.min-height, self.preferred-height);
+            FloatingToolbar { items: [{ text: "Sort" }]; }
+            IconButton { label: "Apply"; icon: Icons.check; kind: ButtonKind.fab; size: ButtonSize.small; }
+        }
+
         // The rest is not on the web, but for other tests.
         if specimen == "wrapped": Plate {
             VerticalLayout {
@@ -467,6 +730,25 @@ export component Specimens inherits Window {
                 StorageBar { segments: [{ label: root.text, value: 1 }, { label: root.text, value: 1 }]; }
                 Breadcrumb { items: [{ text: root.text }, { text: "7890" }, { text: "System proxy" }]; }
             }
+        }
+        if specimen == "button-group-gap": ConnectedButtonGroup {
+            options: [{ text: "Apply" }, { text: "Run", disabled: true }, { text: "Sort", disabled: !root.enabled }];
+            selected: 0;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "segmented-button-gap": SegmentedButton {
+            options: [{ text: "Apply" }, { text: "Run", disabled: true }, { text: "Sort", disabled: !root.enabled }];
+            selected: 0;
+            picked(index) => { root.changed(index); }
+        }
+        if specimen == "input-chip-both": InputChip {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            text: "Apply";
+            removable: true;
+            clicked => { root.toggled(); }
+            removed => { root.opened(); }
         }
         if specimen == "spinning": MaterialShape { spinning: root.spinning; }
     }

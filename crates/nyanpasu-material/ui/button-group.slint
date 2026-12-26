@@ -1,0 +1,401 @@
+import { Brightness, Motion, Shape, Theme } from "theme.slint";
+import { ButtonKind, ButtonOption, ButtonShape, ButtonSize, ButtonTone, GroupAction } from "types.slint";
+import { ButtonBase } from "button.slint";
+import { FocusRing } from "focus-ring.slint";
+import { Ripple } from "ripple.slint";
+
+// How the group wants its options to look, and which of them has the focus.
+struct GroupLook {
+    count: int,
+    size: ButtonSize,
+    tone: ButtonTone,
+    inner-radius: length,
+    outer-radius: length,
+    enabled: bool,
+    current: int,
+    // Whether the current one still has to take the focus.
+    moves: bool,
+}
+
+component GroupItem inherits Rectangle {
+    in property <ButtonOption> option;
+    in property <int> index;
+    in property <bool> on;
+    in property <GroupLook> look;
+    out property <bool> usable: look.enabled && !option.disabled;
+    // One that is on keeps its colors, so that it still can be told apart.
+    property <bool> faded: !usable && !on;
+    // To the next one or the one before.
+    callback move(by: int);
+    // On from this one, which is disabled.
+    callback skip;
+    callback arrived;
+    callback pick;
+
+    property <bool> is-current: look.current == index;
+    property <color> foreground: !on ? Theme.colors.on-surface-variant
+        : look.tone == ButtonTone.primary ? Theme.colors.on-primary
+        : Theme.colors.on-secondary-container;
+    property <color> shown-foreground: faded ? Theme.colors.on-surface.with-alpha(38%) : Brightness.under(foreground, usable && touch.has-hover);
+    property <length> middle-radius: on ? self.height / 2
+        : !usable || !touch.pressed ? look.inner-radius
+        : look.size == ButtonSize.medium ? Shape.medium
+        : look.inner-radius;
+    property <length> edge-radius: on || (usable && touch.pressed) ? middle-radius : look.outer-radius;
+    property <length> left-radius: index == 0 ? edge-radius : middle-radius;
+    property <length> right-radius: index == look.count - 1 ? edge-radius : middle-radius;
+    animate left-radius, right-radius { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+
+    function pass() {
+        if (is-current && look.enabled) {
+            if (option.disabled) {
+                skip();
+            } else if (look.moves) {
+                arrived();
+                focus.focus();
+                ring.focus-gained(FocusReason.tab-navigation);
+            }
+        }
+    }
+
+    init => { self.pass(); }
+    changed is-current => { self.pass(); }
+
+    min-width: look.size == ButtonSize.medium ? 56px : 48px;
+    horizontal-stretch: 1;
+    border-top-left-radius: left-radius;
+    border-bottom-left-radius: left-radius;
+    border-top-right-radius: right-radius;
+    border-bottom-right-radius: right-radius;
+    background: faded ? Theme.colors.on-surface.with-alpha(12%)
+        : Brightness.under(!on ? Theme.colors.surface-container-high
+            : look.tone == ButtonTone.primary ? Theme.colors.primary
+            : Theme.colors.secondary-container, usable && touch.has-hover);
+    animate background { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+
+    wave := Ripple {
+        width: 100%;
+        height: 100%;
+        top-left-radius: root.left-radius;
+        bottom-left-radius: root.left-radius;
+        top-right-radius: root.right-radius;
+        bottom-right-radius: root.right-radius;
+        tint: root.foreground;
+        held: touch.pressed;
+    }
+
+    HorizontalLayout {
+        padding-left: root.look.size == ButtonSize.extra-small ? 12px : root.look.size == ButtonSize.medium ? 24px : 16px;
+        padding-right: self.padding-left;
+        spacing: 8px;
+        alignment: center;
+        cross-axis-alignment: center;
+
+        if root.option.icon.width > 0: Image {
+            width: root.look.size == ButtonSize.medium ? 20px : 16px;
+            height: self.width;
+            source: root.option.icon;
+            colorize: root.shown-foreground;
+            accessible-role: none;
+        }
+
+        if root.option.text != "": Text {
+            text: root.option.text;
+            color: root.shown-foreground;
+            font-size: root.look.size == ButtonSize.extra-small ? 12px : root.look.size == ButtonSize.medium ? 16px : 14px;
+            font-weight: 500;
+            accessible-role: none;
+            animate color { duration: Motion.unless-reduced(200ms); easing: Motion.emphasized; }
+        }
+    }
+
+    ring := FocusRing {
+        focused: focus.has-focus && root.usable;
+        top-left-radius: root.left-radius;
+        bottom-left-radius: root.left-radius;
+        top-right-radius: root.right-radius;
+        bottom-right-radius: root.right-radius;
+    }
+
+    focus := FocusScope {
+        enabled: root.usable;
+        focus-on-tab-navigation: root.is-current;
+        focus-gained(reason) => { ring.focus-gained(reason); }
+        key-pressed(event) => {
+            // Being disabled does not take the focus away.
+            if (!root.usable) {
+                return reject;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.UpArrow) {
+                root.move(-1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow || event.text == Key.DownArrow) {
+                root.move(1);
+                return accept;
+            }
+            if (event.text == " " || event.text == Key.Return) {
+                if (!event.repeat) {
+                    wave.start(root.width / 2, root.height / 2);
+                    root.pick();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.usable;
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                wave.start(self.mouse-x, self.mouse-y);
+            }
+        }
+        clicked => {
+            focus.focus();
+            root.pick();
+        }
+    }
+}
+
+// The role has to be a constant, so there is one for each.
+component RadioItem inherits GroupItem {
+    accessible-role: AccessibleRole.radio-button;
+    accessible-label: root.option.text == "" ? root.option.label : root.option.text;
+    accessible-enabled: root.usable;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-action-default => {
+        if (root.usable) {
+            root.pick();
+        }
+    }
+}
+
+component ToggleItem inherits GroupItem {
+    accessible-role: AccessibleRole.button;
+    accessible-label: root.option.text == "" ? root.option.label : root.option.text;
+    accessible-enabled: root.usable;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-action-default => {
+        if (root.usable) {
+            root.pick();
+        }
+    }
+}
+
+// One or more of a few choices, as buttons side by side. The arrow keys move
+// between them; Space and Return pick.
+export component ConnectedButtonGroup {
+    in-out property <[ButtonOption]> options;
+    // Which option is on, or -1. It is not used with `multiple`, where each
+    // option has its own `checked`.
+    in-out property <int> selected: -1;
+    in property <bool> multiple;
+    // `small`, `extra-small` or `medium`. The others look like `small`.
+    in property <ButtonSize> size;
+    in property <ButtonShape> shape;
+    in property <ButtonTone> tone;
+    in property <bool> enabled: true;
+    // `selected`, or `checked` of this option, has changed.
+    callback picked(index: int);
+
+    property <length> line: size == ButtonSize.extra-small ? 32px : size == ButtonSize.medium ? 56px : 40px;
+    property <length> inner-radius: size == ButtonSize.extra-small ? Shape.extra-small : Shape.small;
+    property <length> outer-radius: shape == ButtonShape.round ? line / 2
+        : size == ButtonSize.extra-small ? Shape.small
+        : size == ButtonSize.medium ? Shape.large
+        : Shape.medium;
+    // The option that has the focus or gets it from Tab, and the way the last
+    // arrow key went, for passing those that are disabled.
+    property <int> current: max(0, selected);
+    property <int> step: 1;
+    property <bool> moves;
+    // How many it has passed by since then.
+    property <int> passed;
+
+    property <GroupLook> look: {
+        count: options.length,
+        size: size,
+        tone: tone,
+        inner-radius: inner-radius,
+        outer-radius: outer-radius,
+        enabled: enabled,
+        current: current,
+        moves: moves,
+    };
+
+    function move(from: int, by: int) {
+        step = by;
+        moves = true;
+        passed = 0;
+        current = mod(from + by, options.length);
+    }
+
+    // Goes on from one that is disabled, unless they all are.
+    function skip(from: int) {
+        passed += 1;
+        if (passed < options.length) {
+            current = mod(from + step, options.length);
+        } else {
+            moves = false;
+        }
+    }
+
+    function pick(index: int) {
+        if (multiple) {
+            options[index].checked = !options[index].checked;
+            picked(index);
+        } else if (selected != index) {
+            selected = index;
+            picked(index);
+        }
+        current = index;
+    }
+
+    changed selected => {
+        current = max(0, selected);
+    }
+
+    height: line;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: groupbox;
+
+    HorizontalLayout {
+        spacing: 2px;
+
+        for option[index] in (root.multiple ? [] : root.options): RadioItem {
+            option: option;
+            index: index;
+            on: root.selected == index;
+            look: root.look;
+            move(by) => { root.move(index, by); }
+            skip => { root.skip(index); }
+            arrived => { root.moves = false; }
+            pick => { root.pick(index); }
+        }
+
+        for option[index] in (root.multiple ? root.options : []): ToggleItem {
+            option: option;
+            index: index;
+            on: option.checked;
+            look: root.look;
+            move(by) => { root.move(index, by); }
+            skip => { root.skip(index); }
+            arrived => { root.moves = false; }
+            pick => { root.pick(index); }
+        }
+    }
+}
+
+// Actions that belong together. The one that is held grows, and the others make
+// room.
+export component StandardButtonGroup {
+    in-out property <[GroupAction]> actions;
+    in property <ButtonSize> size;
+    in property <ButtonShape> shape;
+    // Of those that are not `primary`; these are `flat`.
+    in property <ButtonKind> kind: ButtonKind.tonal;
+    in property <bool> enabled: true;
+    callback clicked(index: int);
+
+    property <int> held: -1;
+    // How much wider or narrower the padding of a button gets, or half of its
+    // width if it shows only an icon.
+    property <length> growth: size == ButtonSize.extra-small ? 6px
+        : size == ButtonSize.large ? 10px
+        : size == ButtonSize.extra-large ? 12px
+        : 8px;
+    property <length> yield: size == ButtonSize.medium ? 6px
+        : size == ButtonSize.large ? 8px
+        : size == ButtonSize.extra-large ? 10px
+        : 4px;
+
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: groupbox;
+
+    HorizontalLayout {
+        spacing: root.size == ButtonSize.extra-small ? 18px
+            : root.size == ButtonSize.small || root.size == ButtonSize.compact ? 12px
+            : 8px;
+        cross-axis-alignment: center;
+
+        for action[index] in root.actions: item := ButtonBase {
+            property <bool> icon-only: action.text == "";
+            // From 1 while it is held to -1 while another one is.
+            property <float> share: Theme.reduced-motion || root.held < 0 ? 0 : root.held == index ? 1 : -1;
+            property <length> extra: share > 0 ? share * root.growth : share * root.yield;
+            property <length> icon-extra: root.size == ButtonSize.extra-small || root.size == ButtonSize.small || root.size == ButtonSize.compact ? (self.share > 0 ? 4px : -2px)
+                : root.size == ButtonSize.medium ? (self.share > 0 ? 5px : -3px)
+                : root.size == ButtonSize.large ? (self.share > 0 ? 6px : -4px)
+                : (self.share > 0 ? 7px : -5px);
+            property <length> pad: (root.size == ButtonSize.extra-small ? 12px
+                : root.size == ButtonSize.medium ? 24px
+                : root.size == ButtonSize.large ? 48px
+                : root.size == ButtonSize.extra-large ? 64px
+                : 16px) + extra;
+            property <length> square: self.height + (share == 0 ? 0px : 2 * icon-extra);
+            animate pad, square { duration: Motion.expressive-fast-spatial; easing: Motion.expressive-fast-spatial-easing; }
+
+            kind: action.primary ? ButtonKind.flat : root.kind;
+            size: root.size;
+            shape: root.shape;
+            enabled: root.enabled && !action.disabled;
+            checkable: action.checkable;
+            checked: action.checked;
+            min-width: item.icon-only ? item.square : 64px;
+            max-width: item.icon-only ? item.square : 9999px;
+            accessible-label: action.text == "" ? action.label : action.text;
+            changed held => {
+                if (self.held) {
+                    root.held = index;
+                } else if (root.held == index) {
+                    root.held = -1;
+                }
+            }
+            clicked => {
+                if (action.checkable) {
+                    root.actions[index].checked = self.checked;
+                }
+                root.clicked(index);
+            }
+
+            HorizontalLayout {
+                padding-left: item.icon-only ? 0px : item.pad;
+                padding-right: self.padding-left;
+                spacing: 8px;
+                alignment: center;
+                cross-axis-alignment: center;
+
+                if action.icon.width > 0: Image {
+                    width: root.size == ButtonSize.extra-small ? 16px
+                        : root.size == ButtonSize.medium ? (item.icon-only ? 24px : 20px)
+                        : root.size == ButtonSize.large ? (item.icon-only ? 32px : 24px)
+                        : root.size == ButtonSize.extra-large ? (item.icon-only ? 40px : 32px)
+                        : item.icon-only ? 20px : 16px;
+                    height: self.width;
+                    source: action.icon;
+                    colorize: item.content-color;
+                    accessible-role: none;
+                }
+
+                if !item.icon-only: Text {
+                    text: action.text;
+                    color: item.content-color;
+                    font-size: root.size == ButtonSize.extra-small ? 12px
+                        : root.size == ButtonSize.medium ? 16px
+                        : root.size == ButtonSize.large ? 20px
+                        : root.size == ButtonSize.extra-large ? 24px
+                        : 14px;
+                    font-weight: 500;
+                    accessible-role: none;
+                }
+            }
+        }
+    }
+}

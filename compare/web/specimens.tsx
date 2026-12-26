@@ -1,13 +1,16 @@
 // The web side of `../specimens.json`. The Slint side is
 // `crates/nyanpasu-material-compare/ui/specimens.slint`.
-import type { ComponentProps, FC, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, FC, ReactNode } from 'react'
 import CheckRounded from '~icons/material-symbols/check-rounded'
 import {
+  ActionSwap,
+  ActionSwapText,
   Alert,
   AlertAction,
   AlertContent,
   AlertDescription,
   AlertTitle,
+  AssistChip,
   Badge,
   BadgeDot,
   Breadcrumb,
@@ -22,11 +25,23 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  ChipGroup,
   CircularProgress,
+  CodeBlock,
+  ConnectedButtonGroup,
+  ConnectedButtonGroupItem,
+  CopyButton,
   EmptyState,
+  FilterChip,
   floatingSurfaceVariants,
+  FloatingToolbar,
+  FloatingToolbarButton,
+  FloatingToolbarContainer,
+  FloatingToolbarSeparator,
   GlassControlGroup,
   HighlightText,
+  InlineCode,
+  InputChip,
   Item,
   ItemAction,
   ItemContent,
@@ -44,9 +59,15 @@ import {
   Kbd,
   LinearProgress,
   MaterialShape,
+  NoticeCard,
+  NoticeStack,
+  SegmentedButton,
+  SegmentedButtonItem,
   Separator,
   Skeleton,
   Slider,
+  StandardButtonGroup,
+  StandardButtonGroupItem,
   StorageBar,
   StorageBarLegend,
   StorageBarLegendItem,
@@ -54,6 +75,7 @@ import {
   StorageBarLegendValue,
   StorageBarSegment,
   StorageBarTrack,
+  SuggestionChip,
   Switch,
   SwitchItem,
   TextMarquee,
@@ -76,6 +98,8 @@ const SEGMENTS = [
   { tone: 'neutral', value: 10 },
   { tone: 'series-5', value: 0 },
 ] as const
+/** The fonts for code differ by system. */
+const SANS = { '--font-mono': 'var(--font-sans)' } as CSSProperties
 const TONES = ['neutral', 'info', 'warning', 'error', 'success'] as const
 
 /** What several small components stand on, to be compared as one. */
@@ -158,7 +182,9 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
   ),
   'circular-progress-empty': () => <CircularProgress value={0} />,
   'circular-progress-full': () => <CircularProgress value={100} />,
-  'circular-progress-wavy': () => <CircularProgress value={60} variant="wavy" />,
+  'circular-progress-wavy': () => (
+    <CircularProgress value={60} variant="wavy" />
+  ),
   'circular-progress-wavy-indeterminate': () => (
     <CircularProgress indeterminate variant="wavy" />
   ),
@@ -332,7 +358,11 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
     <MaterialShape active={false} className="bg-primary size-16" />
   ),
   'material-shape-square': () => (
-    <MaterialShape active={false} inactiveSquare className="bg-primary size-16" />
+    <MaterialShape
+      active={false}
+      inactiveSquare
+      className="bg-primary size-16"
+    />
   ),
   'material-shape-petals': () => (
     <MaterialShape petals={9} depth={5} className="bg-primary size-16" />
@@ -541,5 +571,230 @@ export const specimens: Record<string, FC<{ disabled: boolean }>> = {
         <CheckRounded className="size-5" />
       </Button>
     </GlassControlGroup>
+  ),
+  'button-group': (props) => (
+    <ConnectedButtonGroup type="single" defaultValue="Run" {...props}>
+      <ConnectedButtonGroupItem value="Apply">Apply</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'button-group-square': (props) => (
+    <ConnectedButtonGroup
+      type="multiple"
+      size="xs"
+      shape="square"
+      color="primary"
+      defaultValue={['Run']}
+      {...props}
+    >
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Filter">Filter</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'button-group-medium': (props) => (
+    <ConnectedButtonGroup
+      type="single"
+      size="md"
+      shape="square"
+      defaultValue="Run"
+      {...props}
+    >
+      <ConnectedButtonGroupItem value="Sort">Sort</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Run">Run</ConnectedButtonGroupItem>
+      <ConnectedButtonGroupItem value="Group">Group</ConnectedButtonGroupItem>
+    </ConnectedButtonGroup>
+  ),
+  'standard-button-group': ({ disabled }) => (
+    <StandardButtonGroup>
+      <StandardButtonGroupItem variant="flat" disabled={disabled}>
+        Apply
+      </StandardButtonGroupItem>
+      <StandardButtonGroupItem selected disabled={disabled}>
+        Run
+      </StandardButtonGroupItem>
+      <StandardButtonGroupItem icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </StandardButtonGroupItem>
+    </StandardButtonGroup>
+  ),
+  'segmented-button': (props) => (
+    <SegmentedButton variant="filled" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'segmented-button-tabs': (props) => (
+    <SegmentedButton variant="tabs" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'segmented-button-glass': (props) => (
+    <SegmentedButton variant="glass" defaultValue="Run" {...props}>
+      <SegmentedButtonItem value="Apply">Apply</SegmentedButtonItem>
+      <SegmentedButtonItem value="Run">Run</SegmentedButtonItem>
+      <SegmentedButtonItem value="Sort">Sort</SegmentedButtonItem>
+    </SegmentedButton>
+  ),
+  'filter-chip': (props) => <FilterChip {...props}>Apply</FilterChip>,
+  'filter-chip-on': (props) => (
+    <FilterChip defaultPressed {...props}>
+      Apply
+    </FilterChip>
+  ),
+  'assist-chip': (props) => (
+    <AssistChip variant="outlined" leading={<CheckRounded />} {...props}>
+      Apply
+    </AssistChip>
+  ),
+  'assist-chip-elevated': (props) => (
+    <AssistChip variant="elevated" leading={<CheckRounded />} {...props}>
+      Apply
+    </AssistChip>
+  ),
+  'suggestion-chip': (props) => (
+    <SuggestionChip {...props}>Apply</SuggestionChip>
+  ),
+  'input-chip': (props) => (
+    <InputChip leading={<CheckRounded />} selected {...props}>
+      Apply
+    </InputChip>
+  ),
+  'input-chip-removable': (props) => (
+    <InputChip leading={<CheckRounded />} onRemove={() => {}} {...props}>
+      Apply
+    </InputChip>
+  ),
+  'floating-toolbar': ({ disabled }) => (
+    <FloatingToolbar>
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'floating-toolbar-vibrant': ({ disabled }) => (
+    <FloatingToolbar variant="vibrant">
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'floating-toolbar-vertical': ({ disabled }) => (
+    <FloatingToolbar orientation="vertical">
+      <FloatingToolbarButton active icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarSeparator />
+      <FloatingToolbarButton icon disabled={disabled}>
+        <CheckRounded className="size-5" />
+      </FloatingToolbarButton>
+      <FloatingToolbarButton disabled={disabled}>Sort</FloatingToolbarButton>
+    </FloatingToolbar>
+  ),
+  'copy-button': (props) => <CopyButton value="Apply" {...props} />,
+  'copy-button-text': () => (
+    <CopyButton value="Apply" variant="tonal" size="xs">
+      Filter
+    </CopyButton>
+  ),
+  'action-swap-text': () => (
+    <ActionSwapText value="Apply" className="text-on-surface text-sm" />
+  ),
+  'notice-card': () => (
+    <div className="w-[360px]">
+      <NoticeCard
+        tone="error"
+        icon={<CheckRounded className="size-5" />}
+        title="Update failed"
+        meta="Update"
+        body="The network did not answer."
+        count={3}
+        closeLabel="Close"
+        onClose={() => {}}
+        secondaryAction={
+          <Button size="xs" variant="basic">
+            Filter
+          </Button>
+        }
+        primaryAction={
+          <Button size="xs" variant="flat">
+            Sort
+          </Button>
+        }
+      />
+    </div>
+  ),
+  'notice-stack': () => (
+    <div className="w-[360px]">
+      <NoticeStack>
+        {(['warning', 'info', 'success'] as const).map((tone) => (
+          <NoticeCard
+            key={tone}
+            tone={tone}
+            icon={<CheckRounded className="size-5" />}
+            title="Update"
+            closeLabel="Close"
+            onClose={() => {}}
+          />
+        ))}
+      </NoticeStack>
+    </div>
+  ),
+  'code-block': () => (
+    <CodeBlock
+      header="config.yaml"
+      code={'port: 7890\n  mode: rule'}
+      style={SANS}
+      className="w-full"
+    />
+  ),
+  'code-block-outlined': () => (
+    <CodeBlock
+      variant="outlined"
+      code={'port: 7890\n  mode: rule'}
+      style={SANS}
+      className="w-full"
+    />
+  ),
+  'inline-code': () => (
+    <span className="text-base" style={SANS}>
+      <InlineCode>Apply</InlineCode>
+    </span>
+  ),
+  'action-swap': () => (
+    <ActionSwap contentKey="a" className="w-10">
+      <div className="bg-primary h-9" />
+    </ActionSwap>
+  ),
+  'chip-group': () => (
+    <ChipGroup className="w-40">
+      <FilterChip>Apply</FilterChip>
+      <FilterChip>Run</FilterChip>
+      <FilterChip>Sort</FilterChip>
+    </ChipGroup>
+  ),
+  'floating-toolbar-container': () => (
+    <FloatingToolbarContainer>
+      <FloatingToolbar>
+        <FloatingToolbarButton>Sort</FloatingToolbarButton>
+      </FloatingToolbar>
+      <Button variant="fab" icon>
+        <CheckRounded className="size-6" />
+      </Button>
+    </FloatingToolbarContainer>
   ),
 }

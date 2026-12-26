@@ -1,12 +1,12 @@
-import { Motion, Shape, Theme } from "theme.slint";
+import { Brightness, Motion, Shape, Theme } from "theme.slint";
 import { ButtonKind, ButtonShape, ButtonSize } from "types.slint";
 import { FocusRing } from "focus-ring.slint";
 import { CircularProgress } from "progress.slint";
 import { Ripple } from "ripple.slint";
 
 // What `Button` and `IconButton` have in common: everything but what is
-// written on them.
-component ButtonBase {
+// written on them. The files of other buttons use it as well.
+export component ButtonBase {
     in property <ButtonKind> kind;
     in property <ButtonSize> size;
     in property <ButtonShape> shape;
@@ -23,6 +23,9 @@ component ButtonBase {
     in-out property <bool> checked;
     out property <bool> has-focus: focus.has-focus;
     out property <bool> has-hover: touch.has-hover;
+    // Whether the pointer or a key holds it down.
+    out property <bool> held: enabled && (touch.pressed || key-held);
+    property <bool> key-held;
     callback clicked;
 
     in property <color> basic-color: Theme.colors.primary;
@@ -36,22 +39,16 @@ component ButtonBase {
         : kind == ButtonKind.glass ? Theme.colors.on-surface-variant
         : kind == ButtonKind.basic ? basic-color
         : Theme.colors.primary;
-    out property <color> content-color: enabled ? lit(foreground) : Theme.colors.on-surface.with-alpha(38%);
+    out property <color> content-color: enabled ? Brightness.under(foreground, hovered && filled) : Theme.colors.on-surface.with-alpha(38%);
     property <color> background: kind == ButtonKind.glass ? (hovered ? Theme.colors.surface-container-highest : Theme.colors.surface-container-high)
         : kind == ButtonKind.basic || kind == ButtonKind.stroked ? (!hovered ? transparent
             : warns ? Theme.colors.error.with-alpha(8%)
             : Theme.colors.on-surface.with-alpha(8%))
         : !enabled ? Theme.colors.on-surface.with-alpha(12%)
         : kind == ButtonKind.raised ? (hovered ? Theme.colors.surface-container : Theme.colors.surface-container-low)
-        : kind == ButtonKind.flat ? lit(warns ? Theme.colors.error : Theme.colors.primary)
-        : kind == ButtonKind.tonal ? lit(warns ? Theme.colors.error-container : Theme.colors.secondary-container)
-        : lit(Theme.colors.primary-container);
-
-    // Under the pointer a filled button and its content have 5% less light, or
-    // 5% more in the dark mode.
-    pure function lit(color: color) -> color {
-        !(hovered && filled) ? color : Theme.is-dark ? color.brighter(5%) : color.mix(black, 95%)
-    }
+        : kind == ButtonKind.flat ? Brightness.under(warns ? Theme.colors.error : Theme.colors.primary, hovered)
+        : kind == ButtonKind.tonal ? Brightness.under(warns ? Theme.colors.error-container : Theme.colors.secondary-container, hovered)
+        : Brightness.under(Theme.colors.primary-container, hovered);
 
     // How high it lies: 1 to 3, or 4 for glass.
     property <int> level: !enabled ? 0
@@ -63,7 +60,7 @@ component ButtonBase {
         : black.with-alpha(level == 1 ? 5% : 10%);
 
     property <bool> is-large: size == ButtonSize.large || size == ButtonSize.extra-large;
-    property <length> radius: enabled && touch.pressed ? (is-large ? Shape.large
+    property <length> radius: held ? (is-large ? Shape.large
             : size == ButtonSize.medium || kind == ButtonKind.fab ? Shape.medium
             : Shape.small)
         : checked == (shape == ButtonShape.round) ? (is-large ? Shape.extra-large
@@ -131,7 +128,7 @@ component ButtonBase {
         height: 100%;
         corner-radius: face.border-radius;
         tint: root.foreground;
-        held: touch.pressed;
+        held: root.held;
     }
 
     @children
@@ -160,6 +157,7 @@ component ButtonBase {
             }
             if (event.text == " " || event.text == Key.Return) {
                 if (!event.repeat) {
+                    root.key-held = true;
                     wave.start(root.width / 2, root.height / 2);
                     root.press();
                 }
@@ -167,6 +165,11 @@ component ButtonBase {
             }
             reject
         }
+        key-released => {
+            root.key-held = false;
+            reject
+        }
+        focus-lost => { root.key-held = false; }
     }
 
     touch := TouchArea {
