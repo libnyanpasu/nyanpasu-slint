@@ -323,14 +323,47 @@ export component MenuWindow inherits Window {
                 }
             }
 
-            // Where the list is; the wheel and the keyboard scroll it.
-            if list.content-height > list.height + 1px: Rectangle {
-                x: parent.width - 6px;
-                y: list.y + (list.height - self.height) * clamp(-list.content-y / (list.content-height - list.height), 0, 1);
-                width: 3px;
-                height: max(24px, list.height * (list.height / list.content-height));
-                border-radius: 1.5px;
-                background: Theme.colors.outline;
+            // Where the list is; the wheel, the keyboard and a drag scroll it.
+            if list.content-height > list.height + 1px: bar := TouchArea {
+                // Where on the thumb the pointer holds it.
+                property <length> grip;
+
+                function drag() {
+                    list.content-y = -clamp((self.mouse-y - grip) / max(1px, self.height - thumb.height), 0, 1) * (list.content-height - list.height);
+                }
+
+                // Wider than the thumb, but clear of what the rows show.
+                x: parent.width - self.width;
+                y: list.y;
+                width: 14px;
+                height: list.height;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                        let on-thumb = self.mouse-y >= thumb.y && self.mouse-y < thumb.y + thumb.height;
+                        self.grip = on-thumb ? self.mouse-y - thumb.y : thumb.height / 2;
+                        self.drag();
+                    }
+                }
+                moved => {
+                    self.drag();
+                }
+                // The wheel does not reach the list through the bar.
+                scroll-event(event) => {
+                    if (event.delta-y == 0) {
+                        return reject;
+                    }
+                    list.content-y = clamp(list.content-y + event.delta-y, list.height - list.content-height, 0px);
+                    accept
+                }
+
+                thumb := Rectangle {
+                    x: parent.width - 6px;
+                    y: (parent.height - self.height) * clamp(-list.content-y / (list.content-height - list.height), 0, 1);
+                    width: 3px;
+                    height: max(24px, list.height * (list.height / list.content-height));
+                    border-radius: 1.5px;
+                    background: Theme.colors.outline;
+                }
             }
         }
     }
