@@ -278,10 +278,12 @@ impl Cascade {
         let Some((level, _)) = self.hovered.take() else {
             return Vec::new();
         };
-        if !self.keyboard
-            && let Some(row) = self.levels[level].expanded
-        {
-            self.highlight_only(level, Spot { row, cell: 0 });
+        if !self.keyboard {
+            if let Some(row) = self.levels[level].expanded {
+                self.highlight_only(level, Spot { row, cell: 0 });
+            } else {
+                self.levels[level].highlight = None;
+            }
         }
         vec![Effect::StopTimer]
     }
@@ -677,6 +679,15 @@ mod tests {
         cascade.handle(Input::PointerLeft);
         assert_eq!(cascade.highlight(0), Some(spot(2)));
         assert_eq!(cascade.depth(), 2);
+    }
+
+    #[test]
+    fn leaving_a_row_clears_the_highlight_without_an_open_submenu() {
+        let mut cascade = root();
+        cascade.handle(hover(0, 4));
+        assert_eq!(cascade.highlight(0), Some(spot(4)));
+        assert_eq!(cascade.handle(Input::PointerLeft), [Effect::StopTimer]);
+        assert_eq!(cascade.highlight(0), None);
     }
 
     #[test]

@@ -91,7 +91,7 @@ export component MenusPage inherits Page {
                 highlighted-cell: 0;
                 scroll-rows: [
                     { kind: MenuRowKind.choice, height: 36px, label: root.nodes[0], value: "38 ms", tone: MenuTone.good, checked: root.node == 0, enabled: true },
-                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[1], value: "52 ms", tone: MenuTone.good, checked: root.node == 1, enabled: true },
+                    { kind: MenuRowKind.choice, height: 36px, label: root.nodes[1], value: "52 ms", tone: MenuTone.good, checked: root.node == 1, pinned: true, enabled: true },
                     { kind: MenuRowKind.choice, height: 36px, label: root.nodes[2], value: "246 ms", tone: MenuTone.slow, checked: root.node == 2, enabled: true },
                     { kind: MenuRowKind.choice, height: 36px, label: root.nodes[3], value: "Timeout", tone: MenuTone.bad, checked: root.node == 3, enabled: true },
                 ];

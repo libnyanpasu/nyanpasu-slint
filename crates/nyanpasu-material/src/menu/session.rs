@@ -35,6 +35,8 @@ pub(super) enum Outcome {
 }
 
 struct Level {
+    /// Identifies an opened panel instance across in-place `update` calls.
+    id: u64,
     page: Rc<MenuPage>,
     rect: Rect,
     /// The logical distance the rows are scrolled by.
@@ -44,6 +46,7 @@ struct Level {
 pub(super) struct MenuSession {
     anchor: MenuAnchor,
     levels: Vec<Level>,
+    next_level_id: u64,
     cascade: Cascade,
 }
 
@@ -55,15 +58,21 @@ impl MenuSession {
             anchor,
             cascade: Cascade::new(page.roles(), rect),
             levels: vec![Level {
+                id: 1,
                 scrolled: initial_scroll(&page, rect, anchor.scale),
                 page: Rc::new(page),
                 rect,
             }],
+            next_level_id: 2,
         }
     }
 
     pub fn depth(&self) -> usize {
         self.levels.len()
+    }
+
+    pub fn level_id(&self, level: usize) -> u64 {
+        self.levels[level].id
     }
 
     pub fn page(&self, level: usize) -> &Rc<MenuPage> {
@@ -190,9 +199,11 @@ impl MenuSession {
             let scrolled = previous
                 .scrolled
                 .min(max_scroll(&next, rect, self.anchor.scale));
+            let id = previous.id;
             self.cascade
                 .replace(level, next.roles(), rect, highlight, expanded);
             self.levels[level] = Level {
+                id,
                 page: Rc::new(next),
                 rect,
                 scrolled,
@@ -221,8 +232,11 @@ impl MenuSession {
             panel_size(&page, &self.anchor),
             bounds(&self.anchor),
         );
+        let id = self.next_level_id;
+        self.next_level_id += 1;
         self.cascade.opened(page.roles(), rect, focus);
         self.levels.push(Level {
+            id,
             scrolled: initial_scroll(&page, rect, scale),
             page: Rc::new(page),
             rect,
@@ -339,6 +353,7 @@ mod tests {
                     id: format!("node-{index}"),
                     label: format!("Node {index}"),
                     selected: index == selected,
+                    pinned: false,
                     detail: ChoiceDetail::None,
                 })
                 .collect(),
@@ -478,7 +493,20 @@ mod tests {
         assert_eq!(session.depth(), 3);
         assert_eq!(session.highlight(1), Some(Spot { row: 2, cell: 0 }));
 
+        // Updating the open submenu keeps its level id, whereas switching to a
+        // sibling submenu assigns a new id.
+        let level_2_id = session.level_id(2);
+        session.update(page(&["new", "a", "b"]));
+        assert_eq!(session.level_id(2), level_2_id);
+        session.handle(click(1, 1));
+        assert_ne!(session.level_id(2), level_2_id);
+
         session.update(page(&["new", "a"]));
+        assert_eq!(session.depth(), 3);
+        session.handle(click(1, 1));
+        assert_eq!(session.depth(), 3);
+
+        session.update(page(&["new"]));
         assert_eq!(session.depth(), 2, "the open group is gone");
         assert_eq!(session.highlight(1), None);
 

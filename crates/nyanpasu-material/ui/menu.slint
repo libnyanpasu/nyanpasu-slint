@@ -30,6 +30,7 @@ export struct MenuRow {
     value-icon: IconName,
     tone: MenuTone,
     checked: bool,
+    pinned: bool,
     enabled: bool,
     cells: [MenuCell],
     options: [string],
@@ -47,10 +48,19 @@ component MenuRowItem inherits Rectangle {
 
     property <bool> clickable: entry.kind == MenuRowKind.action || entry.kind == MenuRowKind.toggle
         || entry.kind == MenuRowKind.submenu || entry.kind == MenuRowKind.choice;
-    property <color> value-color: entry.tone == MenuTone.good ? Theme.colors.primary
-        : entry.tone == MenuTone.slow ? Theme.colors.tertiary
+    property <bool> keeps-value: entry.kind == MenuRowKind.choice;
+    property <bool> has-choice-trailing: entry.kind == MenuRowKind.choice
+        && (entry.pinned || entry.value != "" || entry.value-icon != IconName.none);
+    property <color> value-color: entry.tone == MenuTone.good ? Theme.colors.ok
+        : entry.tone == MenuTone.slow ? Theme.colors.warn
         : entry.tone == MenuTone.bad ? Theme.colors.error
         : Theme.colors.on-surface-variant;
+    // Room shared between `label` and `value` on a submenu row, after padding
+    // and fixed leading/trailing icons.
+    property <length> leading-width: entry.kind == MenuRowKind.choice || entry.icon != IconName.none ? 30px : 0px;
+    property <length> trailing-chrome: (entry.kind == MenuRowKind.submenu ? (entry.pinned ? 48px : 28px) : 0px)
+        + (!keeps-value && entry.value-icon != IconName.none ? 26px : 0px);
+    property <length> submenu-text-room: max(0px, root.width - 20px - leading-width - trailing-chrome - (entry.value != "" ? 10px : 0px));
     height: entry.height;
 
     if entry.kind == MenuRowKind.separator: Rectangle {
@@ -157,10 +167,11 @@ component MenuRowItem inherits Rectangle {
                 }
             }
 
-            // The label keeps its width; the value takes what is left.
+            // Choices keep their trailing detail whole and elide the label;
+            // submenus keep their label readable and share room with the value.
             label := Text {
-                horizontal-stretch: entry.value == "" ? 1 : 0;
-                min-width: min(self.preferred-width, root.width * 0.55);
+                horizontal-stretch: root.keeps-value || entry.value == "" ? 1 : 0;
+                min-width: root.keeps-value || entry.value == "" ? 0px : min(self.preferred-width, root.submenu-text-room * 0.55);
                 text: entry.label;
                 color: entry.kind == MenuRowKind.choice && entry.checked ? Theme.colors.primary : Theme.colors.on-surface;
                 font-size: 13px;
@@ -169,9 +180,9 @@ component MenuRowItem inherits Rectangle {
                 overflow: elide;
             }
 
-            if entry.value != "": Text {
+            if !root.keeps-value && entry.value != "": Text {
                 horizontal-stretch: 1;
-                min-width: 0px;
+                min-width: min(self.preferred-width, root.submenu-text-room * 0.35);
                 text: entry.value;
                 color: root.value-color;
                 font-size: 12px;
@@ -180,7 +191,42 @@ component MenuRowItem inherits Rectangle {
                 overflow: elide;
             }
 
-            if entry.value-icon != IconName.none: VerticalLayout {
+            if root.has-choice-trailing: HorizontalLayout {
+                spacing: 6px;
+                horizontal-stretch: 0;
+
+                if entry.pinned: VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: Icons.keep;
+                        colorize: Theme.colors.primary;
+                    }
+                }
+
+                if entry.value != "": Text {
+                    horizontal-stretch: 0;
+                    min-width: self.preferred-width;
+                    text: entry.value;
+                    color: root.value-color;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                    horizontal-alignment: right;
+                }
+
+                if entry.value-icon != IconName.none: VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: NamedIcons.of(entry.value-icon);
+                        colorize: root.value-color;
+                    }
+                }
+            }
+
+            if !root.keeps-value && entry.value-icon != IconName.none: VerticalLayout {
                 alignment: center;
                 Image {
                     width: 16px;
@@ -200,13 +246,28 @@ component MenuRowItem inherits Rectangle {
                 }
             }
 
-            if entry.kind == MenuRowKind.submenu: VerticalLayout {
-                alignment: center;
-                Image {
-                    width: 18px;
-                    height: 18px;
-                    source: Icons.chevron-right;
-                    colorize: Theme.colors.on-surface-variant;
+            if entry.kind == MenuRowKind.submenu: HorizontalLayout {
+                spacing: 4px;
+                horizontal-stretch: 0;
+
+                if entry.pinned: VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: Icons.keep;
+                        colorize: Theme.colors.primary;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        width: 18px;
+                        height: 18px;
+                        source: Icons.chevron-right;
+                        colorize: Theme.colors.on-surface-variant;
+                    }
                 }
             }
         }
@@ -269,6 +330,12 @@ export component MenuWindow inherits Window {
     preferred-height: panel-height;
     forward-focus: keys;
 
+    property <bool> scrollable: list.content-height > list.height + 1px;
+    property <length> content-width: root.panel-width - (root.scrollable ? 16px : 12px);
+    property <length> bar-top: list.y + (root.fixed-height == 0px ? 10px : 4px);
+    property <length> bar-bottom: list.y + list.height - 10px;
+    property <length> bar-track: max(0px, root.bar-bottom - root.bar-top);
+
     PopupReveal {
         width: root.panel-width;
         height: root.panel-height;
@@ -284,7 +351,7 @@ export component MenuWindow inherits Window {
             VerticalLayout {
                 x: 6px;
                 y: 6px;
-                width: parent.width - 12px;
+                width: root.content-width;
                 height: root.fixed-height;
                 alignment: start;
 
@@ -304,7 +371,7 @@ export component MenuWindow inherits Window {
             list := ListView {
                 x: 6px;
                 y: 6px + root.fixed-height;
-                width: parent.width - 12px;
+                width: root.content-width;
                 height: parent.height - 12px - root.fixed-height;
                 vertical-scrollbar-policy: always-off;
                 horizontal-scrollbar-policy: always-off;
@@ -324,13 +391,13 @@ export component MenuWindow inherits Window {
             }
 
             // Where the list is; the wheel and the keyboard scroll it.
-            if list.content-height > list.height + 1px: Rectangle {
-                x: parent.width - 6px;
-                y: list.y + (list.height - self.height) * clamp(-list.content-y / (list.content-height - list.height), 0, 1);
+            if root.scrollable && root.bar-track > 0px: Rectangle {
+                x: parent.width - 7px;
+                height: min(root.bar-track, max(24px, root.bar-track * (list.height / max(1px, list.content-height))));
+                y: root.bar-top + (root.bar-track - self.height) * clamp(-list.content-y / max(1px, list.content-height - list.height), 0, 1);
                 width: 3px;
-                height: max(24px, list.height * (list.height / list.content-height));
                 border-radius: 1.5px;
-                background: Theme.colors.outline;
+                background: Theme.colors.on-surface-variant.with-alpha(40%);
             }
         }
     }

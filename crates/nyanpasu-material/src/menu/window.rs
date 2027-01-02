@@ -94,6 +94,8 @@ struct LevelWindow {
     scroll: Rc<VecModel<ui::MenuRow>>,
     /// What the models were filled from, to leave unchanged rows alone.
     page: RefCell<Rc<MenuPage>>,
+    /// The `MenuSession` level id currently displayed in this window.
+    level_id: Cell<Option<u64>>,
     /// Where it is and the scale of its size, as last asked for.
     place: Cell<Option<(Rect, f32)>>,
     /// Whether it takes the focus once winit has created its window.
@@ -419,6 +421,7 @@ impl Inner {
                 };
                 (
                     LevelView {
+                        level_id: session.level_id(index),
                         rect,
                         scale: session.scale(),
                         scrolled: session.scrolled(index),
@@ -432,17 +435,17 @@ impl Inner {
 
             // When switching to a different sibling submenu at `index >= 1`,
             // swap in the standby window so the previous submenu can fade out
-            // cleanly while the new one slides in.
+            // cleanly while the new one slides in. In-place updates preserve
+            // `level_id`, so height changes do not trigger a swap.
             let should_swap = {
                 let slots = self.windows.borrow();
                 let active = &slots[index].active;
                 index > 0
                     && active.presence.get().is_active()
-                    && !Rc::ptr_eq(&active.page.borrow(), &page)
                     && active
-                        .place
+                        .level_id
                         .get()
-                        .is_some_and(|(prev, _)| prev != view.rect)
+                        .is_some_and(|prev_id| prev_id != view.level_id)
             };
             if should_swap {
                 let needs_standby = self.windows.borrow()[index].standby.is_none();
@@ -480,6 +483,7 @@ impl Inner {
             fixed: Rc::default(),
             scroll: Rc::default(),
             page: RefCell::default(),
+            level_id: Cell::new(None),
             place: Cell::new(None),
             takes_focus: Cell::new(false),
             put_back: Cell::new(false),
@@ -568,6 +572,7 @@ impl Inner {
 }
 
 struct LevelView {
+    level_id: u64,
     rect: Rect,
     scale: f32,
     scrolled: f32,
@@ -604,6 +609,7 @@ impl LevelWindow {
         window.set_keyboard(view.keyboard);
         window.set_scroll_y(-view.scrolled);
 
+        self.level_id.set(Some(view.level_id));
         if self.place.replace(Some((view.rect, view.scale))) != Some((view.rect, view.scale)) {
             window
                 .window()
@@ -726,6 +732,7 @@ impl LevelWindow {
         if self.shown.replace(false) {
             self.focused.set(false);
             self.takes_focus.set(false);
+            self.level_id.set(None);
             self.place.set(None);
             self.glass_applied.set(false);
             if let Err(error) = self.window.hide() {
@@ -880,6 +887,7 @@ fn menu_row(item: &MenuItem) -> ui::MenuRow {
         MenuItem::Choice {
             label,
             selected,
+            pinned,
             detail,
             enabled,
             ..
@@ -895,6 +903,7 @@ fn menu_row(item: &MenuItem) -> ui::MenuRow {
                 kind: ui::MenuRowKind::Choice,
                 label: label.into(),
                 checked: *selected,
+                pinned: *pinned,
                 enabled: *enabled,
                 value,
                 value_icon,
@@ -918,11 +927,7 @@ fn menu_row(item: &MenuItem) -> ui::MenuRow {
             label: label.into(),
             icon: (*icon).into(),
             value: value.into(),
-            value_icon: if *pinned {
-                ui::IconName::Keep
-            } else {
-                ui::IconName::None
-            },
+            pinned: *pinned,
             ..row
         },
     }

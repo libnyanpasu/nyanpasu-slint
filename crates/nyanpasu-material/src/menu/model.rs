@@ -55,6 +55,9 @@ pub enum MenuItem {
         id: EntryId,
         label: String,
         selected: bool,
+        /// Marks the choice as pinned.
+        #[serde(default)]
+        pinned: bool,
         detail: ChoiceDetail,
         enabled: bool,
     },
