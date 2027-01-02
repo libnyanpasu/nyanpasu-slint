@@ -62,6 +62,7 @@ fn nodes() -> MenuPage {
             _ => format!("서울 {index:02}"),
         },
         selected: index == 20,
+        pinned: index == 20,
         detail: match index % 4 {
             0 => ChoiceDetail::Text {
                 text: "62 ms".into(),
@@ -229,6 +230,93 @@ fn long_labels_are_whole(theme: &WindowTheme, name: &str, clock: &Cell<Duration>
     }
 }
 
+/// Delay text on a choice row must stay whole even when the node name is long.
+fn choice_delays_are_never_elided(theme: &WindowTheme, name: &str, clock: &Cell<Duration>) {
+    let menu = Menu::new("Menu", *theme, |_| {});
+    let cases = [
+        ("44 ms", DetailTone::Good, false, 38.0),
+        ("43 ms", DetailTone::Good, true, 38.0),
+        ("255 ms", DetailTone::Slow, false, 45.0),
+        ("1250 ms", DetailTone::Bad, false, 52.0),
+        ("超时", DetailTone::Bad, false, 28.0),
+        ("Timeout", DetailTone::Bad, false, 50.0),
+        ("タイムアウト", DetailTone::Bad, false, 76.0),
+    ];
+    let build = |width: u16, long_label: bool| MenuPage {
+        width,
+        fixed: Vec::new(),
+        scroll: cases
+            .iter()
+            .enumerate()
+            .map(|(index, &(delay, tone, pinned, _))| MenuItem::Choice {
+                id: format!("node-{index}"),
+                label: if long_label {
+                    format!("香港 IEPL 专线 {index:02} | 0.5-1x | 超长节点名称测试")
+                } else {
+                    "A".into()
+                },
+                selected: index == 1,
+                pinned,
+                detail: ChoiceDetail::Text {
+                    text: delay.into(),
+                    tone,
+                },
+                enabled: true,
+            })
+            .collect(),
+    };
+    let draw = |page: MenuPage| {
+        let width = f32::from(page.width);
+        let anchor = MenuAnchor {
+            pointer: Point { x: 100, y: 100 },
+            work_area: Rect {
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 1080,
+            },
+            scale: 2.0,
+        };
+        menu.show(page, anchor).unwrap();
+        settle_enter(clock);
+        let window = menu.level(0);
+        let size = (width, window.get_panel_height());
+        let shot = Snapshot::take(window.window(), size, 2.0);
+        let marks: Vec<usize> = cases
+            .iter()
+            .enumerate()
+            .map(|(index, &(_, _, _, span))| {
+                let top = 6.0 + index as f32 * 36.0;
+                let background = shot.at(width - 10.0, top + 2.0);
+                // Measure the right-aligned delay text only; short vs long
+                // labels produce the same pixels when nothing is elided.
+                shot.marks(
+                    (width - 16.0 - span, width - 16.0),
+                    (top + 6.0, top + 30.0),
+                    background,
+                )
+            })
+            .collect();
+        (shot, marks)
+    };
+
+    let (shot, narrow) = draw(build(224, true));
+    shot.save(&format!("menu-choice-delays-{name}"));
+    let (_, roomy) = draw(build(420, false));
+    for (index, (narrow, roomy)) in narrow.iter().zip(&roomy).enumerate() {
+        assert!(
+            *roomy > 40,
+            "delay {:?} is drawn (narrow={narrow}, roomy={roomy})",
+            cases[index].0
+        );
+        assert!(
+            narrow.abs_diff(*roomy) * 20 <= *roomy,
+            "delay {:?} was elided: {narrow} pixels instead of {roomy}",
+            cases[index].0
+        );
+    }
+}
+
 #[test]
 fn menus_cascade_and_render_in_both_modes() {
     let clock = install_headless_platform();
@@ -247,6 +335,7 @@ fn menus_cascade_and_render_in_both_modes() {
         };
 
         long_labels_are_whole(&theme, name, &clock);
+        choice_delays_are_never_elided(&theme, name, &clock);
 
         let events = Rc::new(RefCell::new(Vec::new()));
         let menu = Menu::new("Menu", theme, {
