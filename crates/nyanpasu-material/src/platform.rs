@@ -468,8 +468,9 @@ fn apply_macos_glass(
     use i_slint_backend_winit::winit::raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
     use objc2::{MainThreadMarker, MainThreadOnly as _, rc::Retained};
     use objc2_app_kit::{
-        NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSAutoresizingMaskOptions,
-        NSColor, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
+        NSAppearance, NSAppearanceCustomization as _, NSAppearanceNameAqua,
+        NSAppearanceNameDarkAqua, NSAutoresizingMaskOptions, NSColor, NSView,
+        NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
         NSVisualEffectView, NSWindowOrderingMode,
     };
 
@@ -528,9 +529,7 @@ fn apply_macos_glass(
         view.setMaterial(NSVisualEffectMaterial::HUDWindow);
         view.setState(NSVisualEffectState::Active);
         view.setWantsLayer(true);
-        unsafe {
-            content_view.addSubview_positioned_relativeTo(&view, NSWindowOrderingMode::Below, None);
-        }
+        content_view.addSubview_positioned_relativeTo(&view, NSWindowOrderingMode::Below, None);
         view
     });
 
