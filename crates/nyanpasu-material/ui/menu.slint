@@ -332,9 +332,8 @@ export component MenuWindow inherits Window {
 
     property <bool> scrollable: list.content-height > list.height + 1px;
     property <length> content-width: root.panel-width - (root.scrollable ? 16px : 12px);
-    property <length> bar-top: list.y + (root.fixed-height == 0px ? 10px : 4px);
-    property <length> bar-bottom: list.y + list.height - 10px;
-    property <length> bar-track: max(0px, root.bar-bottom - root.bar-top);
+    property <length> bar-inset: min(10px, max(0px, (list.height - 24px) / 2));
+    property <length> bar-track: max(0px, list.height - root.bar-inset * 2);
 
     PopupReveal {
         width: root.panel-width;
@@ -390,14 +389,47 @@ export component MenuWindow inherits Window {
                 }
             }
 
-            // Where the list is; the wheel and the keyboard scroll it.
-            if root.scrollable && root.bar-track > 0px: Rectangle {
-                x: parent.width - 7px;
-                height: min(root.bar-track, max(24px, root.bar-track * (list.height / max(1px, list.content-height))));
-                y: root.bar-top + (root.bar-track - self.height) * clamp(-list.content-y / max(1px, list.content-height - list.height), 0, 1);
-                width: 3px;
-                border-radius: 1.5px;
-                background: Theme.colors.on-surface-variant.with-alpha(40%);
+            // Where the list is; the wheel, the keyboard and a drag scroll it.
+            if root.scrollable && root.bar-track > 0px: bar := TouchArea {
+                // Where on the thumb the pointer holds it.
+                property <length> grip;
+
+                function drag() {
+                    list.content-y = -clamp((self.mouse-y - root.bar-inset - grip) / max(1px, root.bar-track - thumb.height), 0, 1) * (list.content-height - list.height);
+                }
+
+                // Wider than the thumb, sitting in the right gutter clear of the rows.
+                x: parent.width - self.width;
+                y: list.y;
+                width: 10px;
+                height: list.height;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                        let on-thumb = self.mouse-y >= thumb.y && self.mouse-y < thumb.y + thumb.height;
+                        self.grip = on-thumb ? self.mouse-y - thumb.y : thumb.height / 2;
+                        self.drag();
+                    }
+                }
+                moved => {
+                    self.drag();
+                }
+                // The wheel does not reach the list through the bar.
+                scroll-event(event) => {
+                    if (event.delta-y == 0) {
+                        return reject;
+                    }
+                    list.content-y = clamp(list.content-y + event.delta-y, list.height - list.content-height, 0px);
+                    accept
+                }
+
+                thumb := Rectangle {
+                    x: parent.width - 7px;
+                    height: min(root.bar-track, max(24px, root.bar-track * (list.height / max(1px, list.content-height))));
+                    y: root.bar-inset + (root.bar-track - self.height) * clamp(-list.content-y / max(1px, list.content-height - list.height), 0, 1);
+                    width: 3px;
+                    border-radius: 1.5px;
+                    background: Theme.colors.on-surface-variant.with-alpha(40%);
+                }
             }
         }
     }

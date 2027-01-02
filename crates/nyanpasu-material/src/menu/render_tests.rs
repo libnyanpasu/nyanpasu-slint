@@ -6,7 +6,10 @@ use std::{
     time::Duration,
 };
 
-use slint::ComponentHandle as _;
+use slint::{
+    ComponentHandle as _, LogicalPosition,
+    platform::{PointerEventButton, WindowEvent},
+};
 
 use super::{
     ChoiceDetail, DetailTone, Menu, MenuAnchor, MenuEvent, MenuIcon, MenuItem, MenuPage, Segment,
@@ -422,4 +425,84 @@ fn menus_cascade_and_render_in_both_modes() {
             );
         }
     }
+}
+
+#[test]
+fn the_scroll_bar_drags_without_choosing_a_row() {
+    let clock = install_headless_platform();
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let menu = Menu::new("Menu", WindowTheme::new(&Appearance::default()), {
+        let events = events.clone();
+        move |event| events.borrow_mut().push(event)
+    });
+    menu.show(
+        nodes(),
+        MenuAnchor {
+            pointer: Point { x: 100, y: 100 },
+            work_area: Rect {
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 700,
+            },
+            scale: 1.0,
+        },
+    )
+    .unwrap();
+    settle_enter(&clock);
+    let window = menu.level(0);
+    let (width, height) = (window.get_panel_width(), window.get_panel_height());
+    Snapshot::take(window.window(), (width, height), 1.0);
+
+    let send = |event| window.window().dispatch_event(event);
+    let button = PointerEventButton::Left;
+    let at = |y| LogicalPosition::new(width - 5.0, y);
+    let press = |y| {
+        send(WindowEvent::PointerMoved { position: at(y) });
+        send(WindowEvent::PointerPressed {
+            position: at(y),
+            button,
+        });
+    };
+    let drag = |y| send(WindowEvent::PointerMoved { position: at(y) });
+    let release = |y| {
+        send(WindowEvent::PointerReleased {
+            position: at(y),
+            button,
+        });
+    };
+    let list_top = 6.0 + window.get_fixed_height();
+    let list_height = height - 6.0 - list_top;
+    let end = list_height - 60.0 * 36.0;
+    let assert_scroll = |expected: f32| {
+        let scroll = window.get_scroll_y();
+        assert!((scroll - expected).abs() < 1.0, "{scroll} != {expected}");
+    };
+
+    // The thumb follows the pointer to both ends, and stops there.
+    window.set_scroll_y(0.0);
+    press(list_top + 10.0);
+    assert_scroll(0.0);
+    drag(height + 50.0);
+    assert_scroll(end);
+    drag(list_top - 50.0);
+    assert_scroll(0.0);
+    release(list_top - 50.0);
+
+    // A press beside the thumb brings its middle to the pointer.
+    let middle = list_top + list_height / 2.0;
+    press(middle);
+    assert_scroll(end / 2.0);
+    release(middle);
+
+    // The wheel scrolls the list over the bar too.
+    send(WindowEvent::PointerScrolled {
+        position: at(middle),
+        delta_x: 0.0,
+        delta_y: 36.0,
+    });
+    assert_scroll(end / 2.0 + 36.0);
+
+    assert!(menu.is_open());
+    assert_eq!(events.take(), []);
 }
